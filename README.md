@@ -14,7 +14,7 @@ Generative AI was used in the creation of this project.
 
 For the typescript files in `./src`, I tried very hard to clearly delineate code which is my work (often with help from googling, of course) and code which the machine wrote and I just briefly reviewed. Sections in the latter category usually either derive more-or-less mindlessly from a spec or in some way manage the user's interactions with things like hovering, infinite scrolling, or the nav bar - which if I had to deal with myself I think would have resulted in me quitting the project.
 
-For some examples of the way these sections are marked, in `src/transliteration.ts` there is a section divider:
+For some examples of the way these sections are marked, in `src/transliterate/options.ts` there is a section divider:
 ```ts
 // ============================================
 //  Building the UI [GENERATED ENTIRELY BY AI]

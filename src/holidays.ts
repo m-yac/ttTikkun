@@ -120,32 +120,12 @@ const IGNORED_HOLIDAYS = new Set([
 //  [EVERYTHING BELOW THIS POINT GENERATED ENTIRELY BY AI]
 // ========================================================
 
-/**
- * The name a day or an occasion carries when the reading has nothing to say
- * about it - Purim being read one way on the one day, so that naming either
- * would be naming something the reader was never offered a choice of. The
- * nav bar leaves a dropdown out entirely where this is all it would hold.
- */
+/** The name of a day or occasion when there's nothing to distinguish it from */
 export const NONE = '';
 
 /**
- * Every reading of every holiday, under the holiday, the day of it, and the
- * occasion the day falls on - the three of which are the three dropdowns the
- * nav bar offers a holiday under, and `NONE` where the reading has nothing to
- * say about one of them.
- *
- * A holiday's days are the ones it can be read on rather than all the ones it
- * has: Pesach is eight days, but the four of chol ha-moed which read aliyot
- * of their own are the four it lists. An occasion is what tells two readings
- * of the same day apart - the weekday reading of the first day of Pesach
- * against the one for when it falls on Shabbat, the two ways of reading the
- * mincha of Yom Kippur - and hebcal writes it into the reading's own key
- * (`'Pesach I (on Shabbat)'`), or, for the Shabbat of chol ha-moed, into the
- * maftir the day takes, which is what that reading is split by before it gets
- * here (see `MAFTIR_CHOICES`).
- *
- * Everything is in the order the dicts above list it in, which is the order
- * it is offered in.
+ * Every holiday reading, by holiday, day, and occasion (e.g. whether it falls
+ * on Shabbat), in the same order as above
  */
 export type Readings =
   Partial<Record<string,           // holiday
@@ -153,20 +133,8 @@ export type Readings =
   Partial<Record<string, Reading>>>>>>; // occasion
 
 /**
- * Check that a reading's aliyot are keyed the way its naming takes them to
- * be, which is what catches an update to hebcal-leyning moving a reading out
- * from under the name we gave it.
- *
- * `numbered` asks that the aliyot besides the maftir run `1` through `n` with
- * no gaps, which a holiday's reading does because it is read straight through
- * - where a special shabbat's is added to the week's parashah, so which of
- * that parashah's aliyot it replaces is hebcal's to say and not ours to check.
- *
- * There is nothing else left to check. A reading carries a single maftir or
- * none at all, one which offers a choice of maftir having been split into a
- * reading per maftir before it got here (see `MAFTIR_CHOICES`) - and one
- * which still offered a choice would be keyed by something which is no
- * `Aliyah`, and so would never have loaded at all (see `HolidayLookup`).
+ * Throw an error if `numbered` is true but the aliyot of a reading aren't
+ * numbered consecutively from 1, not including any maftir
  */
 function checkAliyot(key: string, aliyot: Reading, numbered: boolean) {
   const found = aliyotOf(aliyot).filter((n) => n !== MAFTIR).map(Number);
@@ -177,32 +145,18 @@ function checkAliyot(key: string, aliyot: Reading, numbered: boolean) {
 }
 
 /**
- * Every holiday reading of one book, under the names this file gives them,
- * along with the way back from one of hebcal's own keys to the name we gave
- * it - which is what the calendar has to have, since it can only ask hebcal
- * for a day under the key hebcal knows it by (see `place`).
- *
- * Every reading hebcal lists has to be accounted for by one of the three
- * dicts above, and every name they give has to be of a reading hebcal lists,
- * so that an update to hebcal-leyning which adds, drops, or renames a reading
- * is a build failure rather than a holiday quietly missing from the nav bar.
+ * The holiday readings of a book. An error is thrown if these don't exactly
+ * match the names above, in case hebcal-leyning is ever updated.
  */
 export class Holidays {
-  /** The holidays, which are read on days of their own */
   readonly holidays: Readings = {};
-  /**
-   * The special shabbatot, which are offered under a heading of their own: a
-   * special shabbat is not a reading of its own day but a maftir added to a
-   * Shabbat which reads its parashah as every other Shabbat does
-   */
+  /** The special shabbatot, which only add a maftir */
   readonly special: Readings = {};
   private readonly aliases: HolidayAliases;
 
   constructor(data: BookData) {
     const { holidayLookup } = data;
     this.aliases = data.holidayAliases;
-    // A book which is read on no holiday at all has nothing to name, and no
-    // reading to hold any of these names against
     if (Object.keys(holidayLookup).length === 0) { return; }
 
     for (const key of Object.keys(holidayLookup)) {
@@ -221,11 +175,7 @@ export class Holidays {
     this.file(this.special, SPECIAL_SHABBATOT, holidayLookup, false);
   }
 
-  /**
-   * File each of `namings`' readings under the holiday, day, and occasion it
-   * is named as - checking as it goes that hebcal reads it, and that its
-   * aliyot are keyed the way the naming takes them to be (see `checkAliyot`)
-   */
+  /** Add each reading in `namings` to `readings` */
   private file(readings: Readings, namings: Record<string, RenamedHoliday>,
                lookup: HolidayLookup, numbered: boolean) {
     for (const [key, [holiday, day, occasion]] of Object.entries(namings)) {
@@ -240,21 +190,12 @@ export class Holidays {
   }
 
   /**
-   * Where the reading hebcal knows as `key` is offered here - the holiday,
-   * the day, and the occasion - or `null` for one we do not offer at all.
-   *
-   * `cholHaMoedDay` is which day of chol ha-moed the reading is being read
-   * on, for the Shabbat of it, which takes the maftir of whichever day it
-   * falls on and so is a different reading of ours on each.
-   *
-   * This is how the calendar names the days it finds, and has to arrive back
-   * at the same holiday, day, and occasion this reading was filed under.
+   * The holiday, day, and occasion of the reading hebcal calls `key`, or `null`
+   * if it's ignored - given which day of chol hamoed it's on, if any
    */
   place(key: string, cholHaMoedDay?: number): [string, string, string] | null {
     let under = this.aliases[key] ?? key;
-    // hebcal names such a day by the one key it lists the reading under, so
-    // the maftir the day takes is what says which of the readings split out
-    // of that key it is (see `MAFTIR_CHOICES`)
+    // See `MAFTIR_CHOICES`
     const choice = MAFTIR_CHOICES.find((c) => c.key === under);
     if (choice !== undefined) {
       const split = choice.maftirim[`M-day${cholHaMoedDay}`];

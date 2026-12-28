@@ -504,13 +504,24 @@ export function numLines(data: BookData, index: number): number {
   return data.variantNumLines[index] ?? data.standardNumLines;
 }
 
+const loadedPages = new Map<string, Promise<PageData>>();
+
 /**
+ * [THIS FUNCTION GENERATED MOSTLY BY AI]
  * Load the `PageData` for given page (indexed from 1) from a `Book`
  */
-export async function loadPage(book: Book, index: number): Promise<PageData> {
-  const module = await import(`./data/pages/${book}/${index}.json`);
-  return z.array(LineData).transform((lines) => ({ book, index, lines }))
-                          .parse(Array.from(module.default));
+export function loadPage(book: Book, index: number): Promise<PageData> {
+  const key = `${book}/${index}`;
+  let page = loadedPages.get(key);
+  if (page === undefined) {
+    page = import(`./data/pages/${book}/${index}.json`).then((module) =>
+      z.array(LineData).transform((lines) => ({ book, index, lines }))
+                       .parse(Array.from(module.default)));
+    loadedPages.set(key, page);
+    // Allow a page which failed to load to be tried again
+    page.catch(() => loadedPages.delete(key));
+  }
+  return page;
 }
 
 /**

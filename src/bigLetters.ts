@@ -1,4 +1,4 @@
-import { type Book, type Fragment, type PageData } from "./data";
+import { type Book, type PageData } from "./data";
 
 // Source: https://www.sofer.co.uk/large-letters
 // Note that except for the ן of משפטן of Num 27:5, which Sefaria includes,
@@ -30,105 +30,39 @@ const bigLetters:
 //  [THE REMAINDER OF THIS FILE GENERATED ENTIRELY BY AI]
 // =======================================================
 
-/**
- * The words of a `Fragment`, in order
- */
-function fragmentWords(fragment: Fragment): string[] {
-  return fragment.flatMap((part) => part.he);
-}
+// A Hebrew letter together with any marks (niqqud, taamim, ...) attached to it
+// - note that this excludes the Hebrew punctuation in the same unicode block
+// (maqaf, paseq, sof pasuq, and nun hafucha)
+const CONSONANT =
+  /([\u05D0-\u05EA][\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]*)/;
 
-// The Hebrew letters, and the marks (niqqud, taamim, ...) which attach to
-// them - note that this excludes the Hebrew punctuation which lives in the
-// same block (maqaf, paseq, sof pasuq, and nun hafucha)
-const CONSONANT = /[\u05D0-\u05EA]/;
-const MARK = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/;
-
-/**
- * The number of consonants in a string of Hebrew text
- */
-function countConsonants(text: string): number {
-  return [...text].filter((c) => CONSONANT.test(c)).length;
+export function countConsonants(text: string): number {
+  return text.match(/[\u05D0-\u05EA]/g)?.length ?? 0;
 }
 
 /**
- * Wrap in a `span.big` every consonant of `text` whose index - counting from
- * `state.consonant` - is in `targets`, where a consonant includes any marks
- * which follow it. `state.consonant` is advanced past every consonant seen.
+ * The indices of the big consonants in a word, given its index in its line
  */
-function markText(text: string, targets: Set<number>,
-                                state: { consonant: number }): (string | Node)[] {
-  const nodes: (string | Node)[] = [];
-  let plain = '';
-  for (let i = 0; i < text.length; i++) {
-    if (!CONSONANT.test(text[i])) {
-      plain += text[i];
-      continue;
-    }
-    // Take this consonant together with any marks which follow it
-    let end = i + 1;
-    while (end < text.length && MARK.test(text[end])) { end++; }
-    const letter = text.slice(i, end);
-    i = end - 1;
+export function bigConsonants(data: PageData, lineIndex: number,
+                              word: number): number[] {
+  return (bigLetters[data.book][data.index]?.[lineIndex] ?? [])
+           .filter((entry) => entry.word === word)
+           .map((entry) => entry.consonant);
+}
 
-    if (!targets.has(state.consonant++)) {
-      plain += letter;
-      continue;
-    }
-    if (plain !== '') { nodes.push(plain); plain = ''; }
+/**
+ * Wrap in a `span.big` every consonant of `text` whose index is in `big`,
+ * where `before` consonants of the word come before `text`
+ */
+export function withBigLetters(text: string, big: readonly number[],
+                               before = 0): (string | Node)[] {
+  if (big.length === 0) { return [text]; }
+  // Since `CONSONANT` is a capture group, every odd element is a consonant
+  return text.split(CONSONANT).map((part, i) => {
+    if (i % 2 === 0 || !big.includes(before + (i - 1) / 2)) { return part; }
     const span = document.createElement('span');
     span.classList.add('big');
-    span.append(letter);
-    nodes.push(span);
-  }
-  if (plain !== '') { nodes.push(plain); }
-  return nodes;
-}
-
-/**
- * As `markText`, but over an already-built list of nodes, recursing into any
- * elements (e.g. the `span.ketiv-kri`s made by `expandAnnotation`)
- */
-function markNodes(nodes: (string | Node)[], targets: Set<number>,
-                                             state: { consonant: number }): (string | Node)[] {
-  return nodes.flatMap((node) => {
-    if (typeof node === 'string') {
-      return markText(node, targets, state);
-    }
-    if (node instanceof Text) {
-      return markText(node.data, targets, state);
-    }
-    const marked = markNodes([...node.childNodes], targets, state);
-    (node as Element).replaceChildren(...marked);
-    return [node];
+    span.append(part);
+    return span;
   });
-}
-
-/**
- * Wrap in a `span.big` every big letter of `fragment` occurring in `nodes`,
- * the already-built rendering of `fragment` as text transformed by
- * `transform` (i.e. `ketiv` or `kri`) - `offset` being how many of the
- * line's words come before the fragment
- */
-export function withBigLetters(
-  data: PageData, lineIndex: number, fragment: Fragment, offset: number,
-  transform: (word: string) => string, nodes: (string | Node)[]
-): (string | Node)[] {
-  const words = fragmentWords(fragment);
-
-  // Convert each big letter's word and consonant indices into the index of
-  // that consonant within the whole fragment, which is what `markNodes`
-  // counts as it walks the fragment's text
-  const targets = new Set<number>();
-  const entries = (bigLetters[data.book][data.index] ?? {})[lineIndex] ?? [];
-  for (const { word, consonant } of entries) {
-    if (word < offset || word - offset >= words.length) { continue; }
-    let index = consonant;
-    for (const before of words.slice(0, word - offset)) {
-      index += countConsonants(transform(before));
-    }
-    targets.add(index);
-  }
-  if (targets.size === 0) { return nodes; }
-
-  return markNodes(nodes, targets, { consonant: 0 });
 }

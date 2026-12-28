@@ -11,28 +11,18 @@ export interface EditableTextOptions {
   changed(caret: number | null): void;
 }
 
-// The plain text of a `contenteditable` element, as it was typed/pasted
-// edited, without any of the HTML the text is rendered as. Every edit the
-// element is asked for is made to `text` here, and the caller left to render
-// the element from it again, rather than being left to the browser: an
-// element rendered as a block per line, as `he` is, is edited by a browser on
-// those blocks rather than on the newlines they were made from - so a 
-// backspace at the head of a line merges two blocks the next render puts
-// straight back, and a space typed there ends up outside them - all of it 
-// leaving the text something other than what was written. Whatever isn't
-// recognized here is left to the browser and read back off the element
-// afterwards: see the `input` listener below.
+// The plain text of a `contenteditable` element. Since the element is rendered
+// as a block per line, the browser can't be trusted to edit it directly, so
+// almost every edit is instead made to the text here, after which the caller
+// renders the element again.
 export class EditableText {
   private value = '';
   private history: EditHistory;
 
   constructor(private el: HTMLElement, private opts: EditableTextOptions) {
-    // Anything the browser was left to edit itself - a composition, say, or an
-    // autocorrection - is read back off `el` and rendered again. Every other
-    // edit is applied to `value` by hand, and never reaches the DOM at all:
-    // see `applyEdit`. This has to run before the undo history reads the text,
-    // which it does on the same event, so it is registered before the history
-    // is set up.
+    // Handles anything not covered by `onBeforeInput`, e.g. a composition or an
+    // autocorrection. This must be added before the listeners of `EditHistory`,
+    // which read our text on the same event.
     el.addEventListener('input', () => {
       const shown = el.textContent ?? '';
       if (shown === this.value) {
@@ -73,9 +63,7 @@ export class EditableText {
     return this.value;
   }
 
-  // Start again from `text`, as though it had just been loaded: nothing here
-  // is an edit of what came before, so there is no history to keep and no
-  // `changed` to report - the caller renders the element itself.
+  // Set the text and clear the history, without calling `changed`
   reset(text: string): void {
     this.value = text;
     this.history.clear();
@@ -122,10 +110,7 @@ export class EditableText {
     let node: Node | null;
     while ((node = walker.nextNode())) {
       const len = node.textContent?.length ?? 0;
-      // An offset which falls between two nodes - the end of a line and the
-      // start of the next one, say - is put at the start of the later of them,
-      // which is where the caret belongs when it has just been moved to the
-      // head of a line
+      // Prefer the start of a line over the end of the last
       if (seen + len > offset) {
         putCaret(node, offset - seen);
         return;
@@ -219,11 +204,8 @@ export class EditableText {
   //  How far an edit reaches
   // ==================================
 
-  // How far a deletion at `offset` reaches. A backspace takes a single
-  // character rather than the whole grapheme cluster a browser would have
-  // taken, so that the niqqud written on a letter can be deleted one at a time
-  // and the letter left standing. The character is a code point and not a code
-  // unit: the two halves of a surrogate pair are only a character together.
+  // Delete one code point at a time rather than one grapheme cluster, as a
+  // browser would, so that niqqud can be deleted without their letter
   private codePointBefore(offset: number): number {
     if (offset <= 0) {
       return 0;
@@ -263,8 +245,7 @@ export class EditableText {
     return end;
   }
 
-  // The line here is the one the text is written in rather than the one it is
-  // shown on, which is as much as the newlines in it can say
+  // These only consider actual newlines, not wrapped lines
   private lineStart(offset: number): number {
     return this.value.lastIndexOf('\n', offset - 1) + 1;
   }

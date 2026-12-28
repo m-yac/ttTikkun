@@ -175,11 +175,11 @@
 #tl .word {
   line-height: 1;
 }
-#tl .word, #tl .group, #tl .gap {
+#tl .word, #tl .gap {
   /* Exactly enough room to cover any accent above/below */
   padding: 0.761em 0 0.33em;
 }
-#tl.boldAccents .word, #tl.boldAccents .group, #tl.boldAccents .gap {
+#tl.boldAccents .word, #tl.boldAccents .gap {
   /* No padding needed since there are no accents */
   padding: 0;
 }
@@ -204,22 +204,6 @@
 }
 .gap.endsLine {
   white-space: normal;
-}
-
-.group, .word {
-  border-radius: 4px;
-}
-.breaksAfter, .word:has(+ .gap.joins) {
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
-.breaksBefore, .gap.joins + .word {
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-}
-
-.syl.sylHighlight {
-  color: var(--syl-highlight);
 }
 
 /* ========== */

@@ -6,6 +6,7 @@ body {
   --ketiv-font: "Shlomo Stam", serif;
   --kri-font: "Shlomo", serif;
   --tl-font: "Bitter Hebrew", serif;
+  --tl-bold-font: "Bitter", "Bitter Hebrew", serif;
   --en-font: "Amstelvar", serif;
   --divine-name-font: "Noto Serif Hebrew", serif;
   /* The book fills whatever the nav bar at the bottom leaves it */
@@ -43,7 +44,7 @@ body {
 
 .placeholder-tikkun-page {
   width: 100%;
-  /* `--numLines` is set by its parent `.tikkun-book`, see `book.ts` */
+  /* `--numLines` is set in `book.ts` */
   height: calc(var(--numLines) * var(--line-height) + var(--page-gap));
 }
 
@@ -179,6 +180,10 @@ body {
   font-size: calc(18pt * var(--scale));
   letter-spacing: calc(0.5 * var(--letter-spacing));
 }
+.tl.boldAccents b {
+  font-family: var(--tl-bold-font);
+  font-weight: 600;
+}
 .en .divine-name {
   font-family: var(--divine-name-font);
   font-size: 1.2em;
@@ -226,11 +231,17 @@ body {
   height: calc(100% + 10px);
   border: 1px dashed rgba(0, 0, 0, 75%);
   border-radius: 2px;
-  z-index: -1;
+  pointer-events: none;
 }
 
 .implied-word {
   color: #888;
+}
+
+/* Just enough room to cover any accents above/below - only when highlighted,
+   since otherwise a line which wraps would seem not to (see `isOneLine`) */
+.tl:not(.boldAccents) :is(.word, .gap).lit {
+  padding: 0.761em 0 0.33em;
 }
 
 .verse-ref .chapter-number {
@@ -263,9 +274,7 @@ body {
   background-color: #fff;
 }
 
-/* A fixed width, so that neither set of buttons moves as we scroll from one
-   verse to the next - the dropdowns inside it are each only as wide as the
-   text they are showing, and stay centered as that changes. */
+/* A fixed width, so that nothing moves as we scroll */
 .nav-ref {
   flex: none;
   display: flex;
@@ -278,30 +287,25 @@ body {
   overflow-clip-margin: 5px;
 }
 
-/* Each line of the reference - the verse, and the aliyah it is part of */
+/* The verse, and the aliyah it's part of */
 .nav-ref-line {
   display: flex;
   align-items: baseline;
   justify-content: center;
   max-width: 100%;
 }
-/* A book which is not read in parashiyot has no aliyah line at all */
+/* Hidden if the book has no parashiyot */
 .nav-ref-line[hidden] {
   display: none;
 }
 
-/* A part of the reference with nothing to say about the reading being shown -
-   the division of a reading which has only the one (see `setShown` in
-   `nav.ts`) */
+/* See `setShown` in `nav/refLine.ts` */
 .nav-ref-line [hidden] {
   display: none;
 }
 
-/* A dropdown is otherwise as wide as its widest option, which would leave
-   'Genesis 1:1' set out for 'Deuteronomy 34:12'. So each is taken out of the
-   flow and stretched over a copy of the text it is showing (see `RefLine` in
-   `nav.ts`), which is what gives the wrapper its width - and, the dropdown
-   being invisible, is the text the reference is read from. */
+/* Each dropdown is invisible, and on top of a copy of the text of its selected
+   option, so that it's only as wide as that text (see `nav/refLine.ts`) */
 .nav-ref-field {
   flex: none;
   position: relative;
@@ -313,38 +317,16 @@ body {
   padding: 0 2px;
   border: 1px solid transparent;
 }
-/* What the reference actually shows, the dropdown over it being invisible:
-   text like any other on the page, which can be selected and copied as such
-   (see `RefLine` in `nav.ts`) */
+/* The visible text of a dropdown */
 .nav-ref-sizer {
   display: block;
   border-radius: 5px;
   cursor: pointer;
 }
 
-/* The dropdowns read as the reference they show rather than as three form
-   controls, so each is invisible and out of the pointer's way, leaving the
-   text beneath it to be selected - a click on which opens the dropdown (see
-   `RefLine` in `nav.ts`). It is still what holds the choice, and what a
-   screen reader and the keyboard see.
-
-   The list a dropdown opens is left to the browser to draw, as the one thing
-   here which should look like the system it is running on rather than like
-   the page. A browser which can be asked to draw it as part of the page
-   instead - `appearance: base-select`, which every browser but Firefox now
-   understands - is not asked to.
-
-   That list is drawn to the width of the dropdown it hangs from, so a
-   dropdown stretched over the one option it is showing would have the rest of
-   them cut short, and that one cut short as well by the width of the tick
-   drawn beside it, 'Rosh Chodesh' opening as 'Rosh'. The box is therefore
-   left as wide as its widest option, as a dropdown normally is, with room
-   beside it for the tick, and stripped of the appearance it would otherwise
-   carry so that it is laid out as it is asked to be. None of that width is
-   seen: the dropdown is invisible, only the text beneath it is laid out, and
-   what hangs out over the rest of the reference is clipped by `.nav-ref`
-   rather than around each dropdown, which leaves the text its focus ring in
-   the browsers which do not honour a clip margin. */
+/* The width of a dropdown is also that of the list it opens, so this must be
+   wide enough for its widest option and a check mark. This overflows the field,
+   but is clipped by `.nav-ref`. */
 .nav-ref select {
   position: absolute;
   inset: 0;
@@ -360,8 +342,7 @@ body {
   font: inherit;
 }
 
-/* The border and background the dropdown itself would carry when it is
-   pointed at or focused, drawn around the text which stands in for it */
+/* Make the text look like a dropdown when hovered or focused */
 .nav-ref-field:hover > .nav-ref-sizer,
 .nav-ref-field:has(select:focus-visible) > .nav-ref-sizer {
   border-color: var(--button-border-color);
@@ -389,9 +370,7 @@ body {
   margin-right: 1px;
 }
 
-/* Unlike the colon, each bracket belongs to the division it encloses rather
-   than standing between two choices, so it is pulled in over that dropdown's
-   own padding as well as over the gap */
+/* Pulled in over the padding of the dropdown they surround */
 .nav-ref-open {
   flex: none;
   margin-right: -4px;
@@ -402,9 +381,7 @@ body {
   margin-right: -1px;
 }
 
-/* One side's buttons, with the link to where that side's text comes from
-   standing outside them - so the buttons themselves keep their own size and
-   background, and the link is clear of them */
+/* One side's buttons, along with a link to their source */
 .nav-bar .nav-pages {
   flex: none;
   display: flex;
@@ -412,8 +389,7 @@ body {
   gap: calc(14pt * var(--scale));
 }
 
-/* A circle - its corner radius being half its size in either direction -
-   which stays out of the way until it is pointed at */
+/* A link to a source */
 .nav-bar .nav-help {
   flex: none;
   box-sizing: border-box;
@@ -438,24 +414,20 @@ body {
   box-shadow: 0 0 2pt 1pt var(--button-focus-color);
 }
 
-/* The one at the end of the aliyah line stands beside text rather than
-   between buttons, so it is centered against that text rather than sat on its
-   baseline */
+/* The link at the end of the aliyah line */
 .nav-ref-line .nav-help {
   align-self: center;
   margin-left: calc(13pt * var(--scale));
 }
 
-/* Every button is one line of one of the four page types, so they are given a
-   common height rather than each taking the height of its own font */
+/* A fixed height, since each button uses a different font */
 .nav-bar .checkboxContainer input + label {
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: calc(50pt * var(--scale));
   height: calc(40pt * var(--scale));
-  /* The same padding and text size as any other button of this kind (see
-     `common.css`), but scaled along with the rest of the bar */
+  /* The same as in `common.css`, but scaled */
   padding: 0 calc(7.5pt * var(--scale));
   font-size: calc(20pt * var(--scale));
 }

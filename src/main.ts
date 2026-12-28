@@ -1,8 +1,10 @@
 import { Book, loadBooks, lookupVerseRef, type VerseRef } from "./data"
 import { TikkunBook } from "./book";
 import { pageTypes } from "./page";
-import { NavBar, refStart } from "./nav";
+import { NavBar } from "./nav/bar";
+import { refStart } from "./nav/readings";
 import { Transliteration, loadSavedOptions } from "./transliteration";
+import { highlightBook } from "./verseText";
 
 // import { validateData } from "./data";
 // const e = await validateData();
@@ -28,6 +30,8 @@ const tikkunBook = await TikkunBook.open(pagesDiv, books[book], translit,
 
 const navDiv = document.getElementById('nav')!;
 new NavBar(navDiv, tikkunBook, translit, start);
+
+highlightBook(tikkunBook, translit);
 
 // For now, press 1,2,3,4 to choose the left page and 7,8,9,0 the right page
 const leftKeys = ['1', '2', '3', '4'];

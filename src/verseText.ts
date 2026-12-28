@@ -1,0 +1,105 @@
+// =======================================================
+//  Highlighting in the book [GENERATED ENTIRELY BY AI]
+// =======================================================
+
+import { Text as HavarotjsText, type SylOpts } from 'havarotjs';
+import type { Word } from 'havarotjs/word';
+import { groupingOf } from './accents';
+import { loadPage, lookupVerseRef, type BookData, type LineData, type Part,
+         type VerseRef } from './data';
+import { Highlighter, onHover, type HighlightText } from './highlight';
+import { piecesOf, plainKri, verseKey, wordKey } from './tikkun';
+import type { TikkunBook } from './book';
+import type { Transliteration } from './transliteration';
+
+function partsOf(line: LineData): Part[] {
+  return line.text.columns.flat(2);
+}
+
+/**
+ * Collect the words, accents, and English of a whole verse, which may be
+ * spread over several lines and even two pages
+ */
+async function loadVerseText(
+  data: BookData, verse: VerseRef, opts: SylOpts
+): Promise<HighlightText> {
+  const words: Word[] = [];
+  const keys: string[] = [];
+  const chunks = new Map<string, readonly string[]>();
+  // The words of the last chunk seen, if it continues into the next part
+  let continued: string[] | null = null;
+
+  for (const { page, line, index } of
+       lookupVerseRef(data.verseLookup, verse) ?? []) {
+    const { lines } = await loadPage(data.book, page);
+    partsOf(lines[line]).forEach((part, partIndex) => {
+      if (part.verseIndex !== index) { return; }
+
+      part.he.forEach((he, i) => {
+        for (const piece of piecesOf(he, wordKey(page, line, partIndex, i))) {
+          for (const word of
+               new HavarotjsText(plainKri(piece.he).text, opts).words) {
+            if (word.text.trim() === '') { continue; }
+            words.push(word);
+            keys.push(piece.key);
+          }
+        }
+      });
+
+      part.en.forEach(({ refs }, i) => {
+        const isContinuation =
+          continued !== null && refs[0]?.type === 'continued';
+        // Every piece of a broken up chunk shares the same array
+        const chunk: string[] = isContinuation ? continued! : [];
+        for (const ref of refs) {
+          if (ref.type === 'word') {
+            chunk.push(wordKey(page, line, partIndex, ref.word));
+          }
+          else if (ref.type === 'ref') {
+            chunk.push(wordKey(ref.page, ref.line, ref.part, ref.word));
+          }
+        }
+        chunks.set(wordKey(page, line, partIndex, i), chunk);
+        const rest = isContinuation ? refs.slice(1) : refs;
+        continued = rest.at(-1)?.type === 'continued' ? chunk : null;
+      });
+    });
+  }
+  return { grouping: groupingOf(words), keys, chunks };
+}
+
+/** Highlight the text of a book when it is hovered */
+export function highlightBook(book: TikkunBook,
+                              translit: Transliteration): void {
+  const { data } = book;
+  const verses = new Map<number, Promise<HighlightText>>();
+  const highlighter = new Highlighter(book.element);
+
+  const textAt = async (key: string): Promise<HighlightText> => {
+    const [page, lineIndex, partIndex] = key.split('.').map(Number);
+    const line = (await loadPage(data.book, page)).lines[lineIndex];
+    const verse = line.verses[partsOf(line)[partIndex].verseIndex];
+    let text = verses.get(verseKey(verse));
+    if (text === undefined) {
+      text = loadVerseText(data, verse, translit.syllabificationOptions);
+      verses.set(verseKey(verse), text);
+    }
+    return text;
+  };
+
+  // Ignore any text which arrives after something else has been hovered
+  let latest = 0;
+  onHover(book.element, async (target) => {
+    latest += 1;
+    if (target === null) { highlighter.clear(); return; }
+    const current = latest;
+    const text = await textAt(target.key);
+    if (current !== latest) { return; }
+    const { leftPage, rightPage } = book;
+    // Only the kri and its transliteration have accents
+    const hasAccents = [leftPage, rightPage].some(
+      (page) => page === 'kri' || page === 'tl');
+    highlighter.show(text, target, hasAccents && !translit.boldAccents,
+                     leftPage !== 'en' && rightPage !== 'en');
+  });
+}

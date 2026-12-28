@@ -1,5 +1,4 @@
-import { type VerseRef, type VersesEntry, type Fragment, type LineData,
-         type PageData } from "./data"
+import { type VerseRef, type Part, type LineData, type PageData } from "./data"
 
 // ================================================
 //  Adapted from `tikkun.io/src/hebrew-numeral.ts`
@@ -95,7 +94,6 @@ export function ketiv(text: string): string {
 //  Adapted from `tikkun.io/src/components/Line.ts`
 // =================================================
 
-// To be applied to the output of `kri` with argument 'ketiv-kri'
 export function expandAnnotation(text: string, cssClass: string): Node[] {
   return text.trim().split(/[{}]/g).map((part, i) => {
     // used to be delimited by `{` and `}`
@@ -107,10 +105,6 @@ export function expandAnnotation(text: string, cssClass: string): Node[] {
     }
     return new Text(part);
   });
-}
-
-export function fragmentText(fragment: Fragment): string {
-  return fragment.map((part) => part.he.join('')).join('');
 }
 
 
@@ -133,12 +127,17 @@ function buildLine(
 }
 
 // Arguments to the callback passed to `pageElement`
-export interface OnFragmentArgs {
+export interface OnPartArgs {
+  data: PageData;
   lineIndex: number;
-  fragment: Fragment;
-  verses: VersesEntry[];
+  part: Part;
+  // The index of this part, and of its first word, within the line
+  partIndex: number;
   wordOffset: number;
+  // Whether this is the first part of its fragment
   isFirst: boolean;
+  // Whether this part begins its verse
+  startsVerse: boolean;
 }
 
 // A unique key for each verse, in order, so they can be quickly compared
@@ -150,7 +149,7 @@ export function verseKey({book, chapter, verse}: VerseRef): number {
  * Build the text of a page, one line at a time.
  */
 export function pageElement(
-  data: PageData, onFragment: (args: OnFragmentArgs) => (string | Node)[],
+  data: PageData, onPart: (args: OnPartArgs) => Node[],
   splitVerses: boolean
 ): HTMLTableElement {
   const pageTable = document.createElement('table');
@@ -159,7 +158,9 @@ export function pageElement(
       if (line.isPetucha) {
         lineTd.classList.add('is-petucha');
       }
+      let partIndex = 0;
       let wordOffset = 0;
+      const seenVerses = new Set<number>();
       // Add each column
       line.text.columns.forEach((column) => {
         const columnDiv = document.createElement('div');
@@ -174,35 +175,28 @@ export function pageElement(
           if (line.text.format === 'setuma') {
             fragmentSpan.classList.add('is-setuma');
           }
-          // [LOGIC AROUND `runs` AND `run` BELOW GENERATED ALMOST ENTIRELY BY AI]
-          let runs: Fragment[] = [];
-          if (splitVerses && fragment.length > 0) {
-            for (const part of fragment) {
-              const last = runs[runs.length - 1];
-              if (last !== undefined && last[0].verseIndex === part.verseIndex) {
-                last.push(part);
-              }
-              else { runs.push([part]); }
-            }
-          }
-          else {
-            runs = [fragment];
-          }
-          runs.forEach((run, i) => {
-            const nodes = onFragment({ lineIndex, fragment: run,
-                                       verses: line.verses, wordOffset,
-                                       isFirst: i === 0 });
-            wordOffset += run.reduce((n, part) => n + part.he.length, 0);
-            if (!splitVerses || fragment.length === 0) {
+          // [LOGIC INVOLVING PARTS BELOW GENERATED ALMOST ENTIRELY BY AI]
+          // Add each part - which always has a different verse than any other
+          // part of the same fragment
+          fragment.forEach((part, i) => {
+            const verse = line.verses[part.verseIndex];
+            const nodes = onPart({
+              data, lineIndex, part, partIndex, wordOffset, isFirst: i === 0,
+              startsVerse: verse.indexOfFirstWord === 0 &&
+                           !seenVerses.has(part.verseIndex),
+            });
+            seenVerses.add(part.verseIndex);
+            partIndex += 1;
+            wordOffset += part.he.length;
+            if (!splitVerses) {
               fragmentSpan.append(...nodes);
               return;
             }
-            const runSpan = document.createElement('span');
-            runSpan.classList.add('verse-part');
-            runSpan.dataset.verse =
-              String(verseKey(line.verses[run[0].verseIndex]));
-            runSpan.append(...nodes);
-            fragmentSpan.append(runSpan);
+            const partSpan = document.createElement('span');
+            partSpan.classList.add('verse-part');
+            partSpan.dataset.verse = String(verseKey(verse));
+            partSpan.append(...nodes);
+            fragmentSpan.append(partSpan);
           });
           columnDiv.append(fragmentSpan);
         });
@@ -241,4 +235,49 @@ export function verseRefElement(data: PageData,
     }))
   );
   return verseRefTable;
+}
+
+
+// ==============================================================
+//  The words of a page and their keys [GENERATED ENTIRELY BY AI]
+// ==============================================================
+
+/**
+ * The key of a word (or of a chunk of English), which identifies it across
+ * every type of page - the same four numbers as a `WordRef` of type `'ref'`
+ */
+export function wordKey(page: number, line: number, part: number,
+                        word: number): string {
+  return `${page}.${line}.${part}.${word}`;
+}
+
+/**
+ * A piece of one of the strings in `Part.he`: either the word itself, or a
+ * paseq or nun hafucha written before or after it. These are kept apart since
+ * they need not be in the same phrase as the word.
+ */
+export interface Piece {
+  key: string;
+  he: string;
+}
+
+export function piecesOf(he: string, key: string): Piece[] {
+  const [, before, word, after] =
+    /^(?:([׀׆])\s+)?(.*?)(?:\s+([׀׆]))?$/s.exec(he.trim())!;
+  return [
+    ...(before === undefined ? [] : [{ key: `${key}.before`, he: before }]),
+    { key, he: word },
+    ...(after === undefined ? [] : [{ key: `${key}.after`, he: after }]),
+  ];
+}
+
+/**
+ * The kri of a piece without any annotation, and if it was annotated as
+ * differing from the ketiv, the punctuation which came after the annotation
+ */
+export function plainKri(he: string): { text: string, after?: string } {
+  const [before, annotated, after] = kri(he).split(/[{}]/);
+  return annotated === undefined
+    ? { text: before }
+    : { text: before + annotated.trim() + after, after };
 }

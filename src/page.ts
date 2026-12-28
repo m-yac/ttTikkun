@@ -1,8 +1,8 @@
 import { type PageData, type VerseRange } from "./data";
-import { fragmentText, ketiv, kri, expandAnnotation, pageElement, verseRefElement, type OnFragmentArgs, type VerseNumberType, verseKey } from "./tikkun";
-import { Text as HavarotjsText } from 'havarotjs';
+import { ketiv, plainKri, piecesOf, expandAnnotation, pageElement, verseRefElement, verseKey, wordKey, type OnPartArgs, type Piece, type VerseNumberType } from "./tikkun";
 import { Transliteration } from "./transliteration";
-import { withBigLetters } from "./bigLetters";
+import { bigConsonants, withBigLetters } from "./bigLetters";
+import { makeGap, makeSpan, makeWord, syllabifyKetiv, syllabifyText } from "./words";
 
 // ==============================
 //  Helper functions and classes
@@ -11,7 +11,7 @@ import { withBigLetters } from "./bigLetters";
 /**
  * Wrap every occurrence of the divine name in a `span.divine-name`
  */
-export function wrapDivineName(nodes: Node[]): Node[] {
+function wrapDivineName(nodes: Node[]): Node[] {
   return nodes.flatMap((node) => {
     if (node instanceof Element) {
       node.replaceChildren(...wrapDivineName([...node.childNodes]));
@@ -21,8 +21,7 @@ export function wrapDivineName(nodes: Node[]): Node[] {
     return node.data.split(/(יהוה)/g).filter((part) => part !== '')
                     .map((part) => {
       if (part !== 'יהוה') { return new Text(part); }
-      const span = document.createElement('span');
-      span.classList.add('divine-name');
+      const span = makeSpan('divine-name');
       span.append(part);
       return span;
     });
@@ -189,90 +188,166 @@ class Column extends PageElement {
 export const pageTypes = ['ketiv', 'kri', 'tl', 'en'] as const;
 export type PageType = typeof pageTypes[number];
 
-export const dir: Record<PageType, 'ltr' | 'rtl'> = {
-  ketiv: 'rtl', kri: 'rtl', tl: 'ltr', en: 'ltr'
+export interface PageAttrs {
+  dir: 'ltr' | 'rtl';
+  verseNumbers: VerseNumberType;
+  minFontStretch: number;
+  // [THIS FUNCTION WAS GENERATED ENTIRELY BY AI]
+  // Any callbacks added to `onceSyllabified` are called only once this page is
+  // first shown beside another which is divided into syllables
+  onPart: (args: OnPartArgs, translit: Transliteration,
+           onceSyllabified: (() => void)[]) => Node[];
+}
+
+export const pageAttrs: Record<PageType, PageAttrs> = {
+  ketiv: {
+    dir: 'rtl',
+    verseNumbers: 'none',
+    minFontStretch: 100,
+    // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
+    onPart: (args, translit, onceSyllabified) => wordElements(args, true, ({ key, he }, big) => {
+      const text = ketiv(he).trim();
+      if (text === '') { return null; }
+      const word = makeSpan('word');
+      word.dataset.word = key;
+      word.append(...withBigLetters(text, big));
+      // Syllabifying is slow, so don't until there's something to match
+      onceSyllabified.push(() => {
+        const syls = syllabifyKetiv(
+          text, syllabifyText(plainKri(he).text, translit));
+        if (syls === null) { return; }
+        word.replaceChildren(...makeWord(key, syls, { big }).childNodes);
+      });
+      return word;
+    }),
+  },
+  kri: {
+    dir: 'rtl',
+    verseNumbers: 'hebrew',
+    minFontStretch: 100,
+    // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
+    onPart: (args, translit) => wordElements(args, false, ({ key, he }, big) => {
+      const { text, after } = plainKri(he);
+      const { heSyls, heSeps } = syllabifyText(text, translit);
+      return makeWord(key, heSyls,
+                      { seps: heSeps, big, outsideBox: after?.length });
+    }),
+  },
+  tl: {
+    dir: 'ltr',
+    verseNumbers: 'hindu-arabic',
+    minFontStretch: 100,
+    // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
+    onPart: (args, translit) => wordElements(args, true, ({ key, he }, _, isFirstWord) => {
+      const { text, after } = plainKri(he);
+      const { tlSyls, tlSeps, tlStressed } = syllabifyText(text, translit);
+      if (tlSyls.join('') === '') { return null; }
+      return makeWord(key, tlSyls, {
+        seps: tlSeps,
+        capitalize: isFirstWord && args.startsVerse,
+        bold: translit.boldAccents ? tlStressed : [],
+        outsideBox: after?.length,
+      });
+    }),
+  },
+  en: {
+    dir: 'ltr',
+    verseNumbers: 'hindu-arabic',
+    minFontStretch: 50,
+    // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
+    onPart: ({ data, lineIndex, part, partIndex }) => part.en.flatMap((chunk, i) => {
+      const span = makeSpan('chunk');
+      span.dataset.chunk = wordKey(data.index, lineIndex, partIndex, i);
+      span.append(...wrapDivineName(expandAnnotation(chunk.text, 'implied-word')));
+      // Only add a space if we don't end in a hyphen
+      if (/-[}\s]*$/.test(chunk.text)) { return [span]; }
+      return [span, makeGap(' ')];
+    }),
+  },
 };
 
 /**
- * The base class for every type of page - where each page is a `div`
- * containing two `table`s: the text of the page itself, and the verse
- * references for each of its lines
+ * [THIS FUNCTION WAS GENERATED ENTIRELY BY AI]
+ * Build each word of a part using `make`, with a space before every one except
+ * the first of a fragment - and if `splitMaqaf` is false, except any after a
+ * maqaf. `big` is the indices of the word's big consonants.
  */
-export abstract class Page extends PageElement<HTMLDivElement> {
-  readonly data: PageData;
-  readonly minFontStretch: number = 100;
-  abstract readonly type: PageType;
-  abstract readonly verseNumbers: VerseNumberType;
+function wordElements(
+  { data, lineIndex, part, partIndex, wordOffset, isFirst }: OnPartArgs,
+  splitMaqaf: boolean,
+  make: (piece: Piece, big: number[], isFirstWord: boolean) => Node | null
+): Node[] {
+  const nodes: Node[] = [];
+  let needsGap = !isFirst;
+  part.he.forEach((he, i) => {
+    const big = bigConsonants(data, lineIndex, wordOffset + i);
+    const key = wordKey(data.index, lineIndex, partIndex, i);
+    for (const piece of piecesOf(he, key)) {
+      const isWord = piece.key === key;
+      const word = make(piece, isWord ? big : [], isWord && i === 0);
+      if (word === null) { continue; }
+      if (needsGap) { nodes.push(makeGap(' ', piece.key)); }
+      nodes.push(word);
+      needsGap = splitMaqaf || !piece.he.endsWith('־');
+    }
+  });
+  return nodes;
+}
 
-  // These have to be optional because the abstract property `type` can't be
-  // accessed in the constructor
-  private _element?: HTMLDivElement;
-  private _pageTable?: HTMLTableElement;
-  private _verseRefTable?: HTMLTableElement;
+/**
+ * One of the two pages of a `TikkunPage`, of any type
+ */
+class Page extends PageElement<HTMLDivElement> {
+  readonly element: HTMLDivElement;
+  readonly pageTable: HTMLTableElement;
+  private readonly type: PageType;
+  private onceSyllabified: (() => void)[] = [];
 
-  // The currently focused aliyah
-  private _aliyah: VerseRange | null = null;
-
-  abstract onFragment: (args: OnFragmentArgs) => (string | Node)[];
-
-  constructor(data: PageData) {
+  constructor(data: PageData, type: PageType, translit: Transliteration) {
     super();
-    this.data = data;
+    this.type = type;
+    const { dir, verseNumbers, onPart } = pageAttrs[type];
+
+    // [THIS REMAINDER OF THIS FUNCTION WAS GENERATED ENTIRELY BY AI]
+    // A page with no verse numbers has nothing to dim the verses alongside,
+    // and so is built whole rather than a verse at a time
+    this.pageTable = pageElement(data, (args) =>
+      onPart(args, translit, this.onceSyllabified), verseNumbers !== 'none');
+    this.pageTable.dir = dir;
+    const verseRefTable = verseRefElement(data, verseNumbers);
+    verseRefTable.classList.add('verse-ref');
+    this.element = document.createElement('div');
+    this.element.classList.add('page', type);
+    this.classList.toggle('boldAccents', translit.boldAccents);
+    this.element.append(this.pageTable, verseRefTable);
+  }
+
+  /**
+   * Divide the words of this page into syllables, if they aren't already, and
+   * return whether anything was changed
+   */
+  syllabify(): boolean {
+    if (this.onceSyllabified.length === 0) { return false; }
+    for (const callback of this.onceSyllabified) { callback(); }
+    this.onceSyllabified = [];
+    return true;
   }
 
   ensureNoLineWraps(): void {
-    const d = dir[this.type];
+    const { dir, minFontStretch } = pageAttrs[this.type];
     this.whileTemporarilyVisible(() =>
       this.querySelectorAll('.column').map((col) =>
-        new Column(col, this.minFontStretch, d).ensureNoLineWraps()));
-  }
-
-  get element(): HTMLDivElement {
-    if (this._element === undefined) {
-      this._element = document.createElement('div');
-      this._element.classList.add('page', this.type);
-      this._element.append(this.pageTable, this.verseRefTable);
-      // Whatever we have been told to show as being read has to be applied
-      // to the text we have only now built
-      this.applyAliyah();
-    }
-    return this._element;
-  }
-
-  get pageTable(): HTMLTableElement {
-    if (this._pageTable === undefined) {
-      // A page with no verse numbers has nothing to dim the verses alongside,
-      // and so is built whole rather than a verse at a time
-      this._pageTable = pageElement(this.data, this.onFragment,
-                                    this.verseNumbers !== 'none');
-      this._pageTable.dir = dir[this.type];
-    }
-    return this._pageTable;
+        new Column(col, minFontStretch, dir).ensureNoLineWraps()));
   }
 
   set aliyah(aliyah: VerseRange | null) {
-    this._aliyah = aliyah;
-    if (this._element !== undefined) {
-      this.applyAliyah();
-    }
-  }
-
-  private applyAliyah() {
-    const from = this._aliyah === null ? -Infinity : verseKey(this._aliyah.begin);
-    const to = this._aliyah === null ? Infinity : verseKey(this._aliyah.end);
+    const from = aliyah === null ? -Infinity : verseKey(aliyah.begin);
+    const to = aliyah === null ? Infinity : verseKey(aliyah.end);
     for (const element of this.querySelectorAll('[data-verse]')) {
       const verse = Number(element.dataset.verse);
       element.classList.toggle('is-outside-aliyah',
                                verse < from || verse > to);
     }
-  }
-
-  get verseRefTable(): HTMLTableElement {
-    if (this._verseRefTable === undefined) {
-      this._verseRefTable = verseRefElement(this.data, this.verseNumbers);
-      this._verseRefTable.classList.add('verse-ref');
-    }
-    return this._verseRefTable;
   }
 
   // We override `width` to refer to the width of just the text of this page
@@ -298,92 +373,6 @@ export abstract class Page extends PageElement<HTMLDivElement> {
   }
 }
 
-/**
- * The class for a page of ketiv
- */
-export class KetivPage extends Page {
-  type = 'ketiv' as const;
-  verseNumbers = 'none' as const;
-
-  onFragment = ({ lineIndex, fragment, wordOffset }: OnFragmentArgs) => {
-    return withBigLetters(this.data, lineIndex, fragment, wordOffset, ketiv,
-      [ketiv(fragmentText(fragment))]
-    );
-  }
-}
-
-/**
- * The class for a page of kri
- */
-export class KriPage extends Page {
-  type = 'kri' as const;
-  verseNumbers = 'hebrew' as const;
-
-  onFragment = ({ lineIndex, fragment, wordOffset, isFirst }: OnFragmentArgs) => {
-    // Each run of a verse is built on its own and set out on its own, so the
-    // space which held it apart from the verse before it has to be put back
-    return [...(isFirst ? [] : [' ']),
-            ...withBigLetters(this.data, lineIndex, fragment, wordOffset, kri,
-              expandAnnotation(kri(fragmentText(fragment)), 'ketiv-kri')
-            )];
-  }
-}
-
-/**
- * The class for a page of transliteration
- */
-export class TranslitPage extends Page {
-  type = 'tl' as const;
-  verseNumbers = 'hindu-arabic' as const;
-  readonly translit: Transliteration;
-
-  constructor(data: PageData, translit: Transliteration) {
-    super(data);
-    this.translit = translit;
-  }
-
-  onFragment = ({ fragment, verses, isFirst }: OnFragmentArgs) => {
-    if (fragment.length === 0) { return []; }
-    const text = kri(fragmentText(fragment));
-    const opts = this.translit.syllabificationOptions;
-    // Drop any whitespace-only words since we will add whitespace ourselves
-    const words = new HavarotjsText(text, opts).words
-                      .filter((word) => word.text.trim() !== '');
-    const tlWords = words.map((word, i) => {
-      const tlWord = word.apply(this.translit);
-      // A run of text is all one verse, so the only word of it which can
-      // begin a verse is its first
-      if (i === 0 && verses[fragment[0].verseIndex].indexOfFirstWord === 0) {
-        // Uppercase its first lowercase (unicode!) character
-        return tlWord.replace(/\p{Ll}/u, (c) => c.toUpperCase());
-      }
-      return tlWord;
-    });
-    // The words of a run are spaced by us rather than by the text they came
-    // from, so the space before the run is ours to put back as well
-    return [...(isFirst ? [] : [' ']),
-            ...expandAnnotation(tlWords.join(' '), 'ketiv-kri')];
-  }
-}
-
-/**
- * The class for a page of English translation
- */
-export class EnglishPage extends Page {
-  type = 'en' as const;
-  verseNumbers = 'hindu-arabic' as const;
-  minFontStretch = 50;
-
-  onFragment = ({ fragment }: OnFragmentArgs): (string | Node)[] => {
-    return fragment.flatMap(({en}) => en.flatMap((chunk) => {
-      const nodes = wrapDivineName(expandAnnotation(chunk.text, 'implied-word'));
-      // Only add a space if we don't end in a hyphen
-      if (/-[}\s]*$/.test(chunk.text)) { return nodes; }
-      return [...nodes, new Text(' ')];
-    }));
-  }
-}
-
 
 // ==============
 //  Tikkun pages
@@ -395,11 +384,12 @@ export class EnglishPage extends Page {
 export class TikkunPage extends PageElement<HTMLDivElement> {
   readonly element: HTMLDivElement;
   readonly data: PageData;
-  readonly pages: Record<PageType, Page>;
+  private readonly translit: Transliteration;
+  // Each type of page is only built once it's needed
+  private readonly pages: Partial<Record<PageType, Page>> = {};
 
   private left: PageType = 'ketiv';
   private right: PageType = 'en';
-  private appended = new Set<PageType>();
   private hasNoLineWraps = new Set<PageType>();
   private ketivWidth: number | null = null;
   private unscaled: { width: number, height: number } | null = null;
@@ -408,55 +398,44 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
   constructor(data: PageData, translit: Transliteration) {
     super();
     this.data = data;
-    this.pages = {
-      ketiv: new KetivPage(data),
-      kri: new KriPage(data),
-      tl: new TranslitPage(data, translit),
-      en: new EnglishPage(data),
-    };
+    this.translit = translit;
     this.element = document.createElement('div');
     this.element.classList.add('tikkun-page');
     this.element.dataset.index = String(data.index);
   }
 
-  private ensureAppended(page: PageType) {
-    if (!this.appended.has(page)) {
-      this.element.append(this.pages[page].element);
-      this.pages[page].aliyah = this._aliyah;
-      this.appended.add(page);
+  private page(type: PageType): Page {
+    let page = this.pages[type];
+    if (page === undefined) {
+      page = new Page(this.data, type, this.translit);
+      page.aliyah = this._aliyah;
+      this.element.append(page.element);
+      this.pages[type] = page;
     }
+    return page;
   }
 
   set aliyah(aliyah: VerseRange | null) {
     this._aliyah = aliyah;
-    for (const page of this.appended) {
-      this.pages[page].aliyah = aliyah;
+    for (const page of Object.values(this.pages)) {
+      page.aliyah = aliyah;
     }
   }
 
   ensureNoLineWraps(): void {
     // This never changes, so only ever needs to be computed once
-    if (this.ketivWidth === null) {
-      this.ensureAppended('ketiv');
-      this.ketivWidth = this.pages['ketiv'].width;
-    }
-    for (const page of [this.left, this.right]) {
+    this.ketivWidth ??= this.page('ketiv').width;
+    for (const type of [this.left, this.right]) {
       // The result of calling ensureNoLineWraps never changes, so only ever
       // needs to be called once per page type
-      if (!this.hasNoLineWraps.has(page)) {
-        this.ensureAppended(page);
-        this.pages[page].width = this.ketivWidth;
-        this.pages[page].ensureNoLineWraps();
-        this.hasNoLineWraps.add(page);
+      if (!this.hasNoLineWraps.has(type)) {
+        const page = this.page(type);
+        page.width = this.ketivWidth;
+        page.ensureNoLineWraps();
+        this.hasNoLineWraps.add(type);
       }
     }
   }
-
-  get leftPage() { return this.left; }
-  get rightPage() { return this.right; }
-
-  updateLeftPage(left: PageType) { this.updatePages(left, this.right); }
-  updateRightPage(right: PageType) { this.updatePages(this.left, right); }
 
   updatePages(left: PageType, right: PageType) {
     // Only change page visibility when the two pages are actually different
@@ -464,8 +443,8 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
 
     // Reverse the layout of the page on the left so that the verse refs are
     // always on the outside
-    this.pages[this.left].isReversed = false;
-    this.pages[left].isReversed = true;
+    this.page(this.left).isReversed = false;
+    this.page(left).isReversed = true;
 
     this.classList.remove(`show-${this.left}`, `show-${this.right}`);
     this.classList.add(`show-${left}`, `show-${right}`);
@@ -473,6 +452,13 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
     // Reverse the entire layout if the page that's supposed to be on the left
     // actually comes after the page that's supposed to be on the right
     this.isReversed = pageTypes.indexOf(left) > pageTypes.indexOf(right);
+
+    if (left !== 'en' && right !== 'en') {
+      for (const type of [left, right]) {
+        // Check again that nothing wrapped
+        if (this.page(type).syllabify()) { this.hasNoLineWraps.delete(type); }
+      }
+    }
 
     [this.left, this.right] = [left, right];
     this.ensureNoLineWraps();
@@ -492,8 +478,12 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
     const { width, height } = this.unscaled;
     const parentWidth = this.element.parentElement!.clientWidth;
 
-    // Only update the scale if we're actually overflowing our parent
-    if (width <= parentWidth) { return; }
+    // Only scale if we're actually overflowing our parent
+    if (width <= parentWidth) {
+      this.style.removeProperty('--page-scale');
+      this.style.marginBottom = '';
+      return;
+    }
 
     const scale = parentWidth / width;
     this.style.setProperty('--page-scale', String(scale));
@@ -506,6 +496,6 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
   }
 
   get leftLines(): HTMLTableRowElement[] {
-    return [...this.pages[this.left].pageTable.rows];
+    return [...this.page(this.left).pageTable.rows];
   }
 }

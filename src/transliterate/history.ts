@@ -85,8 +85,7 @@ export class EditHistory {
     return { text, caret: this.opts.getCaret() ?? text.length };
   }
 
-  // Record an edit which wasn't made by us, meaning the `input` event which
-  // would have recorded the edit never fired
+  // Record an edit which didn't fire an `input` event
   applied(before: Snapshot, type: string, data?: string | null): void {
     this.pending = null;
     if (before.text !== this.opts.getText()) {
@@ -110,8 +109,6 @@ export class EditHistory {
     this.lastEdit = /\s/.test(data ?? '') ? { type: '', time: -Infinity } : { type, time: now };
   }
 
-  // Forget everything recorded so far, for a text which is not an edit of what
-  // came before
   clear(): void {
     this.undoStack.length = 0;
     this.redoStack.length = 0;
