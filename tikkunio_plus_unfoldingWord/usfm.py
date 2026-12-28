@@ -14,7 +14,7 @@ verse's UHB word list and the caller maps those onto whatever it needs.
 """
 import re
 import unicodedata
-from functools import reduce
+from functools import cache, reduce
 
 # Problem kinds
 OCCURRENCE_OUT_OF_BOUNDS = 'occurrence-out-of-bounds'
@@ -58,6 +58,7 @@ def reformat_with_ws(s):
     return reduce(add_with_ws, s.split(), '')
 
 
+@cache
 def normalize(word):
     """The ULT and UHB spell identical words with their combining marks in
     different orders; NFD puts them in canonical order so they compare equal."""
@@ -124,15 +125,15 @@ def resolve(entry, uhb_words):
     return new_he
 
 
-def parse(ult_text, uhb_text):
-    """Parse a ULT book against its UHB counterpart.
+def parse_ult(s):
+    """Parse a ULT book on its own, before its Hebrew is looked up.
 
     Returns a list of per-verse lists of entries {"en", "he", "footnotes", "c",
-    "v"}. Each entry's "he" is a list of indices into that verse's UHB word list
-    (see `parse_uhb`). Raises Problem at the first disagreement with the Hebrew.
+    "v"}, where each entry's "he" is still the [x-content, occurrence,
+    occurrences] triples the file gives. This is nearly all the work of `parse`,
+    so a caller with many UHB revisions to try need only do it once. Raises
+    Problem on markup it can't handle, which no choice of UHB would fix.
     """
-    uhb = parse_uhb(uhb_text)
-    s = ult_text
 
     s = re.sub(r'\\w ([^\\|]*)(?:|[^\\]*)?\\w\*', r'\1', s)
     s = re.sub(r'\\zaln-s[^\\]*x-occurrence="([0-9]+)" x-occurrences="([0-9]+)" x-content="([^"]+)"[^\\]*\\\*',
@@ -217,6 +218,13 @@ def parse(ult_text, uhb_text):
             for s in spl_by_left_delim[1:]:
                 to_add_to_next += s
 
+    return verses
+
+
+def align(verses, uhb):
+    """Resolve what `parse_ult` returned against what `parse_uhb` did, yielding
+    (entry, indices into its verse's UHB words). Raises Problem at the first
+    disagreement, and leaves the entries as they were."""
     for words in verses:
         if len(words) == 0:
             continue
@@ -227,8 +235,19 @@ def parse(ult_text, uhb_text):
             # verse 1 (e.g. Psalm 90).
             uhb_words = uhb.get((c, 1), [])
         for entry in words:
-            entry["he"] = resolve(entry, uhb_words)
+            yield entry, resolve(entry, uhb_words)
 
+
+def parse(ult_text, uhb_text):
+    """Parse a ULT book against its UHB counterpart.
+
+    Returns what `parse_ult` does, but with each entry's "he" a list of indices
+    into that verse's UHB word list (see `parse_uhb`). Raises Problem at the
+    first disagreement with the Hebrew.
+    """
+    verses = parse_ult(ult_text)
+    for entry, he in align(verses, parse_uhb(uhb_text)):
+        entry["he"] = he
     return verses
 
 

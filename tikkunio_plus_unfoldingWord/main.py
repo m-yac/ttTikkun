@@ -7,7 +7,8 @@ import json
 from lxml import etree
 from . import aliyot
 from .NoIndentEncoder import NoIndent, NoIndentEncoder
-from .usfm import parse
+from .pull_clean_ult import paired_uhb
+from .usfm import parse, parse_uhb
 from num2words import num2words
 from pathlib import Path
 import re
@@ -23,7 +24,8 @@ data_p = top_level / 'src' / 'data'
 # Not the en_ult submodule itself: upstream's bible-editor exports keep landing
 # alignment corruption in whichever book is under active work, so we read the
 # newest revision of each book that parses -- built into the output directory
-# alongside what a run writes. See combine/pull_clean_ult.py.
+# alongside what a run writes. Each is read against the revision of the UHB it
+# was paired with, not whatever hbo_uhb has checked out. See pull_clean_ult.py.
 ult_p = top_level / 'textSources' / 'en_ult_clean'
 
 heFont = TTFont(top_level / 'src' / 'fonts' / 'ShlomoStam' / 'ShlomoStam.ttf')
@@ -207,13 +209,10 @@ def tikkun_io_by_line(scroll, page, line_num, line):
 #     #     line["verses"][ref["index"]-1]["width"] /= total_width
 
 def uhb_by_book(scroll, book, s):
-    vws = re.findall(r'\\v [0-9]+|\\w ([^\\|]+)(?:|[^\\]*)?\\w\*', s)
-    chapter, verse = 1, 1
-    for word in vws:
-        if len(word) == 0:
-            uhb_data[scroll].append([])
-        else:
-            uhb_data[scroll][-1].append({ "uhb": word })
+    for (_, v), words in parse_uhb(s).items():
+        # Verse 0 is a psalm's superscription, so always empty in these books.
+        if v > 0:
+            uhb_data[scroll].append([ { "uhb": word } for word in words ])
 
 uhb_data_verse = 0
 uhb_data_word = 0
@@ -231,6 +230,12 @@ def uhb_by_line(scroll, page, line_num, line):
             last_seen_verse_index = part["verseIndex"]
             word_index = 0
         for word_in_frag, word in enumerate(part["he"].value):
+            # Verses here can be split further in the UHB (the Decalogue again),
+            # but one starting partway through a UHB verse means the two are out
+            # of step, and the translation would land on the wrong words.
+            if word_index == 0 and uhb_data_word != 0:
+                raise Exception(f"{scroll} page {page} line {line_num}: a verse "
+                                f"starts partway through a UHB verse, at {word!r}")
             uhb_word = uhb_data[scroll][uhb_data_verse][uhb_data_word]["uhb"]
             ktiv_word = ktiv(word).strip()
             ktiv_uhb_word = ktiv(uhb_word).strip()
@@ -244,8 +249,9 @@ def uhb_by_line(scroll, page, line_num, line):
                 if changes > 2:
                     # print('-------')
                     if ktiv_word not in ['צורישדי', 'פדהצור']:
-                        print(scroll, page, line_num, repr(word), repr(ktiv_word), repr(ktiv_uhb_word), repr(uhb_word), diff.ratio(), changes)
-                        raise Exception("Unexpected mismatch between UHB data and tikkun.io data")
+                        raise Exception(f"{scroll} page {page} line {line_num}: "
+                                        f"the UHB has {uhb_word!r} where "
+                                        f"tikkun.io has {word!r}")
                     uhb_data[scroll][uhb_data_verse][uhb_data_word]["ref"] = None
                     uhb_data_word += 1
                     if uhb_data_word >= len(uhb_data[scroll][uhb_data_verse]):
@@ -620,18 +626,84 @@ def combine_by_word(scroll, page, line_num, line):
 #                     print(scroll, page, line_num+1, [obj.value["words"] for obj in fragments[i][j]["en"]])
 
 
+def read_pages(scroll):
+    """The tikkun.io pages of a scroll, restructured by tikkun_io_by_line."""
+    pages = []
+    while (src_p / 'pages' / scroll / f'{len(pages)+1}.json').exists():
+        page = len(pages) + 1
+        with (src_p / 'pages' / scroll / f'{page}.json').open() as f:
+            lines = json.load(f)
+        for line_num in range(0, len(lines)):
+            tikkun_io_by_line(scroll, page, line_num, lines[line_num])
+        pages.append(lines)
+    return pages
+
+
+# What a run accumulates into, and what each starts as.
+fresh_state = {
+    'pages_data':     lambda: { 'torah': [], 'esther': [] },
+    'lookup_data':    lambda: { 'torah': {}, 'esther': {} },
+    'uhb_data':       lambda: { 'torah': [], 'esther': [] },
+    'ult_data':       lambda: { 'torah': [], 'esther': [] },
+    'ult_word_refs':  lambda: { 'torah': {}, 'esther': {} },
+    'ult_word_frags': lambda: { 'torah': {}, 'esther': {} },
+    'last_seen_verse': dict, 'words_seen': int,
+    'uhb_data_verse': int, 'uhb_data_word': int,
+}
+
+trial_pages = {}
+
+def trial(fnm, ult_text, uhb_text):
+    """What goes wrong combining these texts of one book with the tikkun.io
+    pages, or None if nothing does.
+
+    pull_clean_ult.py asks this before settling on a pair of revisions, since
+    the ULT and the UHB agreeing with each other doesn't mean the tikkun.io text
+    agrees with them. It takes the same steps as main(), on that book's lines
+    alone, and leaves the state main() accumulates as it was.
+    """
+    scroll = next(s for s, fnms in ult_fnms.items() if fnm in fnms)
+    book = ult_fnms[scroll].index(fnm) + 1
+
+    before = { name: globals()[name] for name in fresh_state }
+    globals().update({ name: make() for name, make in fresh_state.items() })
+    try:
+        if scroll not in trial_pages:
+            trial_pages[scroll] = read_pages(scroll)
+        # Every book starts on a line of its own.
+        lines = [ (page, line_num, line)
+                  for page, lines in enumerate(trial_pages[scroll], 1)
+                  for line_num, line in enumerate(lines)
+                  if any(v["book"] == book for v in line["verses"]) ]
+        for _, _, line in lines:
+            for _, part in verse_parts(line):
+                part["en"].value.clear()
+
+        uhb_by_book(scroll, book, uhb_text)
+        for page, line_num, line in lines:
+            uhb_by_line(scroll, page, line_num, line)
+        if (uhb_data_verse, uhb_data_word) != (len(uhb_data[scroll]), 0):
+            return 'combine: the UHB goes on past the end of the tikkun.io text'
+
+        globals()['uhb_data_verse'] = 0
+        ult_by_book(scroll, book, ult_text, uhb_text)
+        if len(ult_data[scroll]) != len(uhb_data[scroll]):
+            return (f'combine: the ULT has {len(ult_data[scroll])} verses, '
+                    f'the UHB has {len(uhb_data[scroll])}')
+        for verse_index in range(0, len(ult_data[scroll])):
+            ult_by_verse(scroll, verse_index)
+    except Exception as e:
+        # Whatever it is, main() would hit it too.
+        return f'combine: {e if type(e) is Exception else repr(e)}'
+    finally:
+        globals().update(before)
+    return None
+
+
 def main(dst=data_p):
     print("[tikkun.io] Restructuring...")
     for scroll in pages_data:
-        book_p = Path('pages') / scroll
-        page = 1
-        while (src_p / book_p / f'{page}.json').exists():
-            with (src_p / book_p / f'{page}.json').open() as f:
-                lines = json.load(f)
-                for line_num in range(0, len(lines)):
-                    tikkun_io_by_line(scroll, page, line_num, lines[line_num])
-                pages_data[scroll].append(lines)
-            page += 1
+        pages_data[scroll].extend(read_pages(scroll))
         # for book in lookup_data[scroll]:
         #     for chapter in lookup_data[scroll][book]:
         #         for verse in lookup_data[scroll][book][chapter]:
@@ -644,8 +716,7 @@ def main(dst=data_p):
     print("[unfoldingWord Hebrew Bible] Extracting words...")
     for scroll in pages_data:
         for book, fnm in enumerate(ult_fnms[scroll]):
-            with (uhb_p / f'{fnm}.usfm').open() as f:
-                uhb_by_book(scroll, book+1, f.read())
+            uhb_by_book(scroll, book+1, paired_uhb(f'{fnm}.usfm'))
 
     print("[unfoldingWord Hebrew Bible] Lining up words with tikkun.io data...")
     for scroll in pages_data:
@@ -657,8 +728,8 @@ def main(dst=data_p):
     for scroll in pages_data:
         for book, fnm in enumerate(ult_fnms[scroll]):
             with (ult_p / f'{fnm}.usfm').open() as f:
-                with (uhb_p / f'{fnm}.usfm').open() as g:
-                    ult_by_book(scroll, book+1, f.read(), g.read())
+                ult_by_book(scroll, book+1, f.read(),
+                            paired_uhb(f'{fnm}.usfm'))
 
     print("[unfoldingWord Literal Text] Lining up translation with tikkun.io data...")
     for scroll in pages_data:

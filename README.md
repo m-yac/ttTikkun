@@ -23,7 +23,7 @@ For the Python sub-project (see below), there is no clear line - although a care
 
 ## Sub-project: tikkunio_plus_unfoldingWord
 
-[akivajgordon/tikkun.io](https://github.com/akivajgordon/tikkun.io) combined word-by-word with the [unfoldingWord](https://unfoldingword.org/for-translators/content/) [Literal Text](https://git.door43.org/unfoldingWord/en_ult.git) translation.
+[akivajgordon/tikkun.io](https://github.com/akivajgordon/tikkun.io) combined word-by-word with the [unfoldingWord](https://unfoldingword.org/for-translators/content/) [Literal Text](https://git.door43.org/unfoldingWord/en_ult) translation and [Hebrew Bible](https://git.door43.org/unfoldingWord/hbo_uhb) text.
 
 ### Dependencies
 
@@ -40,9 +40,11 @@ $ poetry install
 
 Unless the goal is just to test a change in the main combine script, first run:
 ```
-$ git submodule update --init
+$ git submodule update --init --remote
 $ poetry run pull-clean-ult
 ```
+
+You can see a summary of the results in [`textSources/en_ult_clean/README.md`](textSources/en_ult_clean/README.md).
 
 Then run the following to re-generate `src/data`:
 ```

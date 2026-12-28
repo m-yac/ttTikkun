@@ -10,9 +10,9 @@
     "relock": "rm -rf node_modules package-lock.json && npm install --include=optional"
   },
   "dependencies": {
-    "@hebcal/core": "^6.9.2",
-    "@hebcal/leyning": "^10.0.0",
-    "@hebcal/triennial": "^6.3.2",
+    "@hebcal/core": "^6.17.2",
+    "@hebcal/leyning": "^10.1.1",
+    "@hebcal/triennial": "^6.4.1",
     "havarotjs": "github:m-yac/havarotjs#merged-better-syllable-structure",
     "zod": "^4.4.3"
   },
@@ -20,5 +20,10 @@
     "@types/node": "^26.1.2",
     "typescript": "^5.9.2",
     "vite": "^7.0.0"
+  },
+  "allowScripts": {
+    "github:m-yac/havarotjs#cc57a895897c3b19bd2d9430ccd62d53649e82da": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
   }
 }

@@ -1,35 +1,51 @@
 # `en_ult_clean`
 
-The most recent version of each ULT book that successfully matches against the unfoldingWord Hebrew Bible. To regenerate all the files in this directory, including this one, use `poetry run pull-clean-ult`.
+The most recent version of each ULT book that successfully matches against some version of the unfoldingWord Hebrew Bible. To regenerate all the files in this directory, including this one, use `poetry run pull-clean-ult`.
 
-- Generated: 2026-08-18 13:35 UTC
-- Searched: `en_ult` HEAD (`73512c6d81`)
-- Validated against: `hbo_uhb` `42e223dc79`
+- Generated: 2026-12-28 18:45 UTC
+- Searched: `en_ult` up to `d8fb7fcaaf`, `hbo_uhb` up to `b3a5dbf6bb`
+- The version of each repository used for every book is in `pairs.json`
 
-## Failed to match
+## Not at the latest versions
 
-These books of the unfoldingWord Literal Text failed to match the unfoldingWord Hebrew Bible at the searched refs above, so an older version of the unfoldingWord Literal Text is being used. "Behind" counts how many commits behind we had to search.
+The latest versions of these books cannot be used together, so an older version of the unfoldingWord Literal Text (ULT), the unfoldingWord Hebrew Bible (UHB), or both is being used. "Behind" counts the later commits to that book which were passed over.
 
-| Book | Behind | Date | SHA | Commit Message |
-| --- | --- | --- | --- | --- |
-| `04-NUM.usfm` | 87 | 2026-05-13 | `369ada7df8` | Merge auto-jessicaparks-NUM into master by jessicaparks (#59 |
-| `11-1KI.usfm` | 66 | 2019-06-25 | `0ee77e02fe` | Standardize footnote text (#1907) |
-| `13-1CH.usfm` | 61 | 2020-06-09 | `9b97edaf5d` | Prepare for publishing version 11 (#2185) |
-| `24-JER.usfm` | 342 | 2026-04-02 | `d43594d9d5` | Merge auto-Grant_Ailie-JER into master by Grant_Ailie (#5627 |
-| `26-EZK.usfm` | 46 | 2026-07-14 | `0b9f3d08d4` | bible-editor export: EZK ult → EZK-be-bcameron93 (export-202 |
-| `30-AMO.usfm` | 26 | 2026-06-06 | `04117dae6f` | USFM cleanup |
-| `33-MIC.usfm` | 29 | 2026-05-28 | `fedc120b0c` | Merge auto-pjoakes-MIC into master by pjoakes (#6133) |
-| `38-ZEC.usfm` | 62 | 2026-01-13 | `cfdb22d5d0` | Fixes headers |
+### 10 or more commits behind
 
-The first problem each one hit at the refs in the first section:
+| Book | ULT behind | ULT date | ULT SHA | ULT commit message | UHB behind | UHB date | UHB SHA |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `13-1CH.usfm` | 125 | 2020-06-09 | `9b97edaf5d` | Prepare for publishing version 11 (#2185) | 0 | 2026-08-14 | `aad8ce31d3` |
+| `24-JER.usfm` | 484 | 2026-04-02 | `d43594d9d5` | Merge auto-Grant_Ailie-JER into master by Grant_Ailie (#5627 | 0 | 2021-08-23 | `07ec4ea95e` |
+| `33-MIC.usfm` | 45 | 2026-05-28 | `fedc120b0c` | Merge auto-pjoakes-MIC into master by pjoakes (#6133) | 1 | 2021-06-16 | `ec27f561ae` |
+
+The first problem between the latest versions of each:
 
 | Book | First problem |
 | --- | --- |
-| `04-NUM.usfm` | 18:23 occurrence-out-of-bounds: 'וְ\u2060עָבַ֨ד' is occurrence 2 of only 1 |
-| `11-1KI.usfm` | 14:2 content-not-in-verse: 'אַ֖תְּ' is not a word of this verse |
 | `13-1CH.usfm` | 22:19 occurrences-mismatch: 'הָֽ\u2060אֱלֹהִ֔ים' claims 1 occurrence(s), the Hebrew has 2 |
-| `24-JER.usfm` | 29:17 unhandled-marker: unhandled tag in: '\\\np —' |
-| `26-EZK.usfm` | 8:1 occurrence-out-of-bounds: 'וַ\u2060תִּפֹּ֤ל' is occurrence 2 of only 1 |
-| `30-AMO.usfm` | 1:2 occurrence-out-of-bounds: 'וְ\u2060אָֽבְלוּ֙' is occurrence 2 of only 1 |
+| `24-JER.usfm` | 31:32 occurrences-mismatch: 'אֶת' claims 1 occurrence(s), the Hebrew has 2 |
 | `33-MIC.usfm` | 5:7 occurrence-out-of-bounds: 'וְ\u2060הָיָ֣ה' is occurrence 2 of only 1 |
-| `38-ZEC.usfm` | 1:12 occurrence-out-of-bounds: 'וַ\u2060יַּ֣עַן' is occurrence 2 of only 1 |
+
+### Fewer than 10 commits behind
+
+| Book | ULT behind | ULT date | ULT SHA | ULT commit message | UHB behind | UHB date | UHB SHA |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `02-EXO.usfm` | 2 | 2026-07-16 | `3ab39e578c` | bible-editor export: EXO ult → EXO-be (export-2026-07-16T05- | 1 | 2022-06-24 | `4c668c0a2a` |
+| `05-DEU.usfm` | 3 | 2026-08-11 | `4109ae2d1c` | bible-editor: DEU ult → master (#6666) | 1 | 2022-05-30 | `60dcca38f6` |
+| `12-2KI.usfm` | 4 | 2026-08-01 | `c98e9ecbd9` | bible-editor: 2KI ult → master (#6601) | 1 | 2022-05-28 | `68644f9033` |
+| `19-PSA.usfm` | 6 | 2026-08-16 | `8455902031` | bible-editor: PSA ult → master (#6743) | 0 | 2026-08-14 | `aad8ce31d3` |
+| `20-PRO.usfm` | 2 | 2026-05-28 | `21e8627f1d` | Fixes numbers and paragrahs | 1 | 2021-08-23 | `07ec4ea95e` |
+| `31-OBA.usfm` | 0 | 2026-11-13 | `17bb66558d` | Changes Negev to Negeb | 1 | 2021-06-16 | `ec27f561ae` |
+| `35-HAB.usfm` | 0 | 2026-11-12 | `beb276d6a0` | Fixes \b markers | 1 | 2021-06-16 | `ec27f561ae` |
+
+The first problem between the latest versions of each:
+
+| Book | First problem |
+| --- | --- |
+| `02-EXO.usfm` | 21:8 occurrences-mismatch: 'לֹא' claims 2 occurrence(s), the Hebrew has 1 |
+| `05-DEU.usfm` | 22:15 occurrences-mismatch: 'ה\u2060נער' claims 1 occurrence(s), the Hebrew has 2 |
+| `12-2KI.usfm` | 16:17 occurrences-mismatch: 'ו\u2060את' claims 2 occurrence(s), the Hebrew has 1 |
+| `19-PSA.usfm` | 39:0 content-not-in-verse: 'לִֽידוּת֗וּן' is not a word of this verse |
+| `20-PRO.usfm` | 8:35 content-not-in-verse: 'מֹצְאַי' is not a word of this verse |
+| `31-OBA.usfm` | 1:11 content-not-in-verse: 'שְׁעָרָ֗יו' is not a word of this verse |
+| `35-HAB.usfm` | 3:14 content-not-in-verse: 'פְּרָזָ֔יו' is not a word of this verse |
