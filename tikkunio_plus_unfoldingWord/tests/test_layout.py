@@ -6,7 +6,9 @@ from tikkunio_plus_unfoldingWord.layout import (GAP, SPACE, break_lines,
                                                 word_width)
 from tikkunio_plus_unfoldingWord.match_words import match
 from tikkunio_plus_unfoldingWord.miqra import (PETUCHA, SETUMA, Word, notation,
-                                               read_verse)
+                                               read_book, read_verse)
+from tikkunio_plus_unfoldingWord.special_layouts import (
+    one_word_after_each_gap, special_layouts)
 
 
 def t(name, *args, **kwargs):
@@ -109,6 +111,35 @@ def test_a_petucha_is_left_enough_space():
     start, end, _ = lines[-1]
     assert 5 * word_width(words[0]) - \
            (sum(map(word_width, words[start:end])) - SPACE) >= GAP
+
+
+def test_a_filled_last_line_has_no_space_for_a_petucha():
+    words = words_like(*['אבגד'] * 10)
+    words[-1].gap = SETUMA
+    lines = break_lines(words, 5 * word_width(words[0]), fill_last=True)
+    assert lines == [(0, 5, False), (5, 10, False)]
+
+
+def test_one_word_goes_after_each_gap():
+    words = words_like(*'אבגדהוז')
+    words[1].gap = words[3].gap = words[6].gap = SETUMA
+    a, b, c, d, e, _, _ = words
+    # The rest is left to be laid out as usual
+    assert one_word_after_each_gap(words) == [[[[a, b], [c]]], [[[d], [e]]]]
+
+
+def test_the_times_of_ecclesiastes():
+    words, _ = read_book(1, 'Ecclesiastes')
+    [times] = special_layouts['ecclesiastes']
+    start, rows = times.find(words)
+    assert words[start].verse == (1, 3, 2)
+    written = [ [ ' '.join(word.ktiv for word in fragment) for fragment in column ]
+                for [column] in rows ]
+    assert len(written) == 28
+    assert written[:4] == [['עת ללדת', 'ועת'], ['למות', 'עת'], ['לטעת', 'ועת'],
+                           ['לעקור נטוע', 'עת']]
+    assert written[-1] == ['שלום', 'מה']
+    assert { left for _, left in written[:-1] } == {'עת', 'ועת'}
 
 
 def test_matching_sees_past_differences():

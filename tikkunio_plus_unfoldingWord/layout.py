@@ -5,6 +5,9 @@ standard layout, so these are laid out here in the style of the Torah, where eve
 line is at most as wide as a typical page of it: the median, over its pages, of
 the widest line on each. As `ketiv` pages are what set the width of a page, these
 are all measured in their font, and without any niqqud.
+
+The exceptions are the passages in `special_layouts.py`, which say what goes on each
+of their own lines.
 """
 
 from dataclasses import dataclass
@@ -43,6 +46,11 @@ class Line:
     # Whether the rest of the line is left empty
     is_petucha: bool
 
+    @property
+    def words(self):
+        return [ word for column in self.columns for fragment in column
+                 for word in fragment ]
+
 
 @cache
 def page_width():
@@ -62,7 +70,7 @@ def word_width(word):
     return text_width(heFont, written, heFont) + SPACE if written else 0
 
 
-def break_lines(words, width):
+def break_lines(words, width, fill_last=False):
     """Divide a paragraph (i.e. everything up to a petucha) into lines, as
     (start, end, whether it is indented) where the words are `words[start:end]`.
 
@@ -70,6 +78,9 @@ def break_lines(words, width):
     is the square of the space left over on each line. A setuma which falls at
     the end of a line leaves a gap there if there's room for one, and otherwise
     the next line is indented instead.
+
+    The last line is left with enough space for a petucha, or if `fill_last`, is
+    filled like any other.
     """
     widths = [ word_width(word) for word in words ]
     # The best way to reach each (start, indented), as (badness, line before)
@@ -89,13 +100,13 @@ def break_lines(words, width):
                     break
                 ends_in_setuma = words[end-1].gap == SETUMA
                 indent_next = False
-                if end == len(words):
+                if end == len(words) and not fill_last:
                     badness = NO_PETUCHA if room < GAP else 0
-                elif ends_in_setuma and room >= GAP:
+                elif ends_in_setuma and room >= GAP and end < len(words):
                     badness = GAP_STRETCH * (room - GAP) ** 2
                 else:
                     badness = room ** 2 * (GAP_STRETCH if has_gap else 1)
-                    indent_next = ends_in_setuma
+                    indent_next = ends_in_setuma and end < len(words)
                 key = (end, indent_next)
                 if key not in best or so_far + badness < best[key][0]:
                     best[key] = (so_far + badness, (start, indented))
@@ -124,26 +135,55 @@ def paragraphs(words):
             paragraph = []
 
 
-def own_lines(words):
-    """The pages of lines of a scroll which has no standard layout"""
-    lines = [ (paragraph[start:end], indented, end == len(paragraph))
-              for paragraph in paragraphs(words)
-              for start, end, indented in break_lines(paragraph, page_width()) ]
-    laid_out = []
-    for i, (line, indented, is_last) in enumerate(lines):
+def paragraph_lines(paragraph, fill_last):
+    """The lines of a paragraph, where `fill_last` is as in `break_lines`"""
+    breaks = break_lines(paragraph, page_width(), fill_last)
+    lines = []
+    for i, (start, end, indented) in enumerate(breaks):
         # Break the line at each setuma
         fragments = [[]]
-        for word in line:
+        for word in paragraph[start:end]:
             if len(fragments[-1]) > 0 and fragments[-1][-1].gap == SETUMA:
                 fragments.append([])
             fragments[-1].append(word)
         if indented:
             fragments.insert(0, [])
-        if line[-1].gap == SETUMA and not is_last and not lines[i+1][1]:
+        is_last = i + 1 == len(breaks)
+        if paragraph[end-1].gap == SETUMA and not is_last and not breaks[i+1][2]:
             fragments.append([])
-        if i > 0 and line[0].verse[0] != lines[i-1][0][0].verse[0]:
+        lines.append(Line([fragments], is_last and not fill_last))
+    return lines
+
+
+def text_lines(words, before_special=False):
+    """The lines of some text with no special layout. If something which has one
+    comes next, there's only space left before it if there's a petucha there."""
+    lines, laid_out = [], 0
+    for paragraph in paragraphs(words):
+        laid_out += len(paragraph)
+        fill_last = before_special and laid_out == len(words) and \
+                    paragraph[-1].gap != PETUCHA
+        lines += paragraph_lines(paragraph, fill_last)
+    return lines
+
+
+def own_lines(words, specials=()):
+    """The pages of lines of a scroll which has no standard layout, given each
+    `SpecialLayout` in it, in order"""
+    lines, at = [], 0
+    for special in specials:
+        start, rows = special.find(words)
+        lines += text_lines(words[at:start], before_special=True)
+        rows = [ Line(row, False) for row in rows ]
+        lines += rows
+        at = start + sum(len(row.words) for row in rows)
+    lines += text_lines(words[at:])
+
+    laid_out = []
+    for i, line in enumerate(lines):
+        if i > 0 and line.words[0].verse[0] != lines[i-1].words[0].verse[0]:
             laid_out += [ Line([[[]]], False) for _ in range(LINES_BETWEEN_BOOKS) ]
-        laid_out.append(Line([fragments], is_last))
+        laid_out.append(line)
     return [ laid_out[i:i+LINES_PER_PAGE]
              for i in range(0, len(laid_out), LINES_PER_PAGE) ]
 
@@ -207,16 +247,14 @@ def write_pages(pages):
                         part_num += 1
                     columns[-1].append(fragment)
 
-            words = [ word for column in line.columns for fragment in column
-                      for word in fragment ]
             written[-1].append({
                 "text": columns,
                 "verses": [ { "book": book, "chapter": chapter, "verse": num,
                               "indexOfFirstWord": seen.get((book, chapter, num), 0) }
                             for book, chapter, num in verses ],
                 "isPetucha": line.is_petucha,
-                **special_marks(words),
+                **special_marks(line.words),
             })
-            for word in words:
+            for word in line.words:
                 seen[word.verse] = seen.get(word.verse, 0) + 1
     return written, lookup, places

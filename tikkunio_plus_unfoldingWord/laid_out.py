@@ -8,6 +8,7 @@ from . import miqra
 from .layout import Line, own_lines, write_pages
 from .match_words import match
 from .scrolls import all_books, tikkun_io_books
+from .special_layouts import special_layouts
 from .text import clean_english, ktiv
 from .tikkun_io import read_lines
 from .unfolding_word import read_uhb, read_ult
@@ -92,7 +93,7 @@ def build(scroll):
         lines = [ [ Line(*line) for line in page ]
                   for page in read_lines(scroll, words) ]
     else:
-        lines = own_lines(words)
+        lines = own_lines(words, special_layouts.get(scroll, []))
     pages, lookup, places = write_pages(lines)
     ult = [ entries for entries, _ in translated ]
     refs = { n: { i: places[i][1] for i in indices }
