@@ -3,6 +3,7 @@ import { TikkunBook } from "./ai/book";
 import { pageTypes } from "./page";
 import { NavBar } from "./ai/nav/bar";
 import { refStart } from "./ai/nav/readings";
+import { verseFromUrl } from "./ai/nav/verse";
 import { loadSavedOptions } from "./ai/savedOptions";
 import { Transliteration } from "./transliteration";
 import { highlightBook } from "./ai/verseText";
@@ -13,6 +14,7 @@ import { highlightBook } from "./ai/verseText";
 // console.log("No errors!")
 
 const books = await loadBooks();
+const verse = verseFromUrl(books);
 
 const translit = new Transliteration();
 loadSavedOptions(translit);
@@ -23,15 +25,17 @@ const [book, ref]: [Book, VerseRef] =
   // ['torah', { book: 2, chapter: 15, verse: 1 }];
   // ['torah', { book: 5, chapter: 32, verse: 1 }];
   // ['esther', { book: 1, chapter: 9, verse: 7 }];
-const start = { book,
-                ...lookupVerseRef(books[book].verseLookup, ref)![0] };
+const defaultStart = {
+  book, ...lookupVerseRef(books[book].verseLookup, ref)![0]
+};
 
 const pagesDiv = document.getElementById('pages')!;
-const tikkunBook = await TikkunBook.open(pagesDiv, books, translit,
-                                         refStart(books) ?? start);
+const tikkunBook = await TikkunBook.open(
+  pagesDiv, books, translit, verse?.at ?? refStart(books) ?? defaultStart,
+  verse?.verse);
 
 const navDiv = document.getElementById('nav')!;
-new NavBar(navDiv, tikkunBook, translit, start);
+new NavBar(navDiv, tikkunBook, translit, defaultStart);
 
 highlightBook(tikkunBook, translit);
 

@@ -10,6 +10,7 @@ import type { Transliteration } from "../../transliteration";
 import { makeWord, syllabifyText } from "../makeWord";
 import { AliyahChoice } from "./aliyah";
 import { SourceLink } from "./refLine";
+import { RefHistory } from "./url";
 import { VerseChoice } from "./verse";
 
 /** Includes an accent so that its transliteration does too */
@@ -94,6 +95,7 @@ class PageChoice {
 export class NavBar {
   readonly element: HTMLElement;
   private readonly book: TikkunBook;
+  private readonly history = new RefHistory();
   private readonly verse: VerseChoice;
   private readonly aliyah: AliyahChoice;
   private readonly left: PageChoice;
@@ -111,8 +113,8 @@ export class NavBar {
                                (page) => book.updateLeftPage(page));
     this.right = new PageChoice('right', translit,
                                 (page) => book.updateRightPage(page));
-    this.aliyah = new AliyahChoice(book, start);
-    this.verse = new VerseChoice(book, () => this.aliyah.keepEntry());
+    this.aliyah = new AliyahChoice(book, start, this.history);
+    this.verse = new VerseChoice(book, this.history);
 
     const ref = document.createElement('div');
     ref.className = 'nav-ref';
@@ -127,12 +129,17 @@ export class NavBar {
       });
     });
     this.update();
-    this.aliyah.restore();
-    window.addEventListener('popstate', () => this.aliyah.back());
+    // This must be done first, since it can move the line being read
+    this.fit();
+    if (!this.verse.restore()) { this.aliyah.restore(); }
+    window.addEventListener('popstate', () => {
+      // Anything not yet written was for the entry we just left
+      this.history.cancel();
+      if (!this.verse.goToUrl()) { this.aliyah.back(); }
+    });
 
     new ResizeObserver(() => this.fit()).observe(this.element);
     void document.fonts.ready.then(() => this.fit(true));
-    this.fit();
   }
 
   /**
@@ -150,6 +157,7 @@ export class NavBar {
     if (room > 0 && needed > room) {
       this.element.style.setProperty('--fit', `${room / needed}`);
     }
+    this.book.onBoxResize();
   }
 
   /**
@@ -173,5 +181,9 @@ export class NavBar {
     this.right.update(rightPage, leftPage, data.book);
     this.verse.update(this.book.currentVerse);
     this.aliyah.update(currentLine);
+    // The aliyah writes itself to the URL, but there might not be one here
+    if (this.history.kind === 'verse' || !this.aliyah.hasReading) {
+      this.verse.write();
+    }
   }
 }

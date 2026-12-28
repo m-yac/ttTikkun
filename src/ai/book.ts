@@ -250,14 +250,16 @@ export class TikkunBook {
   }
 
   /**
-   * Create a `TikkunBook` in `element` and scroll it to the given line
+   * Create a `TikkunBook` in `element` and scroll it to the given line, and if
+   * given, `verse` (see `goTo`)
    */
   static async open(element: HTMLElement, books: Record<Book, BookData>,
                     translit: Transliteration,
-                    at: Position): Promise<TikkunBook> {
+                    at: Position,
+                    verse: VerseRef | null = null): Promise<TikkunBook> {
     const tikkunBook = new TikkunBook(element, books, translit, at.book);
     await loadPageFonts(element);
-    await tikkunBook.goTo(at);
+    await tikkunBook.goTo(at, verse);
     return tikkunBook;
   }
 
@@ -541,9 +543,11 @@ export class TikkunBook {
 
   /**
    * Keep the same line at our center when our size changes. Changing our height
-   * moves only our center, but changing our width rescales every page.
+   * moves only our center, but changing our width rescales every page. This can
+   * be called early by whatever changed our size, so that `currentLine` is never
+   * wrong in the meantime.
    */
-  private onBoxResize() {
+  onBoxResize() {
     const { clientWidth, clientHeight } = this.element;
     const [width, height] = [this.placedWidth, this.placedHeight];
     [this.placedWidth, this.placedHeight] = [clientWidth, clientHeight];

@@ -12,7 +12,7 @@ import type { Position, TikkunBook } from "../book";
 import { aliyahIn, BookReadings, ReadingTracker, type Kind,
          type Portion } from "./readings";
 import { RefLine, setOptions, SourceLink } from "./refLine";
-import { RefHistory, type AliyahPart } from "./url";
+import type { AliyahPart, RefHistory } from "./url";
 
 const HOLIDAYS = 'Holidays';
 const SPECIAL_SHABBATOT = 'Additions for Special Shabbatot';
@@ -43,7 +43,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
   private readonly start: Position;
   private readonly readings: BookReadings;
   private readonly tracker: ReadingTracker;
-  private readonly history = new RefHistory();
+  private readonly history: RefHistory;
   private readonly source = new SourceLink();
 
   /** Whether we're in the middle of a jump, and so should ignore any scrolling */
@@ -52,7 +52,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
   /** The reading whose years are listed in the day and division dropdowns */
   private dated: string | null = null;
 
-  constructor(book: TikkunBook, start: Position) {
+  constructor(book: TikkunBook, start: Position, history: RefHistory) {
     super(['reading', 'day',
            { text: ', ', className: 'nav-ref-comma', with: 'aliyah' },
            'aliyah',
@@ -62,6 +62,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
           (which) => this.choose(which));
     this.book = book;
     this.start = start;
+    this.history = history;
     this.readings = new BookReadings(book.books);
     this.tracker = new ReadingTracker(this.readings);
     this.element.append(this.source.element);
@@ -75,22 +76,26 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     }
   }
 
-  /** Add a new history entry the next time the reading changes */
-  keepEntry() { this.history.keep(); }
+  /** Whether there is any reading to show here */
+  get hasReading(): boolean { return !this.element.hidden; }
 
   /** Show the aliyah which the given line is in */
   update(at: Position | null) {
     if (at === null || this.jumping) { return; }
 
     const { current, left } = this.tracker.moveTo(at);
-    if (left) { this.history.keep(); }
-    this.element.hidden = current === null;
-    if (current === null) { return this.book.setAliyah(null); }
+    // Going back to a verse wouldn't return to the reading either way
+    if (left && this.history.kind === 'aliyah') { this.history.keep(); }
+    if (current === null) {
+      this.element.hidden = true;
+      return this.book.setAliyah(null);
+    }
     this.show(current.portion, current.aliyah);
   }
 
   private show(portion: Portion, aliyah: Aliyah) {
     const { reading, day, division } = portion;
+    this.element.hidden = false;
     const kind = this.readings.kindOf(reading);
     const aliyot = this.readings.aliyotIn(portion);
 
@@ -125,7 +130,9 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     }
 
     this.book.setAliyah(aliyot[aliyah] ?? null);
-    this.history.write({ reading, day, aliyah, division });
+    if (this.history.kind === 'aliyah') {
+      this.history.write({ reading, day, aliyah, division });
+    }
     this.showSelected();
   }
 
@@ -192,15 +199,19 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     });
   }
 
+  /** Show an aliyah which was asked for, which the URL then refers to */
   private ask(portion: Portion, aliyah: Aliyah) {
+    this.history.kind = 'aliyah';
     this.tracker.ask(portion, aliyah);
     this.show(portion, aliyah);
   }
 
   /** Show the aliyah in the URL, if any, once the book has been opened */
   restore() {
-    this.goToUrl();
+    if (this.goToUrl()) { return; }
     this.history.start();
+    // So that the history knows which aliyah we opened at
+    this.update(this.book.currentLine);
   }
 
   /** Go to the aliyah in the URL, returning false if there is none */
@@ -226,6 +237,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
   back() {
     if (this.goToUrl()) { return; }
     this.tracker.reset();
+    this.history.kind = 'aliyah';
     this.history.pause();
     this.jumping = true;
     void this.book.goTo(this.start).finally(() => {
