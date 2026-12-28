@@ -2,7 +2,7 @@
 //  The holiday readings of a book [GENERATED ENTIRELY BY AI]
 // ============================================================
 
-import { aliyotOf, inBook, MAFTIR, MEGILLAH, type Aliyah,
+import { aliyotOf, combineHaftarot, inBook, MAFTIR, MEGILLAH, type Aliyah,
          type Book, type BookData, type HolidayAliases, type ReadingInBooks } from '../data';
 import { HOLIDAYS, IGNORED_HOLIDAYS, MAFTIR_CHOICES, SPECIAL_SHABBATOT,
          type RenamedHoliday } from '../constants';
@@ -43,7 +43,7 @@ function checkAliyot(key: string, aliyot: ReadingInBooks, numbered: boolean) {
  */
 export class Holidays {
   readonly holidays: Readings = {};
-  /** The special shabbatot, which only add a maftir */
+  /** The special shabbatot, which only add a maftir and/or haftarah */
   readonly special: Readings = {};
   private readonly aliases: HolidayAliases = {};
 
@@ -55,6 +55,11 @@ export class Holidays {
         Object.assign(holidayLookup[key] ??= {},
                       inBook(data.book, aliyot ?? {}));
       }
+    }
+
+    for (const [key, reading] of Object.entries(holidayLookup)) {
+      reading.haftarot = combineHaftarot(Object.values(books).map((data) =>
+        [data.book, data.holidayHaftarahLookup[key]]));
     }
 
     for (const key of Object.keys(holidayLookup)) {

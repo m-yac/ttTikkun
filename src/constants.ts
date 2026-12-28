@@ -1,5 +1,6 @@
 import type { HighlightingOptions } from './accents';
-import { HAFTARAH, MAFTIR, MEGILLAH, type Aliyah, type Book } from './data';
+import { HAFTARAH, MAFTIR, MEGILLAH, type Aliyah, type Book,
+         type Custom } from './data';
 import type { PageType } from './page';
 
 // ======================
@@ -101,7 +102,7 @@ export const HOLIDAYS: Record<string, RenamedHoliday> = {
   "Yom HaAtzma'ut":                    ["Yom HaAtzma'ut", null, null],
 };
 
-// Holdays that are kept and renamed, but only add a maftir
+// Holdays that are kept and renamed, but only add a maftir and/or haftarah
 export const SPECIAL_SHABBATOT: Record<string, RenamedHoliday> = {
   "Chanukah Day 1 (on Shabbat)":         ["Shabbat Chanukah", "First Day", null],
   "Chanukah Day 2 (on Shabbat)":         ["Shabbat Chanukah", "Second Day", null],
@@ -121,29 +122,30 @@ export const SPECIAL_SHABBATOT: Record<string, RenamedHoliday> = {
   "Masei on Shabbat Rosh Chodesh":       ["Shabbat Rosh Chodesh", null, "Masei"],
 };
 
-// Holdays that are ignored for now
+// Holidays that are ignored for now
 export const IGNORED_HOLIDAYS = new Set([
   // Evenings that only add a megillah reading which is also read later
   "Erev Tish'a B'Av",
   "Erev Purim",
-  // Holidays that don't add any aliyot (i.e. only a haftarah)
+  // Special shabbatot that only replace the haftarah
   "Shabbat HaGadol",
   "Shabbat Shuva (with Vayeilech)",
   "Shabbat Shuva (with Ha'azinu)",
   "Shabbat Shuva",
+  "Shabbat Machar Chodesh",
+  // Replacements for the haftarah of one particular parashah
   "Pinchas occurring after 17 Tammuz",
   "Kedoshim following Special Shabbat",
   "Ki Teitzei with 3rd Haftarah of Consolation",
-  "Shabbat Machar Chodesh",
   // Holidays that don't have a particular date
   "Fast Day (Morning)",
   "Fast Day (Afternoon)",
 ]);
 
 
-// ==================================
-//  Aliyah, book, and section titles
-// ==================================
+// ======================================
+//  Display names of aliyot, books, etc.
+// ======================================
 
 /**
  * The display name of each of each aliyah code
@@ -155,6 +157,20 @@ export const ALIYAH_TITLES: Record<Aliyah, string> = {
   [HAFTARAH]: "Haftarah",
   [MEGILLAH]: "Megillah",
 };
+
+/**
+ * The display name of each Haftarah custom
+ */
+export const CUSTOM_TITLES: Record<Custom, string> = {
+  ashkenazi: "Ashkenazi",
+  sephardic: "Sephardic",
+  chabad: "Chabad",
+};
+
+/**
+ * A function generating the display name of each part of a multi-part haftarah
+ */
+export const haftarahPartTitle = (part: number) => `pt. ${part}`;
 
 /**
  * Each section of the Tanakh and its `Book`s' titles

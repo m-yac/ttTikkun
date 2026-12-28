@@ -323,6 +323,13 @@ export function aliyahOrder(a: Aliyah, b: Aliyah): number {
   return ALIYOT.indexOf(a) - ALIYOT.indexOf(b);
 }
 
+/**
+ * Haftarah customs
+ */
+export const CUSTOMS = ['ashkenazi', 'sephardic', 'chabad'] as const;
+export type Custom = z.infer<typeof Custom>;
+export const Custom = z.literal(CUSTOMS);
+
 
 // =====================================
 //  Schema for `src/data/books/*.json`
@@ -437,6 +444,34 @@ export type HolidayAliases = z.infer<typeof HolidayAliases>;
 const HolidayAliases = z.partialRecord(z.string(), z.string());
 
 /**
+ * For each haftarah custom, the range of each of its parts, numbered from 1.
+ * A part in a different `Book` is only listed in that book's `BookData`.
+ */
+export type HaftarahParts = z.infer<typeof HaftarahParts>;
+const HaftarahParts =
+  z.partialRecord(Custom,
+    z.partialRecord(z.int().positive(), // part
+      VerseRange));
+
+/**
+ * For each parashah and year of the triennial cycle (where 0 is the full
+ * kriyah, see `divisionYear`), its haftarah.
+ */
+export type HaftarahLookup = z.infer<typeof HaftarahLookup>;
+const HaftarahLookup =
+  z.partialRecord(z.string(), // parashah
+    z.partialRecord(z.int().nonnegative(), // year
+      HaftarahParts));
+
+/**
+ * The haftarah of each holiday
+ */
+export type HolidayHaftarahLookup = z.infer<typeof HolidayHaftarahLookup>;
+const HolidayHaftarahLookup =
+  z.partialRecord(z.string(), // hebcal holiday
+    HaftarahParts);
+
+/**
  * Data about a book, specifically:
  * - How many pages it has
  * - How many lines a page normally has
@@ -448,6 +483,8 @@ const HolidayAliases = z.partialRecord(z.string(), z.string());
  * - A mapping of triennial pattern names to their patterns
  * - A mapping of `hebcal-leyning` holiday names to their readings
  * - Aliases for `hebcal-leyning` holidays
+ * - A mapping from parashiyot to the parts of their haftarot
+ * - A mapping from holidays to the parts of their haftarot
  */
 export type BookData = z.infer<typeof BookData> & { book: Book };
 const BookData = z.object({
@@ -460,6 +497,8 @@ const BookData = z.object({
   patterns: Patterns,
   holidayLookup: HolidayLookup,
   holidayAliases: HolidayAliases,
+  haftarahLookup: HaftarahLookup,
+  holidayHaftarahLookup: HolidayHaftarahLookup,
 });
 
 
@@ -488,10 +527,17 @@ export type Book = typeof bookNames[number];
 export type VerseRangeInBook = VerseRange & { book: Book };
 
 /**
- * A `Reading` where each `Aliyah` it contains maps to a `VerseRangeInBook`
- * instead of just a `VerseRange`
+ * For each haftarah custom, the `VerseRangeInBook` of each of its parts
  */
-export type ReadingInBooks = Partial<Record<Aliyah, VerseRangeInBook>>;
+export type Haftarot = Partial<Record<Custom, VerseRangeInBook[]>>;
+
+/**
+ * A bundle of a `Reading` where each `Aliyah` it contains maps to a
+ * `VerseRangeInBook` instead of just a `VerseRange`, along with an entry for
+ * its `Haftarot`
+ */
+export interface ReadingInBooks
+  extends Partial<Record<Aliyah, VerseRangeInBook>> { haftarot?: Haftarot }
 
 /**
  * Convert a `Reading` from the given `Book` to a `ReadingInBooks`
@@ -502,6 +548,26 @@ export function inBook(book: Book, reading: Reading): ReadingInBooks {
     ranges[n] = { ...reading[n]!, book };
   }
   return ranges;
+}
+
+/**
+ * [THIS FUNCTION GENERATED ENTIRELY BY AI]
+ * Combine the parts of a haftarah listed in each `Book` into a single
+ * `Haftarot`, or `undefined` if there are none
+ */
+export function combineHaftarot(
+  found: readonly (readonly [Book, HaftarahParts | undefined])[]
+): Haftarot | undefined {
+  const haftarot: Haftarot = {};
+  for (const [book, customs] of found) {
+    for (const custom of CUSTOMS) {
+      for (const [part, range] of Object.entries(customs?.[custom] ?? {})) {
+        if (range === undefined) { continue; }
+        (haftarot[custom] ??= [])[Number(part) - 1] = { ...range, book };
+      }
+    }
+  }
+  return Object.keys(haftarot).length === 0 ? undefined : haftarot;
 }
 
 /**

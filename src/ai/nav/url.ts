@@ -5,7 +5,8 @@
 import { NONE } from "../holidays";
 
 /** The parts of a reference to an aliyah */
-export type AliyahPart = 'reading' | 'day' | 'aliyah' | 'division';
+export type AliyahPart =
+  'reading' | 'day' | 'aliyah' | 'division' | 'custom' | 'part';
 /** The parts of a reference to a verse */
 export type VersePart = 'book' | 'chapter' | 'verse';
 type RefPart = VersePart | AliyahPart;
@@ -22,6 +23,8 @@ const refParams: Record<RefPart, string> = {
   day: 'day',
   aliyah: 'aliyah',
   division: 'var',
+  custom: 'custom',
+  part: 'part',
 };
 const savedParts = Object.keys(refParams) as RefPart[];
 

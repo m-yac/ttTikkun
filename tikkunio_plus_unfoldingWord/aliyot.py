@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from .NoIndentEncoder import NoIndent
+from .scrolls import sefaria_books, tikkun_io_books
 
 top_level = Path(__file__).parent.parent
 
@@ -240,6 +241,91 @@ def holiday_aliases(readings):
              and reading['key'] in readings }
 
 
+# ==============
+#  The haftarot
+# ==============
+
+# The name each custom has in `data.ts`, against hebcal's. hebcal only lists
+# the last two where they differ from the first.
+CUSTOMS = { 'ashkenazi': 'haft', 'sephardic': 'seph', 'chabad': 'chabad' }
+
+# The scroll and number of every book, under the name hebcal calls it
+BOOKS = { name: (scroll, num)
+          for scrolls in (tikkun_io_books, sefaria_books)
+          for scroll, books in scrolls.items()
+          for num, (_, name) in enumerate(books, 1) }
+BOOKS['Nachum'] = BOOKS['Nahum']
+
+# Mistakes in hebcal's haftarot, as (reading, year, book, begin, end) against
+# the begin and end which were meant
+HAFTARAH_FIXES = {
+    # There is no Isaiah 4:20, and 48:20 is the verse this repeats to end on
+    # a good note
+    ('Ki Teitzei', 3, 'Isaiah', '4:20', '4:20'): ('48:20', '48:20'),
+}
+
+
+def haftarah_parts(name, year, listed):
+    """The parts of one haftarah, in the order they're read, each given as
+    `(scroll, book, begin, end)`."""
+    parts = []
+    for part in listed if isinstance(listed, list) else [listed]:
+        begin, end = part['b'].strip(), part['e'].strip()
+        begin, end = HAFTARAH_FIXES.get((name, year, part['k'], begin, end),
+                                        (begin, end))
+        # We only deal in whole verses, so '2:2b' is all of 2:2
+        begin, end = begin.rstrip('ab'), end.rstrip('ab')
+        parts.append((*BOOKS[part['k']], begin, end))
+    return parts
+
+
+def haftarot_by_custom(name, entry):
+    """The haftarah of each custom hebcal lists a haftarah for, leaving out any
+    which is said to be the same as another."""
+    return { custom: haftarah_parts(name, 0, entry[key])
+             for custom, key in CUSTOMS.items()
+             if key in entry and 'sameas' not in entry[key] }
+
+
+def parashah_haftarot():
+    """The haftarot of every parashah, by year of the triennial cycle -- 0 being
+    the full kriyah -- and then by custom. A year with no haftarah of its own is
+    left out, since it's read with that of the full kriyah.
+
+    A doubled parashah has the haftarah of its second parashah unless hebcal
+    lists one for it, or it's Nitzavim-Vayeilech, which has that of its first
+    (see `getHaftaraKey` in hebcal-leyning). In the triennial cycle, it has that
+    of its first in year one and that of its second otherwise (see
+    `getTriennialHaftara` in hebcal-triennial), and neither depends on custom.
+    """
+    leyning = load(leyning_p / 'aliyot.json')
+    triennial = load(triennial_p / 'triennial-haft.json')
+    haftarot = {}
+    for name, entry in leyning.items():
+        first, second = entry.get('p1', name), entry.get('p2', name)
+        source = name if 'haft' in entry else \
+                 first if first == 'Nitzavim' else second
+        years = { 0: haftarot_by_custom(source, leyning[source]) }
+        for year in (1, 2, 3):
+            read = first if year == 1 else second
+            listed = triennial.get(read, {}).get(str(year))
+            if listed is not None:
+                years[year] = { 'ashkenazi': haftarah_parts(read, year, listed) }
+        haftarot[name] = years
+    return haftarot
+
+
+def holiday_haftarot():
+    """The haftarot of every holiday which has one, by custom, under the same
+    names as `holiday_readings`."""
+    split = { choice['key']: choice['maftirim'].values()
+              for choice in MAFTIR_CHOICES }
+    return { name: haftarot_by_custom(key, reading)
+             for key, reading in load(leyning_p / 'holiday-readings.json').items()
+             if 'haft' in reading and not reading.get('il')
+             for name in split.get(key, [key]) }
+
+
 # ============================
 #  Placing them in the pages
 # ============================
@@ -307,19 +393,48 @@ def holiday_aliyot(readings):
     return placed
 
 
+def haftarot_in(scroll, customs):
+    """Where each part of each custom's haftarah begins and ends, numbered from
+    1, leaving out any part which isn't in this scroll."""
+    placed = {}
+    for custom, parts in customs.items():
+        for num, (part_scroll, book, begin, end) in enumerate(parts, 1):
+            if part_scroll == scroll:
+                placed.setdefault(custom, {})[num] = place(
+                    f'{custom} haftarah part {num}',
+                    parse_verse(book, begin), parse_verse(book, end))
+    return placed
+
+
+def haftarah_lookups(scroll):
+    """The parts of every haftarah which are in this scroll."""
+    parashiyot = {}
+    for name, years in parashah_haftarot().items():
+        for year, customs in years.items():
+            placed = haftarot_in(scroll, customs)
+            if placed:
+                parashiyot.setdefault(name, {})[year] = placed
+    holidays = { name: placed for name, customs in holiday_haftarot().items()
+                 if (placed := haftarot_in(scroll, customs)) }
+    return { 'haftarahLookup': parashiyot,
+             'holidayHaftarahLookup': holidays }
+
+
 def lookups(scroll):
     """The aliyot of everything read from `scroll`, to be written into its
     book file alongside the verse lookup they were placed with.
 
     Only the Torah is read in parashiyot, and every other scroll is only read
-    as a megillah, if at all.
+    as a megillah or for its haftarot, if at all.
     """
     if scroll != 'torah':
         return { 'aliyahLookup': {}, 'patterns': {},
                  'holidayLookup': holiday_aliyot(megillah_readings(scroll)),
-                 'holidayAliases': {} }
+                 'holidayAliases': {},
+                 **haftarah_lookups(scroll) }
     holidays = holiday_aliyot(holiday_readings())
     return { 'aliyahLookup': parashah_aliyot(),
              'patterns': patterns(),
              'holidayLookup': holidays,
-             'holidayAliases': holiday_aliases(holidays) }
+             'holidayAliases': holiday_aliases(holidays),
+             **haftarah_lookups(scroll) }

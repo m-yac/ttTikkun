@@ -2,14 +2,16 @@
 //  The aliyah line of the nav bar [GENERATED ENTIRELY BY AI]
 // ===========================================================
 
-import { HOLIDAY_PAGES, ALIYAH_TITLES } from "../../constants";
+import { ALIYAH_TITLES, CUSTOM_TITLES, haftarahPartTitle,
+         HOLIDAY_PAGES } from "../../constants";
 import { aliyotOf, divisionName, divisionOrder,
          divisionPatternName, divisionYear, Aliyah, FULL_KRIYAH,
-         type Division } from "../../data";
+         HAFTARAH, type Division } from "../../data";
 import { holidayYears, loadCalendar, parashahYears } from "../calendar";
 import { NONE } from "../holidays";
 import type { Position, TikkunBook } from "../book";
-import { aliyahIn, BookReadings, ReadingTracker, type Kind,
+import { aliyahIn, BookReadings, customsOf, ReadingTracker,
+         type Current, type Kind,
          type Portion } from "./readings";
 import { RefLine, setOptions, SourceLink } from "./refLine";
 import type { AliyahPart, RefHistory } from "./url";
@@ -33,9 +35,17 @@ function yearsHeading(years: number[]): string {
   return years.length === 0 ? '...' : `${years.join(', ')}, …`;
 }
 
+/** What the reading dropdown says where nothing is read */
+const NO_READING = '—';
+
+/** The dropdowns which are listed in parentheses */
+const QUALIFIERS = ['division', 'custom', 'part'] as const;
+
 /**
- * Which aliyah is being read, as four dropdowns which jump to whichever aliyah
- * is chosen, e.g. 'Bereshit 1 (Year 1)' or 'Yom Kippur Morning, 3 (Shabbat)'
+ * Which aliyah is being read, as several dropdowns which jump to whichever
+ * aliyah is chosen, e.g. 'Bereshit 1 (Year 1)', 'Yom Kippur Morning, 3
+ * (Shabbat)', or 'Masei Haftarah (Full, Sephardic, pt. 2)' - or if nothing is
+ * read here, just `NO_READING`, from which a reading can still be chosen
  */
 export class AliyahChoice extends RefLine<AliyahPart> {
   private readonly book: TikkunBook;
@@ -48,17 +58,34 @@ export class AliyahChoice extends RefLine<AliyahPart> {
 
   /** Whether we're in the middle of a jump, and so should ignore any scrolling */
   private jumping = false;
+  /**
+   * The aliyah last jumped to, and the line that was at the center once we got
+   * there, or `null` if we haven't yet. It's shown until we're scrolled away from
+   * there, since it can be too close to the start or end of its book for any of
+   * its lines to be centered (see also `currentVerse` in `../book.ts`).
+   */
+  private jumpedTo: (Current & { settledAt: Position | null }) | null = null;
   private hasCalendar = false;
   /** The reading whose years are listed in the day and division dropdowns */
   private dated: string | null = null;
 
   constructor(book: TikkunBook, start: Position, history: RefHistory) {
     super(['reading', 'day',
-           { text: ', ', className: 'nav-ref-comma', with: 'aliyah' },
+           { text: ', ', className: 'nav-ref-comma',
+             when: (shown) => shown('aliyah') },
            'aliyah',
-           { text: '(', className: 'nav-ref-open', with: 'division' },
+           { text: '(', className: 'nav-ref-open',
+             when: (shown) => QUALIFIERS.some(shown) },
            'division',
-           { text: ')', className: 'nav-ref-close', with: 'division' }],
+           { text: ', ', className: 'nav-ref-comma',
+             when: (shown) => shown('division') && shown('custom') },
+           'custom',
+           { text: ', ', className: 'nav-ref-comma',
+             when: (shown) => shown('part') &&
+                              (shown('division') || shown('custom')) },
+           'part',
+           { text: ')', className: 'nav-ref-close',
+             when: (shown) => QUALIFIERS.some(shown) }],
           (which) => this.choose(which));
     this.book = book;
     this.start = start;
@@ -76,41 +103,69 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     }
   }
 
-  /** Whether there is any reading to show here */
-  get hasReading(): boolean { return !this.element.hidden; }
+  /** Whether anything is read here */
+  hasReading = false;
 
   /** Show the aliyah which the given line is in */
   update(at: Position | null) {
     if (at === null || this.jumping) { return; }
 
+    if (this.jumpedTo !== null) {
+      const { portion, aliyah, settledAt } = this.jumpedTo;
+      if (settledAt !== null && at.book === settledAt.book &&
+          at.page === settledAt.page && at.line === settledAt.line) {
+        return this.show(portion, aliyah);
+      }
+      this.jumpedTo = null;
+    }
+
     const { current, left } = this.tracker.moveTo(at);
     // Going back to a verse wouldn't return to the reading either way
     if (left && this.history.kind === 'aliyah') { this.history.keep(); }
-    if (current === null) {
-      this.element.hidden = true;
-      return this.book.setAliyah(null);
-    }
-    this.show(current.portion, current.aliyah);
+    if (current === null) { this.showNone(); }
+    else { this.show(current.portion, current.aliyah); }
   }
 
-  private show(portion: Portion, aliyah: Aliyah) {
-    const { reading, day, division } = portion;
-    this.element.hidden = false;
-    const kind = this.readings.kindOf(reading);
-    const aliyot = this.readings.aliyotIn(portion);
-
+  /** List every reading, along with `NO_READING` if nothing is read here */
+  private setReadings() {
     const headings: Record<Kind, (reading: string) => string> = {
       parashah: (r) => this.readings.titleOf(r),
       holiday: () => HOLIDAYS,
       special: () => SPECIAL_SHABBATOT,
     };
-    setOptions(this.selects.reading, this.readings.names, (r) => r,
-               (r) => headings[this.readings.kindOf(r)](r));
+    const { names } = this.readings;
+    setOptions(this.selects.reading,
+               this.hasReading ? names : [NONE, ...names],
+               (r) => r === NONE ? NO_READING : r,
+               (r) => r === NONE ? '' : headings[this.readings.kindOf(r)](r));
+  }
+
+  private showNone() {
+    this.hasReading = false;
+    this.setReadings();
+    this.selects.reading.value = NONE;
+    this.source.element.hidden = true;
+    for (const which of ['day', 'aliyah', ...QUALIFIERS] as const) {
+      this.setShown(which, false);
+    }
+    this.book.setAliyah(null);
+    this.showSelected();
+  }
+
+  private show(portion: Portion, aliyah: Aliyah) {
+    const { reading, day, division } = portion;
+    this.hasReading = true;
+    const kind = this.readings.kindOf(reading);
+    const aliyot = this.readings.aliyotIn(portion);
+
+    this.setReadings();
     this.selects.reading.value = reading;
+    this.source.element.hidden = false;
     this.source.update(sourceUrl(reading, kind), 'Reading source');
 
     setOptions(this.selects.aliyah, aliyotOf(aliyot), (n) => ALIYAH_TITLES[n]);
     this.selects.aliyah.value = aliyah;
+    this.setShown('aliyah', true);
 
     // Two readings can have the same days and divisions but in different
     // years, so force `setOptions` to rebuild these when the reading changes
@@ -129,9 +184,22 @@ export class AliyahChoice extends RefLine<AliyahPart> {
       this.setShown(which, options.length > 1 || options[0]?.value !== NONE);
     }
 
+    // Only a haftarah has these, and only if there's more than one
+    const customs = aliyah === HAFTARAH ? customsOf(aliyot) : [];
+    const parts = aliyah === HAFTARAH ? this.readings.partsOf(portion) : [];
+    const custom = customs.length > 1 ? portion.custom ?? customs[0] : NONE;
+    const part = parts.length > 1 ? String(portion.part ?? 1) : NONE;
+    setOptions(this.selects.custom, customs, (c) => CUSTOM_TITLES[c]);
+    setOptions(this.selects.part, parts.map((_, i) => i + 1),
+               haftarahPartTitle);
+    if (custom !== NONE) { this.selects.custom.value = custom; }
+    if (part !== NONE) { this.selects.part.value = part; }
+    this.setShown('custom', custom !== NONE);
+    this.setShown('part', part !== NONE);
+
     this.book.setAliyah(aliyot[aliyah] ?? null);
     if (this.history.kind === 'aliyah') {
-      this.history.write({ reading, day, aliyah, division });
+      this.history.write({ reading, day, aliyah, division, custom, part });
     }
     this.showSelected();
   }
@@ -175,6 +243,8 @@ export class AliyahChoice extends RefLine<AliyahPart> {
       day: changed === 'day' ? this.selects.day.value : undefined,
       division: changed === 'division' ? this.selects.division.value
                                        : undefined,
+      custom: changed === 'custom' ? this.selects.custom.value : undefined,
+      part: changed === 'part' ? this.selects.part.value : undefined,
     });
     const aliyah = Aliyah.safeParse(this.selects.aliyah.value);
     this.history.keep();
@@ -193,8 +263,11 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     // Show the new aliyah immediately, since jumping to it takes a moment
     this.ask(portion, aliyah);
     this.jumping = true;
+    const jumpedTo: typeof this.jumpedTo = { portion, aliyah, settledAt: null };
+    this.jumpedTo = jumpedTo;
     void this.book.goTo(to, range?.begin).finally(() => {
       this.jumping = false;
+      jumpedTo.settledAt = this.book.currentLine;
       this.update(this.book.currentLine);
     });
   }
@@ -202,6 +275,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
   /** Show an aliyah which was asked for, which the URL then refers to */
   private ask(portion: Portion, aliyah: Aliyah) {
     this.history.kind = 'aliyah';
+    this.jumpedTo = null;
     this.tracker.ask(portion, aliyah);
     this.show(portion, aliyah);
   }
@@ -237,6 +311,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
   back() {
     if (this.goToUrl()) { return; }
     this.tracker.reset();
+    this.jumpedTo = null;
     this.history.kind = 'aliyah';
     this.history.pause();
     this.jumping = true;

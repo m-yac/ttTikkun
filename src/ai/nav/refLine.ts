@@ -59,11 +59,12 @@ export class SourceLink {
 }
 
 /**
- * Some text between two dropdowns, which is hidden along with the dropdown
- * `with`, if given
+ * Some text between two dropdowns, which is hidden if `when` is given and returns
+ * false, given whether each dropdown is shown
  */
 type Fixed<Part extends string> =
-  { text: string, className: string, with?: Part };
+  { text: string, className: string,
+    when?: (shown: (which: Part) => boolean) => boolean };
 
 /**
  * A line of dropdowns with fixed text in between. So that each is only as wide
@@ -75,15 +76,15 @@ export class RefLine<Part extends string> {
   readonly element: HTMLDivElement;
   protected readonly selects = {} as Record<Part, HTMLSelectElement>;
   private readonly sizers = {} as Record<Part, HTMLSpanElement>;
-  /** Everything to show or hide along with each dropdown */
-  private readonly parts = {} as Record<Part, HTMLElement[]>;
+  /** The element containing each dropdown and its sizer */
+  private readonly fields = {} as Record<Part, HTMLSpanElement>;
+  /** Shows or hides each piece of fixed text */
+  private readonly updateFixed: (() => void)[] = [];
 
   constructor(parts: readonly (Part | Fixed<Part>)[],
               choose: (which: Part) => void) {
     this.element = document.createElement('div');
     this.element.className = 'nav-ref-line';
-
-    const partsOf = (which: Part) => this.parts[which] ??= [];
 
     for (const part of parts) {
       if (typeof part !== 'string') {
@@ -91,7 +92,12 @@ export class RefLine<Part extends string> {
         fixed.className = part.className;
         fixed.textContent = part.text;
         this.element.append(fixed);
-        if (part.with !== undefined) { partsOf(part.with).push(fixed); }
+        const { when } = part;
+        if (when !== undefined) {
+          this.updateFixed.push(() => {
+            fixed.hidden = !when((which) => !this.fields[which].hidden);
+          });
+        }
         continue;
       }
 
@@ -115,7 +121,7 @@ export class RefLine<Part extends string> {
       field.addEventListener('click', () => this.open(select));
       field.append(select, sizer);
       this.element.append(field);
-      partsOf(part).push(field);
+      this.fields[part] = field;
     }
   }
 
@@ -132,15 +138,14 @@ export class RefLine<Part extends string> {
    * it might be about to open
    */
   protected onReach(which: Part, reach: () => void) {
-    for (const element of this.parts[which] ?? []) {
-      for (const event of ['pointerenter', 'focusin', 'click']) {
-        element.addEventListener(event, reach);
-      }
+    for (const event of ['pointerenter', 'focusin', 'click']) {
+      this.fields[which].addEventListener(event, reach);
     }
   }
 
   protected setShown(which: Part, shown: boolean) {
-    for (const element of this.parts[which] ?? []) { element.hidden = !shown; }
+    this.fields[which].hidden = !shown;
+    for (const update of this.updateFixed) { update(); }
   }
 
   /** Update the text shown for each dropdown to match its selected option */

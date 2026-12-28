@@ -3,10 +3,10 @@
 // ========================================================
 
 import { SEPARATE_BY_DEFAULT, BOOK_TITLES } from "../../constants";
-import { aliyahOrder, aliyotOf, divisionIsAlt, divisionPatternName,
-         divisionsOf, divisionYear, lookupVerseRef, splitYearIndices, Aliyah,
-         Division, FULL_KRIYAH, inBook, MAFTIR, type Book, type BookData,
-         type Patterns, type VerseRangeInBook, type ReadingInBooks,
+import { aliyahOrder, aliyotOf, combineHaftarot, CUSTOMS, divisionIsAlt,
+         divisionPatternName, divisionsOf, divisionYear, lookupVerseRef,
+         splitYearIndices, Aliyah, Custom, Division, FULL_KRIYAH, HAFTARAH,
+         inBook, MAFTIR, type Book, type BookData, type Patterns, type VerseRangeInBook, type ReadingInBooks,
          type TriennialPatternMap, type VerseRef } from "../../data";
 import { neverFalls } from "../calendar";
 import { Holidays, NONE } from "../holidays";
@@ -15,15 +15,20 @@ import { readRef } from "./url";
 
 /**
  * The kinds of readings, where `'special'` is a special shabbat, which only
- * adds a maftir to that week's parashah
+ * adds a maftir and/or replaces the haftarah of that week's parashah
  */
 export type Kind = 'parashah' | 'holiday' | 'special';
 
 /**
  * One way of reading something: for a holiday, on which day and what occasion
- * it falls on, and for a parashah, its `Division` (with `NONE` for its day)
+ * it falls on, and for a parashah, its `Division` (with `NONE` for its day).
+ * Also, which version of its haftarah and which part of that, numbered from 1,
+ * where the default for each is the first.
  */
-export type Portion = { reading: string, day: string, division: string };
+export type Portion = { reading: string, day: string, division: string,
+                        custom?: Custom, part?: number };
+/** Something being read: a portion and which of its aliyot */
+export type Current = { portion: Portion, aliyah: Aliyah };
 type ParashahPortion = Portion & { division: Division };
 
 /** Every way of reading something, by day and then by division/occasion */
@@ -63,6 +68,14 @@ export function aliyahIn(aliyot: ReadingInBooks,
     : numbers.filter((n) => aliyahOrder(n, wanted) < 0).pop() ?? numbers[0];
 }
 
+/** The versions of a portion's haftarah which there are to choose from */
+export function customsOf({ haftarot }: ReadingInBooks): Custom[] {
+  return CUSTOMS.filter((custom) => haftarot?.[custom] !== undefined);
+}
+
+/** An aliyah outside of the Torah, and the first and last lines it's on */
+type Passage = Current & { first: Position, last: Position };
+
 /** Everything about the readings of every book which doesn't depend on the reader */
 export class BookReadings {
   readonly holidays: Holidays;
@@ -76,6 +89,8 @@ export class BookReadings {
   /** Each pair, under all three of its names */
   private readonly pairs = new Map<string, Pair>();
   private readonly days = new Map<string, Days>();
+  /** See `passagesIn` */
+  private passages: Map<Book, Passage[]> | null = null;
 
   constructor(books: Record<Book, BookData>) {
     this.books = books;
@@ -89,6 +104,15 @@ export class BookReadings {
       }
     }
     const parashiyot = Object.keys(this.parashiyot);
+    for (const name of parashiyot) {
+      const ofYear = (year: number) =>
+        combineHaftarot(Object.values(books).map((data) =>
+          [data.book, data.haftarahLookup[name]?.[year]]));
+      const years = [0, 1, 2, 3].map(ofYear);
+      for (const [division, aliyot] of Object.entries(this.parashiyot[name])) {
+        aliyot.haftarot = years[divisionYear(division as Division)] ?? years[0];
+      }
+    }
     this.names = [...parashiyot, ...Object.keys(this.holidays.holidays),
                   ...Object.keys(this.holidays.special)];
     // A doubled parashah always comes just before the two it combines
@@ -170,8 +194,35 @@ export class BookReadings {
     return days;
   }
 
-  aliyotIn({ reading, day, division }: Portion): ReadingInBooks {
-    return this.daysOf(reading)?.[day]?.[division] ?? {};
+  /** The aliyot of a portion, including the part of the haftarah it's at */
+  aliyotIn(portion: Portion): ReadingInBooks {
+    const { reading, day, division, part = 1 } = portion;
+    const aliyot = this.daysOf(reading)?.[day]?.[division] ?? {};
+    const range = this.partsOf(portion)[part - 1];
+    return range === undefined ? aliyot : { ...aliyot, [HAFTARAH]: range };
+  }
+
+  /** Every part of the haftarah of a portion, given its custom */
+  partsOf({ reading, day, division, custom }: Portion): VerseRangeInBook[] {
+    const aliyot = this.daysOf(reading)?.[day]?.[division] ?? {};
+    return aliyot.haftarot?.[custom ?? customsOf(aliyot)[0]] ?? [];
+  }
+
+  /**
+   * A portion with the given custom and part, leaving out either if it's not
+   * one of the choices for this portion
+   */
+  withHaftarah({ reading, day, division }: Portion,
+               custom: Custom | undefined, part: number | undefined): Portion {
+    const portion: Portion = { reading, day, division };
+    if (custom !== undefined &&
+        customsOf(this.aliyotIn(portion)).includes(custom)) {
+      portion.custom = custom;
+    }
+    if (part !== undefined && this.partsOf(portion)[part - 1] !== undefined) {
+      portion.part = part;
+    }
+    return portion;
   }
 
   /**
@@ -218,6 +269,23 @@ export class BookReadings {
     return this.within(rangeOf(this.aliyotIn(portion), aliyah), at);
   }
 
+  /** The first part of the haftarah of a portion a line is in, if any */
+  partAt(portion: Portion, at: Position): Current | null {
+    const i = this.partsOf(portion).findIndex((range) =>
+      this.within([range], at));
+    return i === -1 ? null
+      : { portion: { ...portion, part: i + 1 }, aliyah: HAFTARAH };
+  }
+
+  /** Whether a line is between two parts of the haftarah of a portion */
+  betweenParts(portion: Portion, at: Position): boolean {
+    const lines = this.partsOf(portion)
+      .flatMap(({ book, begin, end }) =>
+        [...this.linesOf(book, begin), ...this.linesOf(book, end)]);
+    return lines.some((line) => atOrBefore(line, at)) &&
+           lines.some((line) => atOrBefore(at, line));
+  }
+
   /** The first aliyah of a portion a line is in, if any */
   aliyahAt(portion: Portion, at: Position): Aliyah | null {
     return aliyotOf(this.aliyotIn(portion)).find((n) =>
@@ -229,7 +297,7 @@ export class BookReadings {
       this.aliyotIn({ reading: parashah, day: NONE, division });
     // The maftir is always a part of the last aliyah
     return this.within(aliyotOf(aliyot).flatMap((n) =>
-      n === MAFTIR ? [] : rangeOf(aliyot, n)), at);
+      n === MAFTIR || n === HAFTARAH ? [] : rangeOf(aliyot, n)), at);
   }
 
   /** The title of the book a parashah is in */
@@ -239,18 +307,48 @@ export class BookReadings {
       ? '' : BOOK_TITLES[first.book][first.begin.book] ?? '';
   }
 
-  /** The first holiday reading a line is in, in the order they're listed */
-  holidayAt(at: Position): { portion: Portion, aliyah: Aliyah } | null {
-    for (const reading of Object.keys(this.holidays.holidays)) {
+  /**
+   * Everything read from a book without any parashiyot - that is, every part of
+   * every haftarah, and every megillah - in the order the readings are listed
+   */
+  private passagesIn(book: Book): Passage[] {
+    this.passages ??= this.findPassages();
+    return this.passages.get(book) ?? [];
+  }
+
+  private findPassages(): Map<Book, Passage[]> {
+    const passages = new Map<Book, Passage[]>();
+    const add = (portion: Portion, aliyah: Aliyah, range: VerseRangeInBook) => {
+      const first = this.startOf(range);
+      const last = this.linesOf(range.book, range.end).at(-1);
+      if (first === undefined || last === undefined ||
+          this.hasParashiyot(range.book)) {
+        return;
+      }
+      const found = passages.get(range.book) ?? [];
+      found.push({ portion, aliyah, first, last });
+      passages.set(range.book, found);
+    };
+    for (const reading of this.names) {
       for (const [day, divisions] of Object.entries(this.daysOf(reading) ?? {})) {
-        for (const division of Object.keys(divisions ?? {})) {
+        for (const [division, aliyot] of Object.entries(divisions ?? {})) {
+          if (aliyot === undefined) { continue; }
           const portion = { reading, day, division };
-          const aliyah = this.aliyahAt(portion, at);
-          if (aliyah !== null) { return { portion, aliyah }; }
+          for (const n of aliyotOf(aliyot)) { add(portion, n, aliyot[n]!); }
+          for (const custom of customsOf(aliyot)) {
+            aliyot.haftarot![custom]!.forEach((range, i) =>
+              add({ ...portion, custom, part: i + 1 }, HAFTARAH, range));
+          }
         }
       }
     }
-    return null;
+    return passages;
+  }
+
+  /** Everything read from a line of a book without any parashiyot */
+  passagesAt(at: Position): Current[] {
+    return this.passagesIn(at.book).filter(({ first, last }) =>
+      atOrBefore(first, at) && atOrBefore(at, last));
   }
 
   /**
@@ -277,7 +375,7 @@ export class BookReadings {
     const aliyot = this.aliyotIn(portion);
     let found: Aliyah = '1';
     for (const n of aliyotOf(aliyot)) {
-      if (n === MAFTIR) { continue; }
+      if (n === MAFTIR || n === HAFTARAH) { continue; }
       const range = aliyot[n];
       const firstLine = range === undefined ? undefined : this.startOf(range);
       if (firstLine === undefined || !atOrBefore(firstLine, at)) { break; }
@@ -305,6 +403,8 @@ export class BookReadings {
           ? chosen.data : FULL_KRIYAH };
     }
     else { portion = this.holidayPortion(reading, ref.day, ref.division); }
+    const custom = Custom.safeParse(ref.custom);
+    portion = this.withHaftarah(portion, custom.data, Number(ref.part ?? 1));
 
     const aliyot = this.aliyotIn(portion);
     const asked = Aliyah.safeParse(ref.aliyah);
@@ -326,15 +426,20 @@ export function refStart(books: Record<Book, BookData>): Position | null {
  * so the current one is kept until the reader leaves it, and then the best one
  * to follow it is chosen (see `rank`). Holidays are only shown if asked for,
  * and only until the reader leaves the aliyah they're in, except in a book
- * without any parashiyot.
+ * without any parashiyot, where the best haftarah or megillah for the line is
+ * chosen instead (see `rankPassage`), if there is one.
  */
 export class ReadingTracker {
   private readonly readings: BookReadings;
   private parashah: string | null = null;
   private division: Division = FULL_KRIYAH;
-  /** The holiday being shown, if any, in place of the parashah above */
-  private holiday: Portion | null = null;
-  private holidayAliyah: Aliyah = '1';
+  /** The custom which was last asked for */
+  private custom: Custom = CUSTOMS[0];
+  /**
+   * The holiday, haftarah, or megillah being shown, if any, in place of the
+   * parashah above - and whether it was asked for
+   */
+  private held: (Current & { asked: boolean }) | null = null;
   /**
    * Whether the maftir of the parashah was asked for, since otherwise the
    * aliyah it's a part of is shown
@@ -345,26 +450,24 @@ export class ReadingTracker {
 
   reset() {
     [this.parashah, this.division] = [null, FULL_KRIYAH];
-    [this.holiday, this.maftir] = [null, false];
+    [this.held, this.maftir] = [null, false];
   }
 
   /** Set the current aliyah to one which was asked for */
   ask(portion: Portion, aliyah: Aliyah) {
     const isParashah = this.readings.kindOf(portion.reading) === 'parashah';
     this.maftir = isParashah && aliyah === MAFTIR;
-    if (isParashah) { this.holiday = null; }
-    this.set(portion, aliyah);
+    if (isParashah) { this.setParashah(portion); }
+    if (aliyah === HAFTARAH && portion.custom !== undefined) {
+      this.custom = portion.custom;
+    }
+    this.held = isParashah && aliyah !== HAFTARAH
+      ? null : { portion, aliyah, asked: true };
   }
 
-  private set(portion: Portion, aliyah: Aliyah) {
-    if (this.readings.kindOf(portion.reading) === 'parashah') {
-      this.parashah = portion.reading;
-      this.division = Division.parse(portion.division);
-    }
-    else {
-      this.holiday = portion;
-      this.holidayAliyah = aliyah;
-    }
+  private setParashah({ reading, division }: Portion) {
+    this.parashah = reading;
+    this.division = Division.parse(division);
   }
 
   /**
@@ -372,37 +475,58 @@ export class ReadingTracker {
    * otherwise staying as close as possible to the current one
    */
   portionOf(reading: string,
-            chosen: { day?: string, division?: string }): Portion {
+            chosen: { day?: string, division?: string,
+                      custom?: string, part?: string }): Portion {
+    const custom = Custom.safeParse(chosen.custom);
+    // Only a different part of the same version keeps the version being shown,
+    // which might not be the one last asked for
+    const shown = chosen.part === undefined
+      ? undefined : this.held?.portion.custom;
+    return this.readings.withHaftarah(
+      this.portionWithoutHaftarah(reading, chosen),
+      custom.data ?? shown ?? this.custom, Number(chosen.part ?? 1));
+  }
+
+  private portionWithoutHaftarah(
+    reading: string, chosen: { day?: string, division?: string }
+  ): Portion {
+    const held = this.held?.portion;
     if (this.readings.kindOf(reading) !== 'parashah') {
       return this.readings.holidayPortion(
-        reading, chosen.day ?? this.holiday?.day,
-        chosen.division ?? this.holiday?.division);
+        reading, chosen.day ?? held?.day, chosen.division ?? held?.division);
     }
-    const division = Division.safeParse(chosen.division);
-    return { reading, day: NONE, division: this.divisionFor(
-      reading, division.success ? division.data : this.division) };
+    const division =
+      [chosen.division, held?.division].map((d) => Division.safeParse(d).data)
+                                       .find((d) => d !== undefined);
+    return { reading, day: NONE,
+             division: this.divisionFor(reading, division ?? this.division) };
   }
 
   /**
    * Update and return the current aliyah given the line being read, along with
    * whether scrolling back wouldn't return to the last one
    */
-  moveTo(at: Position): {
-    current: { portion: Portion, aliyah: Aliyah } | null, left: boolean
-  } {
+  moveTo(at: Position): { current: Current | null, left: boolean } {
     let left = false;
-    if (this.holiday !== null) {
-      const aliyah = this.holidayAliyahAt(this.holiday, at);
-      if (aliyah !== null) {
-        this.holidayAliyah = aliyah;
-        return { current: { portion: this.holiday, aliyah }, left };
+    if (this.held !== null) {
+      const { portion, aliyah, asked } = this.held;
+      const current = this.heldAt(this.held, at);
+      if (current !== null) {
+        this.held = { ...current, asked };
+        return { current, left };
       }
-      this.holiday = null;
-      left = true;
+      // Nothing is read here, but we might be about to enter the next part
+      if (aliyah === HAFTARAH && this.readings.betweenParts(portion, at)) {
+        return { current: null, left };
+      }
+      this.held = null;
+      left = asked;
     }
 
     if (!this.readings.hasParashiyot(at.book)) {
-      return { current: this.readings.holidayAt(at), left };
+      const current = this.passageAt(at);
+      this.held = current && { ...current, asked: false };
+      return { current, left };
     }
 
     const portion = this.portionAt(at);
@@ -415,17 +539,63 @@ export class ReadingTracker {
     const aliyah =
       this.maftir && this.readings.withinAliyah(portion, MAFTIR, at)
         ? MAFTIR : this.readings.lastAliyahBy(portion, at);
-    this.set(portion, aliyah);
+    this.setParashah(portion);
     return { current: { portion, aliyah }, left };
   }
 
   /**
-   * The aliyah of a holiday a line is in, if any - preferring the current one,
-   * since the aliyot of a holiday can overlap
+   * The aliyah a line is in of the portion being shown, if any - preferring the
+   * current one, since the aliyot of a holiday can overlap, as can the parts of
+   * a haftarah
    */
-  private holidayAliyahAt(portion: Portion, at: Position): Aliyah | null {
-    return this.readings.withinAliyah(portion, this.holidayAliyah, at)
-      ? this.holidayAliyah : this.readings.aliyahAt(portion, at);
+  private heldAt({ portion, aliyah }: Current, at: Position): Current | null {
+    if (this.readings.withinAliyah(portion, aliyah, at)) {
+      return { portion, aliyah };
+    }
+    const part = this.readings.partAt(portion, at);
+    // The rest of a parashah is kept track of separately
+    if (part !== null || this.readings.kindOf(portion.reading) === 'parashah') {
+      return part;
+    }
+    const found = this.readings.aliyahAt(portion, at);
+    return found === null ? null : { portion, aliyah: found };
+  }
+
+  /** The best haftarah or megillah a line is in, if any */
+  private passageAt(at: Position): Current | null {
+    let best: Current | null = null;
+    let bestRank: number[] = [];
+    for (const { portion, aliyah } of this.readings.passagesAt(at)) {
+      const rank = this.rankPassage(portion);
+      if (best === null || ranksBefore(rank, bestRank)) {
+        [best, bestRank] = [{ portion, aliyah }, rank];
+      }
+    }
+    return best;
+  }
+
+  /**
+   * How good of a choice a haftarah or megillah is when none was asked for, where
+   * lower is better: those of the triennial year being read (if any), then of
+   * the full kriyah or a holiday, then of any other year - and among those, the
+   * custom last asked for, then parashiyot, then holidays, then special
+   * shabbatot, with any ties going to whichever is listed first
+   */
+  private rankPassage({ reading, division, custom }: Portion): number[] {
+    const kind = this.readings.kindOf(reading);
+    const parsed = kind === 'parashah' ? Division.parse(division) : FULL_KRIYAH;
+    const year = divisionYear(parsed);
+    return [
+      year !== 0 && year === divisionYear(this.division) ? 0
+        : year === 0 ? 1 : 2,
+      custom === undefined || custom === this.custom ? 0
+        : 1 + CUSTOMS.indexOf(custom),
+      ['parashah', 'holiday', 'special'].indexOf(kind),
+      kind !== 'parashah' || this.readings.isDefaultSide(reading) ? 0 : 1,
+      divisionIsAlt(parsed) ? 1 : 0,
+      kind !== 'parashah' || this.readings.isPreferredDivision(reading, parsed)
+        ? 0 : 1,
+    ];
   }
 
   /**

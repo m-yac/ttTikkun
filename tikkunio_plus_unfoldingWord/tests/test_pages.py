@@ -7,9 +7,11 @@ import json
 import re
 from functools import cache
 
-from tikkunio_plus_unfoldingWord.aliyot import (holiday_readings,
+from tikkunio_plus_unfoldingWord.aliyot import (holiday_haftarot,
+                                                holiday_readings,
                                                 megillah_readings,
-                                                parashah_divisions)
+                                                parashah_divisions,
+                                                parashah_haftarot)
 from tikkunio_plus_unfoldingWord.main import data_p as data_p, ult_data
 from tikkunio_plus_unfoldingWord.miqra import read_book
 from tikkunio_plus_unfoldingWord.layout import page_width
@@ -236,6 +238,47 @@ def test_every_holiday_reading_is_placed_in_the_scroll(built, scroll):
                for name, aliyot in holidays.items()
                for num, span in aliyot.items() }
     check_spans_are_in(scroll, listed)
+
+
+def listed_haftarot(data):
+    """Every part of every haftarah in a book file, by reading, year (or `None`
+    for a holiday), custom, and number."""
+    found = { (name, year, custom, num): span
+              for name, years in data["haftarahLookup"].items()
+              for year, customs in years.items()
+              for custom, parts in customs.items()
+              for num, span in parts.items() }
+    found.update({ (name, None, custom, num): span
+                   for name, customs in data["holidayHaftarahLookup"].items()
+                   for custom, parts in customs.items()
+                   for num, span in parts.items() })
+    return found
+
+
+@pytest.mark.parametrize('scroll', scrolls)
+def test_every_haftarah_is_placed_in_the_scroll(built, scroll):
+    """Each part of a haftarah is placed at verses of the scroll."""
+    check_spans_are_in(scroll, listed_haftarot(book_data(scroll)))
+
+
+def test_every_part_of_every_haftarah_is_in_one_scroll(built):
+    """The parts of a haftarah can be in different scrolls, but between them
+    every part is there exactly once, and every parashah has a haftarah."""
+    found = [ key for scroll in scrolls
+              for key in listed_haftarot(book_data(scroll)) ]
+    expected = [ (name, str(year), custom, str(num))
+                 for name, years in parashah_haftarot().items()
+                 for year, customs in years.items()
+                 for custom, parts in customs.items()
+                 for num in range(1, len(parts) + 1) ]
+    expected += [ (name, None, custom, str(num))
+                  for name, customs in holiday_haftarot().items()
+                  for custom, parts in customs.items()
+                  for num in range(1, len(parts) + 1) ]
+    assert sorted(found, key=str) == sorted(expected, key=str)
+    assert { name for name, year, custom, num in found
+             if (year, custom, num) == ('0', 'ashkenazi', '1') } == \
+           set(parashah_divisions())
 
 
 @pytest.mark.parametrize('scroll', scrolls)
