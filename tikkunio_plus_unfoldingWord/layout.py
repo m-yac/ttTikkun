@@ -1,20 +1,21 @@
-"""Lay out a book which has no standard layout, in the style of the Torah.
+"""Lay out the words of a scroll, as pages of lines.
 
-Every line is at most as wide as a typical page of the Torah: the median, over
-its pages, of the widest line on each. As `ketiv` pages are what set the width
-of a page, these are all measured in their font, and without any niqqud.
+The lines of the Torah and Esther are read by `tikkun_io.py`. No other book has a
+standard layout, so these are laid out here in the style of the Torah, where every
+line is at most as wide as a typical page of it: the median, over its pages, of
+the widest line on each. As `ketiv` pages are what set the width of a page, these
+are all measured in their font, and without any niqqud.
 """
 
-import json
+from dataclasses import dataclass
 from functools import cache
 from itertools import groupby
 from statistics import median
 
-from .miqra import PETUCHA, SETUMA
+from .miqra import PETUCHA, SETUMA, Word
 from .NoIndentEncoder import NoIndent
-from .text import heFont, ktiv, text_width, top_level
-
-torah_p = top_level / 'textSources' / 'tikkun.io' / 'src' / 'data' / 'pages' / 'torah'
+from .text import heFont, ktiv, text_width
+from .tikkun_io import raw_pages
 
 # These books are shown without any page divisions, so their pages are only for
 # loading a part of a book at a time - this is the same as most of the Torah's
@@ -31,18 +32,23 @@ GAP_STRETCH = 0.25
 NO_PETUCHA = 100
 
 
+@dataclass
+class Line:
+    # The words of each fragment of each column, where a fragment is a run with
+    # no gap in it, and so is empty if there's a gap at the start or end
+    columns: list[list[list[Word]]]
+    # Whether the rest of the line is left empty
+    is_petucha: bool
+
+
 @cache
 def page_width():
     """The median width of the pages of the Torah, in ems"""
-    widths, page = [], 1
-    while (torah_p / f'{page}.json').exists():
-        with (torah_p / f'{page}.json').open() as f:
-            lines = json.load(f)
-        # Any other line is broken up by gaps, so has no width of its own
-        widths.append(max(text_width(heFont, ktiv(line['text'][0][0]).strip())
-                          for line in lines
-                          if len(line['text']) == 1 and len(line['text'][0]) == 1))
-        page += 1
+    # Any other line is broken up by gaps, so has no width of its own
+    widths = [ max(text_width(heFont, ktiv(line['text'][0][0]).strip())
+                   for line in lines
+                   if len(line['text']) == 1 and len(line['text'][0]) == 1)
+               for lines in raw_pages('torah') ]
     return median(widths)
 
 
@@ -115,79 +121,97 @@ def paragraphs(words):
             paragraph = []
 
 
-def part_of(words, starts_line):
-    """The strings to give for a run of words of one verse, as tikkun.io would
-    separate them: a paseq comes before the next word, if there is one"""
-    he = []
-    for i, word in enumerate(words):
-        before = '' if (starts_line and i == 0) or \
-                       (i > 0 and words[i-1].text.endswith('־')) else ' '
-        if i > 0 and words[i-1].paseq:
-            before = ' ׀ '
-        he.append(before + ('׆ ' if word.nun else '') + word.text)
-    if words[-1].paseq:
-        he[-1] += ' ׀'
-    return he
-
-
-def lay_out(words):
-    """Lay out every word of a scroll.
-
-    Returns its pages in the format `main.py` writes, but with no English, its
-    verse lookup, and where each word went, as its part and the
-    [page, line, part, word] ref to it.
-    """
+def own_lines(words):
+    """The pages of lines of a scroll which has no standard layout"""
     lines = [ (paragraph[start:end], indented, end == len(paragraph))
               for paragraph in paragraphs(words)
               for start, end, indented in break_lines(paragraph, page_width()) ]
-    pages, lookup, places, seen = [], {}, [], {}
+    laid_out = []
     for i, (line, indented, is_last) in enumerate(lines):
-        if i % LINES_PER_PAGE == 0:
-            pages.append([])
-        page, line_num = len(pages), len(pages[-1])
-
-        # Break the line at each setuma, where an empty fragment is a gap
-        # at the start or end of the line
-        runs = [[]]
+        # Break the line at each setuma
+        fragments = [[]]
         for word in line:
-            if len(runs[-1]) > 0 and runs[-1][-1].gap == SETUMA:
-                runs.append([])
-            runs[-1].append(word)
-        verses, fragments, part_num = [], [], 0
-        for run_num, run in enumerate(runs):
-            fragment = []
-            for verse, group in groupby(run, key=lambda word: word.verse):
-                group = list(group)
-                if verse not in verses:
-                    verses.append(verse)
-                    book, chapter, num = verse
-                    lookup.setdefault(book, {}).setdefault(chapter, {}) \
-                          .setdefault(num, NoIndent([])) \
-                          .value.append([page, line_num, len(verses) - 1])
-                he = part_of(group, run_num == 0 and len(fragment) == 0)
-                part = { "he": NoIndent(he), "en": NoIndent([]),
-                         "verseIndex": verses.index(verse) }
-                places += [ (part, [page, line_num, part_num, j])
-                            for j in range(len(group)) ]
-                fragment.append(part)
-                part_num += 1
-            fragments.append(fragment)
+            if len(fragments[-1]) > 0 and fragments[-1][-1].gap == SETUMA:
+                fragments.append([])
+            fragments[-1].append(word)
         if indented:
             fragments.insert(0, [])
         if line[-1].gap == SETUMA and not is_last and not lines[i+1][1]:
             fragments.append([])
+        laid_out.append(Line([fragments], is_last))
+    return [ laid_out[i:i+LINES_PER_PAGE]
+             for i in range(0, len(laid_out), LINES_PER_PAGE) ]
 
-        pages[-1].append({
-            "text": [fragments],
-            "verses": [ { "book": book, "chapter": chapter, "verse": num,
-                          "indexOfFirstWord": seen.get((book, chapter, num), 0) }
-                        for book, chapter, num in verses ],
-            "isPetucha": is_last,
-        })
-        big = [ { "word": j, "consonant": consonant }
-                for j, word in enumerate(line) for consonant in word.big ]
-        if big:
-            pages[-1][-1]["bigLetters"] = NoIndent(big)
-        for word in line:
-            seen[word.verse] = seen.get(word.verse, 0) + 1
-    return pages, lookup, places
+
+def part_of(words, starts_fragment):
+    """The strings to give for a run of words of one verse, as tikkun.io would
+    separate them: a paseq comes before the next word, if there is one"""
+    he = []
+    for i, word in enumerate(words):
+        before = '' if (starts_fragment and i == 0) or \
+                       (i > 0 and words[i-1].text.endswith('־')) else ' '
+        if i > 0 and words[i-1].line:
+            before = ' ׀ '
+        he.append(before + ('׆ ' if word.nun else '') + word.text)
+    if words[-1].line:
+        he[-1] += ' ׀'
+    return he
+
+
+def special_marks(words):
+    """Everything about how the words of a line are written which isn't in their
+    text, as the keys to add to the line"""
+    letters = [ { "word": i, "consonant": consonant, "type": how }
+                for i, word in enumerate(words)
+                for consonant, how in word.letters ]
+    marks = [ { "word": i, "type": how } for i, word in enumerate(words)
+              for how, is_so in [("paseq", word.paseq),
+                                 ("implied-maqaf", word.implied_maqaf)] if is_so ]
+    return { **({ "specialLetters": NoIndent(letters) } if letters else {}),
+             **({ "specialMarks": NoIndent(marks) } if marks else {}) }
+
+
+def write_pages(pages):
+    """Given the lines of each page of a scroll, returns its pages in the format
+    `main.py` writes, but with no English, its verse lookup, and where each word
+    went, as its part and the [page, line, part, word] ref to it.
+    """
+    written, lookup, places, seen = [], {}, [], {}
+    for page, lines in enumerate(pages, 1):
+        written.append([])
+        for line_num, line in enumerate(lines):
+            verses, columns, part_num = [], [], 0
+            for column in line.columns:
+                columns.append([])
+                for words in column:
+                    fragment = []
+                    for verse, group in groupby(words, key=lambda word: word.verse):
+                        group = list(group)
+                        if verse not in verses:
+                            verses.append(verse)
+                            book, chapter, num = verse
+                            lookup.setdefault(book, {}).setdefault(chapter, {}) \
+                                  .setdefault(num, NoIndent([])) \
+                                  .value.append([page, line_num, len(verses) - 1])
+                        part = { "he": NoIndent(part_of(group, len(fragment) == 0)),
+                                 "en": NoIndent([]),
+                                 "verseIndex": verses.index(verse) }
+                        places += [ (part, [page, line_num, part_num, j])
+                                    for j in range(len(group)) ]
+                        fragment.append(part)
+                        part_num += 1
+                    columns[-1].append(fragment)
+
+            words = [ word for column in line.columns for fragment in column
+                      for word in fragment ]
+            written[-1].append({
+                "text": columns,
+                "verses": [ { "book": book, "chapter": chapter, "verse": num,
+                              "indexOfFirstWord": seen.get((book, chapter, num), 0) }
+                            for book, chapter, num in verses ],
+                "isPetucha": line.is_petucha,
+                **special_marks(words),
+            })
+            for word in words:
+                seen[word.verse] = seen.get(word.verse, 0) + 1
+    return written, lookup, places

@@ -10,7 +10,9 @@ against sources that move under us, since unfoldingWord edits the ULT in place
 
 import pytest
 
-from tikkunio_plus_unfoldingWord.main import main, src_p
+from tikkunio_plus_unfoldingWord.main import main
+from tikkunio_plus_unfoldingWord.miqra import mam_p
+from tikkunio_plus_unfoldingWord.tikkun_io import pages_p
 from tikkunio_plus_unfoldingWord.unfolding_word import ult_p, uhb_p
 
 # How the build went, kept across the session: it can only run once, since it
@@ -25,7 +27,8 @@ def build():
     if len(outcome) == 0:
         for path, fix in [(ult_p, "git submodule update --init"),
                           (uhb_p, "git submodule update --init"),
-                          (src_p, "git submodule update --init")]:
+                          (pages_p, "git submodule update --init"),
+                          (mam_p, "the steps in README.md")]:
             if not path.exists():
                 pytest.skip(f"nothing at {path}; run `{fix}` first")
         try:

@@ -6,7 +6,8 @@ import { Text as HavarotjsText } from 'havarotjs';
 import type { Word } from 'havarotjs/word';
 import type { Transliteration } from '../transliteration';
 import { matchWords, syllabifyAndTransliterate, type WordParts } from '../words';
-import { countConsonants, withBigLetters } from './bigLetters';
+import { countConsonants, NOT_SPECIAL, withSpecialLetters,
+         type SpecialText } from './specialText';
 
 /**
  * As `syllabifyAndTransliterate`, but for text which may be several words (as
@@ -68,14 +69,29 @@ function syllabifyUncached(text: string,
 // divided into syllables
 const MAX_EDITS = 2;
 
+// The dots written over (and in one place, also under) a few words
+const DOTS = '\u05C4\u05C5';
+
+/**
+ * As `divideKetiv`, but for a word which may have dots, each of which stays with
+ * its letter
+ */
+export function syllabifyKetiv(ketiv: string, kri: TextParts): string[] | null {
+  const letters = ketiv.match(new RegExp(`[^${DOTS}][${DOTS}]*`, 'g')) ?? [];
+  const syls = divideKetiv(letters.map((letter) => letter[0]).join(''), kri);
+  if (syls === null) { return null; }
+  let i = 0;
+  return syls.map(({ length }) => letters.slice(i, i += length).join(''));
+}
+
 /**
  * Divide up the letters of a ketiv word to match the syllables of its kri, or
  * return `null` if the two are too different. A letter which is only in the
  * ketiv, e.g. a mater lectionis, is put in the same syllable as the letter
  * before it.
  */
-export function syllabifyKetiv(ketiv: string, { heSyls, tlSyls }: TextParts
-                               ): string[] | null {
+function divideKetiv(ketiv: string, { heSyls, tlSyls }: TextParts
+                     ): string[] | null {
   // If the kri itself isn't divided like its transliteration, neither can we be
   if (heSyls.length !== tlSyls.length) { return null; }
   const sylLetters = heSyls.map((syl) => syl.replace(/[^א-ת]/g, ''));
@@ -120,8 +136,8 @@ export interface WordStyle {
   /** Which syllables to make bold */
   bold?: readonly boolean[];
   capitalize?: boolean;
-  /** The indices of the word's big consonants (see `constants.ts`) */
-  big?: readonly number[];
+  /** Its special letters and marks */
+  special?: SpecialText;
   /**
    * If set, put the word in a `span.ketiv-kri`, except for this many
    * characters at its end
@@ -132,9 +148,10 @@ export interface WordStyle {
 /** Build the `span.word` with the given key (see `highlight.ts`) */
 export function makeWord(key: string, syllables: readonly string[],
                          style: WordStyle = {}): HTMLSpanElement {
-  const { seps = [], bold = [], capitalize = false, big = [],
+  const { seps = [], bold = [], capitalize = false, special = NOT_SPECIAL,
           outsideBox } = style;
   const wordSpan = makeSpan('word');
+  if (special.paseq) { wordSpan.classList.add('paseq'); }
   wordSpan.dataset.word = key;
   const box = outsideBox === undefined ? wordSpan : makeSpan('ketiv-kri');
   if (box !== wordSpan) { wordSpan.append(box); }
@@ -143,7 +160,14 @@ export function makeWord(key: string, syllables: readonly string[],
   const addSyllable = (to: HTMLElement, text: string, i: number) => {
     const sylSpan = makeSpan('syl');
     sylSpan.dataset.syl = String(i);
-    const nodes = withBigLetters(text, big, consonants);
+    const hasImplied = special.impliedMaqaf && text.endsWith('־');
+    const nodes = withSpecialLetters(hasImplied ? text.slice(0, -1) : text,
+                                     special.letters, consonants);
+    if (hasImplied) {
+      const maqaf = makeSpan('implied-maqaf');
+      maqaf.append('־');
+      nodes.push(maqaf);
+    }
     consonants += countConsonants(text);
     if (bold[i]) {
       const b = document.createElement('b');

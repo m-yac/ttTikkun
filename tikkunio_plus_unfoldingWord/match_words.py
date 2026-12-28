@@ -1,6 +1,6 @@
 """Match up the words of two versions of the same Hebrew text.
 
-The Sefaria text and the UHB differ in spelling, in whether the ketiv or the kri
+MAM and the UHB differ in spelling, in whether the ketiv or the kri
 is the main text, in where words are divided, and in where verses and chapters
 begin. So rather than verse by verse, a whole book is matched at once.
 """

@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from .NoIndentEncoder import NoIndent
-from .scrolls import sefaria_books, tikkun_io_books
+from .scrolls import all_books
 
 top_level = Path(__file__).parent.parent
 
@@ -251,8 +251,7 @@ CUSTOMS = { 'ashkenazi': 'haft', 'sephardic': 'seph', 'chabad': 'chabad' }
 
 # The scroll and number of every book, under the name hebcal calls it
 BOOKS = { name: (scroll, num)
-          for scrolls in (tikkun_io_books, sefaria_books)
-          for scroll, books in scrolls.items()
+          for scroll, books in all_books.items()
           for num, (_, name) in enumerate(books, 1) }
 BOOKS['Nachum'] = BOOKS['Nahum']
 

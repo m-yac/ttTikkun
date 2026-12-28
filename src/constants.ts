@@ -252,15 +252,12 @@ export const PAGE_NAMES: Record<PageType, string> = {
   ketiv: 'Ketiv', kri: 'Kri', tl: 'Transliteration', en: 'English',
 };
 
-const TIKKUN_IO = 'https://github.com/akivajgordon/tikkun.io#readme';
-const SEFARIA = 'https://www.sefaria.org/texts/Tanakh';
-
-/** Where the text of each page type comes from, for a given `Book` */
-export function pageSource(type: PageType, book: Book): string {
+/** Where the text of each page type comes from */
+export function pageSource(type: PageType): string {
   switch (type) {
     case 'ketiv':
     case 'kri':
-      return book === 'torah' || book === 'esther' ? TIKKUN_IO : SEFARIA;
+      return 'https://en.wikisource.org/wiki/User:Dovi/Miqra_according_to_the_Masorah';
     case 'tl': return 'transliterate';
     case 'en': return 'https://git.door43.org/unfoldingWord/en_ult/#readme';
   }

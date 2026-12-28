@@ -1,4 +1,6 @@
-"""Reading, matching, and laying out the books tikkun.io doesn't have."""
+"""Reading, matching, and laying out the words of MAM."""
+
+import pytest
 
 from tikkunio_plus_unfoldingWord.layout import (GAP, SPACE, break_lines,
                                                 word_width)
@@ -7,51 +9,76 @@ from tikkunio_plus_unfoldingWord.miqra import (PETUCHA, SETUMA, Word, notation,
                                                read_verse)
 
 
-def kq(first, second, between=' '):
-    return f'<span class="mam-kq">{first}{between}{second}</span>'
+def t(name, *args, **kwargs):
+    """A template, in the same form as MAM-parsed"""
+    params = { **{ str(i): arg for i, arg in enumerate(args, 1) }, **kwargs }
+    return { "tmpl_name": name, **({ "tmpl_params": params } if params else {}) }
 
-def k(text):
-    return f'<span class="mam-kq-k">({text})</span>'
+def kq(ketiv, kri):
+    return t('כו״ק', ketiv, kri)
 
-def q(text):
-    return f'<span class="mam-kq-q">[{text}]</span>'
+LEGARMEH, PASEQ = t('מ:לגרמיה-2'), t('מ:פסק')
 
 
 def test_ketiv_and_kri_in_either_order():
-    assert notation(kq(k('אב'), q('אג'))) == 'אב#[אג]'
-    assert notation(kq(q('אג'), k('אב'))) == 'אב#[אג]'
+    assert notation(kq('אב', 'אג')) == 'אב#[אג]'
+    assert notation(t('קו״כ', 'אב', 'אג')) == 'אב#[אג]'
 
 
 def test_a_maqaf_or_paseq_after_a_kri_is_moved_outside_of_it():
-    assert notation(kq(k('אב'), q('אג־')) + 'ד') == 'אב#[אג]־ד'
-    assert notation(kq(k('אב'), q('אג&thinsp;<b>׀</b>')) + ' ד') == 'אב#[אג] ׀ ד'
+    assert notation([kq('אב', 'אג־'), 'ד']) == 'אב#[אג]־ד'
+    [word, _] = read_verse((1, 1, 1), [kq('אב', ['אג', PASEQ]), 'ד'])
+    assert (word.text, word.line, word.paseq) == ('אב#[אג]', True, True)
 
 
 def test_a_ketiv_and_kri_of_several_words():
-    assert notation(kq(k('א ב'), q('ג ד'))) == 'א#[ג] ב#[ד]'
-    assert notation(kq(k('א ב'), q('ג־ד'))) == 'א#[ג]־ב#[ד]'
-    assert notation(kq(k('א ב'), q('אב־')) + 'ג') == 'א#[אב] ב#[]־ג'
-    assert notation(kq(k('א'), q('ב ג'))) == 'א#[ב ג]'
+    assert notation(kq('א ב', 'ג ד')) == 'א#[ג] ב#[ד]'
+    assert notation(kq('א ב', 'ג־ד')) == 'א#[ג]־ב#[ד]'
+    assert notation([kq('א ב', 'אב־'), 'ג']) == 'א#[אב] ב#[]־ג'
+    assert notation(kq('א', 'ב ג')) == 'א#[ב ג]'
 
 
 def test_words_only_written_or_only_read():
-    written, read = read_verse((1, 1, 1), f'{k("אב")} {q("גד")}')
+    written, read = read_verse((1, 1, 1), [
+        t('כתיב ולא קרי', '(אב)', 'אב'), ' ', t('קרי ולא כתיב', '[גד]', 'גד')])
     assert (written.ktiv, written.kri) == ('אב', '')
     assert (read.ktiv, read.kri) == ('', 'גד')
     assert word_width(read) == 0
 
 
 def test_breaks_and_marks_belong_to_the_word_before():
-    words = read_verse((1, 1, 1),
-        'א&nbsp;<span class="mam-spi-samekh">{ס}</span>&nbsp;&nbsp;'
-        'ב&thinsp;<b>׀</b> ג&nbsp;<span class="mam-spi-pe">{פ}</span><br>')
-    assert [ (word.text, word.gap, word.paseq) for word in words ] == \
-           [('א', SETUMA, False), ('ב', None, True), ('ג', PETUCHA, False)]
+    words = read_verse((1, 1, 1), ['א', t('ססס', 'פסקא באמצע פסוק'), 'ב', PASEQ,
+                                   'ג', LEGARMEH, ' ד', t('פפ')])
+    assert [ (word.text, word.gap, word.line, word.paseq) for word in words ] == \
+           [('א', SETUMA, False, False), ('ב', None, True, True),
+            ('ג', None, True, False), ('ד', PETUCHA, False, False)]
 
 
-def test_big_letters_are_indexed_by_consonant():
-    [word] = read_verse((1, 1, 1), 'אַבְ<big>גּ</big>ד')
-    assert (word.text, word.big) == ('אַבְגּד', [2])
+def test_an_implied_maqaf_is_still_a_maqaf():
+    words = read_verse((1, 1, 1), ['אב', t('מ:מקף אפור'), 'גד־הו'])
+    assert [ (word.text, word.implied_maqaf) for word in words ] == \
+           [('אב־', True), ('גד־', False), ('הו', False)]
+
+
+def test_special_letters_are_indexed_by_consonant():
+    def special(name, letter):
+        return t('מ:אות-מיוחדת-במילה', ['אַבְ', t(name, letter), 'ד'], 'אַבְגּד')
+    words = read_verse((1, 1, 1), [special('מ:אות-ג', 'גּ'), ' ',
+                                   special('מ:אות-ק', 'גּ'), ' ',
+                                   special('מ:אות תלויה', 'גּ')])
+    assert [ (word.text, word.letters) for word in words ] == \
+           [('אַבְגּד', [(2, 'big')]), ('אַבְגּד', [(2, 'small')]),
+            ('אַבְגּד', [(2, 'raised')])]
+
+
+def test_notes_are_not_part_of_the_text():
+    note = [t('מ:אות-ג', 'ס'), t('ש'), 'גד']
+    assert notation(t('נוסח', 'אב', note)) == 'אב'
+
+
+def test_a_template_we_have_never_seen_is_an_error():
+    with pytest.raises(Exception, match='unhandled template'):
+        notation(t('חדש', 'אב'))
 
 
 def words_like(*texts):
@@ -94,8 +121,8 @@ def test_matching_sees_past_differences():
 
 
 def test_a_nun_hafucha_on_either_side_of_a_verse():
-    nun = '<span class="mam-spi-invnun">׆</span>'
-    [before] = read_verse((1, 1, 1), f'{nun}&nbsp;אב׃')
-    [after] = read_verse((1, 1, 1), f'אב׃&nbsp;{nun}&nbsp;')
-    assert (before.nun, before.text) == (True, 'אב׃')
-    assert (after.nun, after.text) == (False, 'אב׃ ׆')
+    nun, gap = t('מ:נו״ן הפוכה', '׆'), t('ססס')
+    [before] = read_verse((1, 1, 1), [nun, gap, 'אב׃'])
+    [after] = read_verse((1, 1, 1), ['אב׃', gap, nun])
+    assert (before.nun, before.text, before.gap) == (True, 'אב׃', None)
+    assert (after.nun, after.text, after.gap) == (False, 'אב׃ ׆', None)

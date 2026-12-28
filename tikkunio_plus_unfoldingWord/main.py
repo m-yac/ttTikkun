@@ -1,54 +1,26 @@
+"""Combine the text of MAM, the layout of tikkun.io, and the translation of
+unfoldingWord into `src/data`, which is everything the site shows.
+"""
+
 import argparse
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
-import csv
-from difflib import SequenceMatcher
 import json
-from lxml import etree
-from . import aliyot, laid_out
-from .big_letters import add_big_letters
-from .layout import page_width
-from .NoIndentEncoder import NoIndent, NoIndentEncoder
-from .scrolls import all_scrolls, sefaria_books, tikkun_io_books
-from .text import clean_english, enFont, heFont, ktiv, split_words, text_width
-from .unfolding_word import read_uhb, read_ult
-from .usfm import parse_uhb
 import os
 from pathlib import Path
-import re
-import requests
-import unicodedata
 
-top_level = Path(__file__).parent.parent
+from . import aliyot, laid_out
+from .layout import page_width
+from .NoIndentEncoder import NoIndentEncoder
+from .scrolls import all_scrolls, other_books
+from .text import enFont, heFont, ktiv, text_width, top_level
 
-src_p = top_level / 'textSources' / 'tikkun.io' / 'src' / 'data'
 # Where a run writes when nothing else is asked for; main() takes a path.
 data_p = top_level / 'src' / 'data'
 
-# The books which are combined with the tikkun.io pages, see `laid_out.py` for
-# the rest
-ult_fnms = { scroll: [ fnm for fnm, _ in books ]
-             for scroll, books in tikkun_io_books.items() }
+# The entries of each verse of the translation of each scroll, filled in by main()
+ult_data = {}
 
-pages_data = { scroll: [] for scroll in all_scrolls }
-lookup_data = { scroll: {} for scroll in all_scrolls }
-aliyah_data = { scroll: {} for scroll in all_scrolls }
-uhb_data = { scroll: [] for scroll in all_scrolls }
-ult_data = { scroll: [] for scroll in all_scrolls }
-
-# Where each Hebrew word landed in the tikkun.io pages, as a
-# [page, line, fragment, word] ref, and the fragment that holds it, keyed by the
-# running verse counter and then by the word's index within that verse -- the
-# index ult_by_book resolves each alignment down to. ult_word_frags holds
-# (fragment, [page, line, fragment]) so ult_by_verse can tell whether a ref
-# points into the fragment it is writing to.
-ult_word_refs = { scroll: {} for scroll in all_scrolls }
-ult_word_frags = { scroll: {} for scroll in all_scrolls }
-
-
-def width_in_font(font, c):
-    glyph_name = font.getBestCmap()[ord(c)]
-    return font['hmtx'][glyph_name][0]
 
 def en_prefixes(words):
     """Width of the first k of `words`, set with spaces between them, for every
@@ -68,199 +40,6 @@ def break_at(prefixes, lo, hi, candidates, he_before, he_after):
     target = prefixes[lo] + (prefixes[hi] - prefixes[lo]) * \
              he_before / (he_before + he_after)
     return min(candidates, key=lambda k: abs(prefixes[k] - target))
-
-def verse_parts(line):
-    """A line's verse parts in reading order, each with its index within the
-    line -- the `fragment` of a [page, line, fragment, word] ref."""
-    n = 0
-    for column in line["text"]:
-        for fragment in column:
-            for part in fragment:
-                yield n, part
-                n += 1
-
-
-last_seen_verse, words_seen = {}, 0
-def tikkun_io_by_line(scroll, page, line_num, line):
-    global last_seen_verse
-    global words_seen
-    ends_with_sof_pasuk = False
-    num_sof_pasuk = 0
-
-    # The line's sentences in reading order, each with whether a sof pasuk falls
-    # before it. Which of those actually end a verse isn't known until the line's
-    # verses are, so they are indexed in a second pass below.
-    sentences, after_sof_pasuk, columns = [], False, []
-    for col in range(0, len(line["text"])):
-        fragments = line["text"][col]
-        for i in range(0, len(fragments)):
-
-            verse_fragments = []
-            spl = re.split(r'(׃(?:\s*#\('+'׆'+r'\))?)', fragments[i])
-            for j in range(0, len(spl)):
-                if j % 2 == 1:
-                    continue
-                v = spl[j] + (spl[j+1] if j < len(spl)-1 else '')
-                verse_fragments.append(v.replace('#(פ)', '')
-                                        .replace('(׆)#', '׆ ')
-                                        .replace('#(׆)', ' ׆'))
-
-            num_sof_pasuk += len(verse_fragments) - 1
-
-            ends_with_sof_pasuk = len(verse_fragments) > 0 and \
-                                  len(verse_fragments[-1]) == 0
-            if ends_with_sof_pasuk:
-                verse_fragments.pop()
-
-            parts = []
-            for j in range(0, len(verse_fragments)):
-                words = split_words(verse_fragments[j])
-
-                parts.append({ "he": NoIndent(words), "en": NoIndent([]) })
-                sentences.append((parts[-1], after_sof_pasuk or j > 0))
-                after_sof_pasuk = False
-
-            fragments[i] = parts
-
-            if ends_with_sof_pasuk:
-                after_sof_pasuk = True
-
-        columns.append(fragments)
-    line["text"] = columns
-
-    for i in range(0, len(line["verses"])):
-        line["verses"][i]['indexOfFirstWord'] = 0
-
-    num_verses = num_sof_pasuk + (0 if ends_with_sof_pasuk else 1)
-
-    if len(line["verses"]) < num_verses:
-        line["verses"].insert(0, last_seen_verse)
-
-    # A verse usually ends at every sof pasuk, but not in the Decalogue: Hebrew
-    # versification reads all four of the short commandments as a single verse
-    # (Exodus 20:13, Deuteronomy 5:17), so those lines hold more sentences than
-    # tikkun.io lists verses for them. Sentences past the line's last verse
-    # continue it rather than starting one the line doesn't have.
-    verse_index = 0
-    for sentence, starts_sentence in sentences:
-        if starts_sentence and verse_index < len(line["verses"]) - 1:
-            verse_index += 1
-            words_seen = 0
-        sentence["verseIndex"] = verse_index
-        words_seen += len(sentence["he"].value)
-    if after_sof_pasuk:
-        words_seen = 0
-
-    if len(line["verses"]) > 0:
-        last_seen_verse = { **line["verses"][-1],
-                            'indexOfFirstWord': words_seen }
-
-    for i in range(0, len(line["verses"])):
-        v = line["verses"][i]
-        if v["book"] not in lookup_data[scroll]:
-            lookup_data[scroll][v["book"]] = {}
-        if v["chapter"] not in lookup_data[scroll][v["book"]]:
-            lookup_data[scroll][v["book"]][v["chapter"]] = {}
-        if v["verse"] not in lookup_data[scroll][v["book"]][v["chapter"]]:
-            lookup_data[scroll][v["book"]][v["chapter"]][v["verse"]] = NoIndent([])
-        ref = [page, line_num, i]
-        lookup_data[scroll][v["book"]][v["chapter"]][v["verse"]].value.append(ref)
-
-    del line["aliyot"]
-
-# def tikkun_io_by_verse(scroll, book, chapter, verse, refs):
-#     total_width = 0
-#     # for ref in refs:
-#     #     line = pages_data[scroll][ref["page"]-1][ref["line"]-1]
-#     #     total_width += line["verses"][ref["index"]-1]["width"]
-#     # for ref in refs:
-#     #     line = pages_data[scroll][ref["page"]-1][ref["line"]-1]
-#     #     line["verses"][ref["index"]-1]["width"] /= total_width
-
-def uhb_by_book(scroll, book, s):
-    for (_, v), words in parse_uhb(s).items():
-        # Verse 0 is a psalm's superscription, so always empty in these books.
-        if v > 0:
-            uhb_data[scroll].append([ { "uhb": word } for word in words ])
-
-uhb_data_verse = 0
-uhb_data_word = 0
-
-def uhb_by_line(scroll, page, line_num, line):
-    global uhb_data_verse
-    global uhb_data_word
-    if page == 1 and line_num == 0:
-        uhb_data_verse, uhb_data_word = 0, 0
-    
-    last_seen_verse_index = 0
-    word_index = line["verses"][0]["indexOfFirstWord"] if len(line["verses"]) > 0 else 0
-    for frag_num, part in verse_parts(line):
-        if last_seen_verse_index != part["verseIndex"]:
-            last_seen_verse_index = part["verseIndex"]
-            word_index = 0
-        for word_in_frag, word in enumerate(part["he"].value):
-            # Verses here can be split further in the UHB (the Decalogue again),
-            # but one starting partway through a UHB verse means the two are out
-            # of step, and the translation would land on the wrong words.
-            if word_index == 0 and uhb_data_word != 0:
-                raise Exception(f"{scroll} page {page} line {line_num}: a verse "
-                                f"starts partway through a UHB verse, at {word!r}")
-            uhb_word = uhb_data[scroll][uhb_data_verse][uhb_data_word]["uhb"]
-            ktiv_word = ktiv(word).strip()
-            ktiv_uhb_word = ktiv(uhb_word).strip()
-
-            if ktiv_word != ktiv_uhb_word:
-                diff = SequenceMatcher(None, ktiv_word, ktiv_uhb_word)
-                changes = sum(max(i2 - i1, j2 - j1)
-                              for (tag,i1,i2,j1,j2) in diff.get_opcodes()
-                              if tag != 'equal')
-                # print(scroll, page, line_num, repr(word), repr(ktiv_word), repr(ktiv_uhb_word), repr(uhb_word), diff.ratio(), changes)
-                if changes > 2:
-                    # print('-------')
-                    if ktiv_word not in ['צורישדי', 'פדהצור']:
-                        raise Exception(f"{scroll} page {page} line {line_num}: "
-                                        f"the UHB has {uhb_word!r} where "
-                                        f"tikkun.io has {word!r}")
-                    uhb_data[scroll][uhb_data_verse][uhb_data_word]["ref"] = None
-                    uhb_data_word += 1
-                    if uhb_data_word >= len(uhb_data[scroll][uhb_data_verse]):
-                        uhb_data_verse += 1
-                        uhb_data_word = 0
-
-            uhb_data[scroll][uhb_data_verse][uhb_data_word]["ref"] = word_index
-            # Where this word sits, for ult_by_verse to point at. Keyed
-            # by the verse the ref was just written into, so it stays in
-            # step with what ult_by_book reads back out.
-            ult_word_refs[scroll].setdefault(uhb_data_verse, {})[word_index] = \
-                [page, line_num, frag_num, word_in_frag]
-            ult_word_frags[scroll].setdefault(uhb_data_verse, {})[word_index] = \
-                (part, [page, line_num, frag_num])
-            uhb_data_word += 1
-            if uhb_data_word >= len(uhb_data[scroll][uhb_data_verse]):
-                uhb_data_verse += 1
-                uhb_data_word = 0
-
-            word_index += 1
-
-def ult_by_book(scroll, book, verses):
-    global uhb_data_verse
-    if book == 1:
-        uhb_data_verse = 0
-
-    for words in verses:
-        for entry in words:
-            entry["en"] = clean_english(entry["en"])
-
-            # read_ult resolved each alignment to an index into the verse's UHB
-            # words; uhb_by_line left the tikkun.io ref on each of those.
-            uhb_verse = uhb_data[scroll][uhb_data_verse]
-            entry["he"] = [ uhb_verse[i]["ref"] for i in entry["he"]
-                            if uhb_verse[i]["ref"] is not None ]
-
-        uhb_data_verse += 1
-
-    ult_data[scroll].extend([ [NoIndent(entry) for entry in words]
-                              for words in verses ])
 
 def array_like(items):
     """A list as an object keyed by index, which reads far better than a bare
@@ -334,21 +113,9 @@ def verse_breaks(entries, at, num_frags, he_widths, prefixes, starts):
         breaks.append(max(p, breaks[-1] if len(breaks) > 0 else 0))
     return breaks
 
-def ult_by_verse(scroll, verse_index):
-    """Write a verse's translation into the fragments its Hebrew lands in.
-
-    ult_data, uhb_data and ult_word_refs are all indexed by the same running
-    verse counter, so the verse needs no book/chapter/verse key of its own.
-    """
-    refs = ult_word_refs[scroll].get(verse_index, {})
-    frags = ult_word_frags[scroll].get(verse_index, {})
-    entries = [ entry.value for entry in ult_data[scroll][verse_index] ]
-
-    for entry in entries:
-        for i in entry["he"]:
-            if i not in refs:
-                raise Exception(f"{entry['c']}:{entry['v']} aligns to word "
-                                f"{i+1}, which the tikkun.io verse lacks")
+def ult_by_verse(entries, refs, frags):
+    """Write a verse's translation into the fragments its Hebrew lands in, given
+    the ref to each word of that Hebrew, and the fragment which holds it."""
     if len(frags) == 0:
         return
 
@@ -403,349 +170,58 @@ def ult_by_verse(scroll, verse_index):
             order[f][0]["en"].value.append([text, he] + ([notes] if notes else []))
 
 
-
-def combine_by_verse(scroll, book, chapter, verse):
-    tikkun_io_words = lookup_data[scroll][book][chapter][verse]["ktiv"].value
-    # for entry in ult_data[scroll][int(book)-1][int(chapter)-1][int(verse)-1]:
-    #     for ult_word, occ, occs in entry.value["he"]:
-    #         print(';;;;;;;;;;')
-    #         norm_ult_word = ult_word.replace('\u2060', '')
-    #         norm_tikkun_io_words = []
-    #         tikkun_io_occs = 0
-    #         for tikkun_io_word in tikkun_io_words:
-    #             norm_tikkun_io_word = tikkun_io_word.replace('׃', '') \
-    #                                                 .replace('־', '') \
-    #                                                 .replace('׀', '') \
-    #                                                 .strip()
-    #             norm_tikkun_io_words.append(norm_tikkun_io_word)
-    #             diff = SequenceMatcher(None, norm_ult_word, norm_tikkun_io_word)
-    #             changes = sum(max(i2 - i1, j2 - j1)
-    #                           for (tag,i1,i2,j1,j2) in diff.get_opcodes()
-    #                           if tag != 'equal')
-    #             print(norm_tikkun_io_word, changes, diff.get_opcodes())
-    #             if changes <= 1:
-    #                 tikkun_io_occs += 1
-    #         if tikkun_io_occs != occs:
-    #             print(norm_tikkun_io_words, tikkun_io_occs)
-    #             print(scroll, book, chapter, verse, norm_ult_word, occs)
-    #             print(len([tikkun_io_word for tikkun_io_word in tikkun_io_words \
-    #                                if tikkun_io_word == ult_word]), occs)
-    #             exit()
-    
-    # if len(words) != len(set(words)):
-    # print(scroll, book, chapter, verse, words)
-    # exit()
-
-    # ktiv_tikkun_io = ' '.join(lookup_data[scroll][book][chapter][verse]["ktiv"].value).replace('  ', ' ')
-    # ult_words = ult_data[scroll][int(book)-1][int(chapter)-1][int(verse)-1]
-    # ktiv_ult = ktiv(" ".join(" ".join(word.value["he"]) for word in ult_words))
-    # diff = SequenceMatcher(None, ktiv_tikkun_io, ktiv_ult)
-    # if diff.ratio() < 1.0:
-    #     print(ktiv_tikkun_io)
-    #     print(ktiv_ult)
-    #     print(diff.get_opcodes())
-    #     exit()
-
-ult_idxs = None
-def combine_by_word(scroll, page, line_num, line):
-    global ult_idxs
-    if ult_idxs is None:
-        ult_idxs = { scroll: [ [ [ 0 for _ in verses ] \
-                                     for verses in chapters ] \
-                                     for chapters in books ] \
-                                     for scroll, books in ult_data.items() }
-    for _, part in verse_parts(line):
-        words = part["he"].value
-        verse_index = part["verseIndex"]
-        b = line["verses"][verse_index]["book"]-1
-        c = line["verses"][verse_index]["chapter"]-1
-        v = line["verses"][verse_index]["verse"]-1
-                # lookup = lookup_data[scroll][f'{b+1}'][f'{c+1}'][f'{v+1}']
-                # for k, word in enumerate(words):
-                    # diff = SequenceMatcher(None, k, ktiv(bsb_word))
-                    # entry, offset, found_one = None, 0, False
-                    # while not found_one:
-                    #     idx = ult_idxs[scroll][b][c][v]+offset
-                    #     if idx == len(ult_data[scroll][b][c][v]):
-                    #         break
-                    #     entry = ult_data[scroll][b][c][v][idx].value
-                    #     if ktiv(word) == ktiv(entry['he'][0]):
-                    #         found_one = True
-                    #     else:
-                    #         offset += 1
-                    # ult_idxs[scroll][b][c][v] += offset + 1
-
-
-
-# last_seen_book = ''
-# def bsb_by_word(entry_obj):
-#     global last_seen_book
-
-#     he = entry_obj['WLC / Nestle Base TR RP WH NE NA SBL']
-#     if entry_obj['Language'] != 'Hebrew' or len(he) == 0:
-#         return
-
-#     if len(entry_obj['VerseId']) > 0:
-#         last_seen_book = entry_obj['VerseId'].split(' ')[0]
-#     scroll = None
-#     if last_seen_book in ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy']:
-#         scroll = 'torah'
-#     elif last_seen_book == 'Esther':
-#         scroll = 'esther'
-#     else:
-#         return
-
-#     en = entry_obj[' BSB version '].strip().removeprefix('. . .')
-#     if en in ['-', 'vvv']: en = ''
-
-#     bsb_data[scroll].append({
-#         "heWord": entry_obj['Heb Sort'],
-#         "enWord": entry_obj['BSB Sort'],
-#         "he": he,
-#         "en": entry_obj['begQ'].strip() + en + \
-#               entry_obj['pnc'].strip() + \
-#               entry_obj['endQ'].strip() + \
-#               entry_obj['End text'].strip(),
-#         "hasContent": len(en) == 0,
-#     })
-
-# def bsb_by_hebrew_word(scroll, page, line_num, line):
-#     global bsb_data_index
-#     if page == 1 and line_num == 0:
-#         bsb_data_index = 0
-#     for col in range(0, len(line["text"])):
-#         fragments = line["text"][col]
-#         for i in range(0, len(fragments)):
-#             for j in range(0, len(fragments[i])):
-#                 words = fragments[i][j]["he"].value
-#                 if len(words) > 0 and len(words[-1]) == 0:
-#                     words.pop()
-#                 for k, word in enumerate(words):
-#                     if word.endswith('פ') or word.endswith('ס'):
-#                         word = word[:-1]
-#                     bsb_word = bsb_data[scroll][bsb_data_index]["he"]
-#                     if bsb_word.endswith('פ') or bsb_word.endswith('ס'):
-#                         bsb_word = bsb_word[:-1]
-#                     if ktiv(word) != ktiv(bsb_word):
-#                         diff = SequenceMatcher(None, ktiv(word), ktiv(bsb_word))
-#                         changes = sum(max(i2 - i1, j2 - j1)
-#                                       for (tag,i1,i2,j1,j2) in diff.get_opcodes()
-#                                       if tag != 'equal')
-#                         # print(scroll, page, line_num, word, bsb_word, bsb_data[scroll][bsb_data_index]["heWord"], diff.ratio(), changes)
-#                         if changes > 2:
-#                             # print('-------')
-#                             bsb_data[scroll][bsb_data_index+1]["he"] = \
-#                                 bsb_data[scroll][bsb_data_index]["he"] + \
-#                                 bsb_data[scroll][bsb_data_index+1]["he"]
-#                             sep = ''
-#                             if len(bsb_data[scroll][bsb_data_index]["en"]) > 0 and \
-#                                not is_hyphen(bsb_data[scroll][bsb_data_index]["en"][-1]) and \
-#                                len(bsb_data[scroll][bsb_data_index+1]["en"]) > 0:
-#                                 sep = ' '
-#                             bsb_data[scroll][bsb_data_index+1]["en"] = \
-#                                 bsb_data[scroll][bsb_data_index]["en"] + sep + \
-#                                 bsb_data[scroll][bsb_data_index+1]["en"]
-#                             bsb_data[scroll][bsb_data_index+1]["hasContent"] = \
-#                                 bsb_data[scroll][bsb_data_index]["hasContent"] | \
-#                                 bsb_data[scroll][bsb_data_index+1]["hasContent"]
-#                             bsb_data_index += 1
-#                     bsb_data[scroll][bsb_data_index]["tikkun"] = {
-#                         "page": page,
-#                         "line": line_num+1,
-#                         "word": k+1
-#                     }
-#                     del bsb_data[scroll][bsb_data_index]["heWord"]
-#                     bsb_data_index += 1
-
-# def bsb_by_english_word(scroll, page, line_num, line):
-#     global bsb_data_index
-#     if page == 1 and line_num == 0:
-#         bsb_data_index = 0
-#     for col in range(0, len(line["text"])):
-#         fragments = line["text"][col]
-#         for i in range(0, len(fragments)):
-#             for j in range(0, len(fragments[i])):
-#                 for k in range(0, len(fragments[i][j]["he"].value)):
-#                     fragments[i][j]["en"].append(NoIndent({
-#                         "words": bsb_data[scroll][bsb_data_index]["en"],
-#                         "page": bsb_data[scroll][bsb_data_index]["tikkun"]["page"],
-#                         "line": bsb_data[scroll][bsb_data_index]["tikkun"]["line"],
-#                         "word": bsb_data[scroll][bsb_data_index]["tikkun"]["word"]
-#                     }))
-#                     bsb_data_index += 1
-
-# def repair_by_line(scroll, page, line_num, line):
-#     global bsb_data_index
-#     if page == 1 and line_num == 0:
-#         bsb_data_index = 0
-#     for col in range(0, len(line["text"])):
-#         fragments = line["text"][col]
-#         for i in range(0, len(fragments)):
-#             for j in range(0, len(fragments[i])):
-#                 if not any( re.search('[0-9A-Za-z]', obj.value["words"]) for obj in fragments[i][j]["en"]):
-#                     print(scroll, page, line_num+1, [obj.value["words"] for obj in fragments[i][j]["en"]])
-
-
-def read_pages(scroll):
-    """The tikkun.io pages of a scroll, restructured by tikkun_io_by_line."""
-    pages = []
-    while (src_p / 'pages' / scroll / f'{len(pages)+1}.json').exists():
-        page = len(pages) + 1
-        with (src_p / 'pages' / scroll / f'{page}.json').open() as f:
-            lines = json.load(f)
-        for line_num in range(0, len(lines)):
-            tikkun_io_by_line(scroll, page, line_num, lines[line_num])
-        pages.append(lines)
-    return pages
-
-
-def save(scroll, dst):
+def save(scroll, built, dst):
     """Write the pages and book file of a scroll"""
-    pages_p = Path('pages') / scroll
-    (dst / pages_p).mkdir(parents=True, exist_ok=True)
-    for i in range(0, len(pages_data[scroll])):
-        with (dst / pages_p / f'{i+1}.json').open('w') as f:
-            json.dump(array_like(pages_data[scroll][i]), f,
+    pages_p = dst / 'pages' / scroll
+    pages_p.mkdir(parents=True, exist_ok=True)
+    for i, lines in enumerate(built.pages, 1):
+        with (pages_p / f'{i}.json').open('w') as f:
+            json.dump(array_like(lines), f,
                       ensure_ascii=False, indent=2, cls=NoIndentEncoder)
     # Our own layouts can change length, which would leave behind old pages
-    for page in (dst / pages_p).glob('*.json'):
-        if page.stem.isdigit() and int(page.stem) > len(pages_data[scroll]):
+    for page in pages_p.glob('*.json'):
+        if page.stem.isdigit() and int(page.stem) > len(built.pages):
             page.unlink()
 
-    books_p = Path('books')
-    (dst / books_p).mkdir(parents=True, exist_ok=True)
-    standard, variants = num_lines(pages_data[scroll])
-    with (dst / books_p / f'{scroll}.json').open('w') as f:
-        json.dump({ "pageCount": len(pages_data[scroll]),
+    books_p = dst / 'books'
+    books_p.mkdir(parents=True, exist_ok=True)
+    standard, variants = num_lines(built.pages)
+    with (books_p / f'{scroll}.json').open('w') as f:
+        json.dump({ "pageCount": len(built.pages),
                     "standardNumLines": standard,
                     "variantNumLines": variants,
-                    "pageWidth": page_width() if scroll in sefaria_books
-                                 else None,
-                    "verseLookup": lookup_data[scroll],
-                    **aliyah_data[scroll] },
+                    "pageWidth": page_width() if scroll in other_books else None,
+                    "verseLookup": built.lookup,
+                    **aliyot.lookups(scroll) },
                   f, ensure_ascii=False, indent=2, cls=NoIndentEncoder)
 
-def lay_out_and_save(scroll, dst):
-    """Do everything for one of `sefaria_books`, returning its translation and
-    anything to note about it. Nothing here depends on any other scroll, so
-    main() runs these in parallel, each in a process with its own state."""
+
+def build_and_save(scroll, dst):
+    """Do everything for one scroll, returning its translation and anything to
+    note about it. Nothing here depends on any other scroll, so main() runs
+    these in parallel."""
     built = laid_out.build(scroll)
-    pages_data[scroll] = built.pages
-    lookup_data[scroll] = built.lookup
-    aliyah_data[scroll] = aliyot.lookups(scroll)
-    ult_data[scroll] = [ [NoIndent(entry) for entry in entries]
-                         for entries in built.ult ]
-    ult_word_refs[scroll] = built.refs
-    ult_word_frags[scroll] = built.frags
-    for verse_index in range(0, len(ult_data[scroll])):
-        ult_by_verse(scroll, verse_index)
-    save(scroll, dst)
+    for n, entries in enumerate(built.ult):
+        ult_by_verse(entries, built.refs[n], built.frags[n])
+    save(scroll, built, dst)
     return built.ult, built.notes
 
 
 def main(dst=data_p):
-    print("[tikkun.io] Restructuring...")
-    for scroll in ult_fnms:
-        pages_data[scroll].extend(read_pages(scroll))
-        # for book in lookup_data[scroll]:
-        #     for chapter in lookup_data[scroll][book]:
-        #         for verse in lookup_data[scroll][book][chapter]:
-        #             tikkun_io_by_verse(scroll, int(book), int(chapter), int(verse), lookup_data[scroll]    [book][chapter][verse])
-
-    print("[Sefaria] Finding big letters...")
-    for scroll in ult_fnms:
-        add_big_letters(scroll, pages_data[scroll])
-
-    print("[hebcal] Building list of aliyot...")
-    for scroll in ult_fnms:
-        aliyah_data[scroll] = aliyot.lookups(scroll)
-
-    print("[unfoldingWord Hebrew Bible] Extracting words...")
-    for scroll in ult_fnms:
-        for book, fnm in enumerate(ult_fnms[scroll]):
-            uhb_by_book(scroll, book+1, read_uhb(fnm))
-
-    print("[unfoldingWord Hebrew Bible] Lining up words with tikkun.io data...")
-    for scroll in ult_fnms:
-        for page, lines in enumerate(pages_data[scroll]):
-            for line_num in range(0, len(lines)):
-                uhb_by_line(scroll, page+1, line_num, lines[line_num])
-        if (uhb_data_verse, uhb_data_word) != (len(uhb_data[scroll]), 0):
-            raise Exception(f'{scroll}: the UHB goes on past the end of the '
-                            f'tikkun.io text')
-
-    print("[unfoldingWord Literal Text] Extracting translation...")
-    for scroll in ult_fnms:
-        for book, fnm in enumerate(ult_fnms[scroll]):
-            verses, repaired = read_ult(fnm)
-            for note in repaired:
-                print(f'  {note}')
-            ult_by_book(scroll, book+1, verses)
-        if len(ult_data[scroll]) != len(uhb_data[scroll]):
-            raise Exception(f'{scroll}: the ULT has {len(ult_data[scroll])} '
-                            f'verses, but the UHB has {len(uhb_data[scroll])}')
-
-    print("[unfoldingWord Literal Text] Lining up translation with tikkun.io data...")
-    for scroll in ult_fnms:
-        for verse_index in range(0, len(ult_data[scroll])):
-            ult_by_verse(scroll, verse_index)
-
-    # with bsb_p.open() as f:
-    #     bsb_headers, got_header = [], False
-    #     for entry in csv.reader(f, delimiter='\t'):
-    #         if not got_header:
-    #             bsb_headers = list(entry)
-    #             # print(bsb_headers)
-    #             got_header = True
-    #             continue
-    #         entry_obj = { bsb_headers[i]: entry[i] for i in range(0, len(entry)) }
-    #         bsb_by_word(entry_obj)
-    
-    # print("Combining data...")
-    # for scroll in pages_data:
-    #     for book in lookup_data[scroll]:
-    #         for chapter in lookup_data[scroll][book]:
-    #             for verse in lookup_data[scroll][book][chapter]:
-    #                 combine_by_verse(scroll, book, chapter, verse)
-    # for scroll in pages_data:
-    #     for page, lines in enumerate(pages_data[scroll]):
-    #         for line_num in range(0, len(lines)):
-    #             combine_by_word(scroll, page+1, line_num, lines[line_num])
-    # for scroll in pages_data:
-    #     list.sort(bsb_data[scroll], key=lambda obj: float(obj['heWord']))
-    #     for page, lines in enumerate(pages_data[scroll]):
-    #         for line_num in range(0, len(lines)):
-    #             bsb_by_hebrew_word(scroll, page+1, line_num, lines[line_num])
-    #     bsb_data[scroll] = [ entry for entry in bsb_data[scroll] if "tikkun" in entry ]
-    #     list.sort(bsb_data[scroll], key=lambda obj: float(obj['enWord']))
-    #     for page, lines in enumerate(pages_data[scroll]):
-    #         for line_num in range(0, len(lines)):
-    #             bsb_by_english_word(scroll, page+1, line_num, lines[line_num])
-    #     for page, lines in enumerate(pages_data[scroll]):
-    #         for line_num in range(0, len(lines)):
-    #             repair_by_line(scroll, page+1, line_num, lines[line_num])
-    
-    print(f"Saving results to {dst}...")
-    for scroll in ult_fnms:
-        save(scroll, dst)
-
-    print("[Sefaria] Laying out and saving every other book, with lines up to "
-          f"{page_width():.2f}em wide...")
+    print(f"Laying out every scroll, translating it, and saving it to {dst}...")
     workers = max(1, min(6, (os.cpu_count() or 1) - 2))
     with ProcessPoolExecutor(workers) as pool:
-        jobs = { scroll: pool.submit(lay_out_and_save, scroll, dst)
-                 for scroll in sefaria_books }
+        jobs = { scroll: pool.submit(build_and_save, scroll, dst)
+                 for scroll in all_scrolls }
         for scroll, job in jobs.items():
-            ult, notes = job.result()
-            ult_data[scroll].extend([ [NoIndent(entry) for entry in entries]
-                                      for entries in ult ])
+            ult_data[scroll], notes = job.result()
             for note in notes:
                 print(f"  {note}")
 
 
 def cli():
     ap = argparse.ArgumentParser(
-        description="Combine the tikkun.io pages with the unfoldingWord text.")
+        description="Combine MAM, the tikkun.io layout, and the unfoldingWord text.")
     ap.add_argument('output', type=Path, nargs='?', default=data_p,
                     help=f'directory to write (default: {data_p.name}/)')
     main(ap.parse_args().output)

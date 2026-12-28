@@ -1,19 +1,45 @@
-"""Read the text `pull_sefaria.py` downloads into words, in the same notation
-tikkun.io uses: a ketiv is followed by its kri as `ketiv#[kri]`, where here
-either can be empty."""
+"""Read the text of Miqra according to the Masorah (MAM) into words, in the same
+notation tikkun.io uses: a ketiv is followed by its kri as `ketiv#[kri]`, where
+here either can be empty.
+
+MAM is written on Hebrew Wikisource using templates, and the `MAM-basics`
+submodule has all of these already parsed. Each verse there is what separates it
+from the one before, its label, and its text, where the first and last are made
+of strings and templates. For what each template is, see:
+https://bdenckla.github.io/MAM-basics/MAM-parsed/plus/html/mpplus.html
+"""
 
 import json
 import re
 from dataclasses import dataclass, field
+from functools import cache
 
-from .pull_sefaria import dst_p as sefaria_p
-from .text import ktiv, split_words
+from .scrolls import mam_files
+from .text import ktiv, split_words, top_level
+
+mam_p = top_level / 'textSources' / 'MAM-basics' / 'MAM-parsed' / 'plus'
 
 SETUMA, PETUCHA = 'setuma', 'petucha'
 
-# Stand-ins for markup while a verse is being split up, all in the private use
-# area. `BIG` is put before a big letter.
-SETUMA_CHAR, PETUCHA_CHAR, BIG = '\ue000', '\ue001', '\ue002'
+# The ways a letter can be written specially
+BIG, SMALL, RAISED = 'big', 'small', 'raised'
+
+# Stand-ins for templates while a verse is being split up, all in the private
+# use area. Those for letters are put before the letter, and `IMPLIED_CHAR`
+# after a maqaf.
+SETUMA_CHAR, PETUCHA_CHAR, IMPLIED_CHAR = '\ue000', '\ue001', '\ue002'
+LETTER_CHARS = { '\ue003': BIG, '\ue004': SMALL, '\ue005': RAISED }
+LETTER = f'[{"".join(LETTER_CHARS)}]'
+
+# Marks to leave out: one MAM adds to some shevas, which our fonts don't have, and
+# the joiner between the last two vowels of ירושלם, which keeps them from being
+# read as two syllables. Any other joiner is needed, as where a letter has two sets
+# of accents, it keeps them in the right order.
+UNSHOWN = '\ufb1e|\u034f(?=[\u05b4\u05b0])'
+
+# A paseq is written the same as the line of a legarmeh, so stand in for one
+# with two of them
+LEGARMEH, PASEQ = '׀', '׀׀'
 
 
 @dataclass
@@ -21,11 +47,17 @@ class Word:
     text: str
     # The number of its book, its chapter, and its verse
     verse: tuple[int, int, int]
-    # Whether a paseq comes after it, and a nun hafucha before it
+    # Whether there is a vertical line after it, and if so, whether that is a
+    # paseq as opposed to part of a legarmeh
+    line: bool = False
     paseq: bool = False
+    # Whether the maqaf at its end is only implied by the manuscripts
+    implied_maqaf: bool = False
+    # Whether a nun hafucha comes before it
     nun: bool = False
-    # The indices of its big consonants
-    big: list[int] = field(default_factory=list)
+    # Its special letters, as the index of the consonant, and `BIG`, `SMALL`, or
+    # `RAISED`
+    letters: list[tuple[int, str]] = field(default_factory=list)
     # The break after it: `SETUMA`, `PETUCHA`, or `None`
     gap: str | None = None
 
@@ -47,11 +79,11 @@ def pair_up(ketiv, kri):
     whole of its kri."""
     ketivs = ketiv.split()
     # A maqaf or paseq at the end belongs to the text around the kri
-    kri, end = re.match(r'(.*?)(־|\s*׀)?$', kri.strip()).groups()
+    kri, end = re.match(r'(.*?)(־|\s*׀+)?$', kri.strip()).groups()
     if len(ketivs) == 1:
-        return f'{ketiv}#[{kri}]{end or ""}'
+        return f'{ketivs[0]}#[{kri}]{end or ""}'
     # Each word of the kri, along with any maqaf or paseq after it
-    kris = re.findall(r'([^\s־׀]+)(־|\s*׀)?', kri)
+    kris = re.findall(r'([^\s־׀]+)(־|\s*׀+)?', kri)
     if len(kris) > len(ketivs):
         raise Exception(f'the ketiv {ketiv!r} is shorter than its kri {kri!r}')
     kris += [('', '')] * (len(ketivs) - len(kris))
@@ -60,47 +92,101 @@ def pair_up(ketiv, kri):
     return paired.rstrip() + (end or '')
 
 
-def notation(html):
-    """A verse of Sefaria's HTML in tikkun.io's notation, along with the
-    stand-ins above"""
-    s = html.replace('&thinsp;', ' ').replace('\u034f', '')
-    s = s.replace('<big>', BIG).replace('</big>', '')
-    # These wrap only part of a word, or a mark
-    s = re.sub(r'</?(b|small|sup)>', '', s)
+# What each template stands for, given its parameters. Any which gives several
+# versions of the text has to choose one of them.
+TEMPLATES = {
+    # A word which has a note on its text
+    'נוסח': lambda p: p['1'],
+    'מ:הערה-2': lambda p: p['1'],
 
-    s = re.sub(r'(&nbsp;)*<span class="mam-spi-pe">\{פ\}</span>(<br>)?',
-               PETUCHA_CHAR, s)
-    s = re.sub(r'(&nbsp;)*<span class="mam-spi-samekh">\{ס\}</span>(&nbsp;)*',
-               SETUMA_CHAR, s)
-    s = re.sub(r'(&nbsp;)?<span class="mam-spi-invnun">׆</span>(&nbsp;)?', ' ׆ ', s)
-    # A gap which isn't a setuma but is written like one, e.g. in a song
-    s = re.sub(r'(&nbsp;){2,}', SETUMA_CHAR, s)
+    # Breaks, including ones which aren't setumot but are written like one, e.g.
+    # in a song
+    'פפ': lambda p: PETUCHA_CHAR,
+    'פפפ': lambda p: PETUCHA_CHAR,
+    'סס': lambda p: SETUMA_CHAR,
+    'ססס': lambda p: SETUMA_CHAR,
+    'מ:ששש': lambda p: SETUMA_CHAR,
+    # The first psalm of each of the books of Psalms. Unlike before nearly every
+    # other psalm, no petucha is marked before these.
+    'מ:רווח לספר בתהלים בפסוק הראשון': lambda p: PETUCHA_CHAR,
+    # The divisions of the lines of Psalms, Proverbs, and Job, which we don't
+    # lay out as poetry
+    **{ f'ר{n}': lambda p: ' ' for n in range(5) },
+    # Where there is no break, or only one between books
+    'מ:אין פרשה בתחילת פרק': lambda p: ' ',
+    'מ:אין פרשה בתחילת פרק בספרי אמ״ת': lambda p: ' ',
+    'מ:אין רווח של פרשה בתחילת פרשת השבוע': lambda p: ' ',
+    'מ:ספר חדש': lambda p: ' ',
+    'מ:רווח בתרי עשר בפסוק הראשון': lambda p: ' ',
 
-    s = re.sub(r'<span class="(mam-kq-trivial|mam-implicit-maqaf)">([^<]*)</span>',
-               r'\2', s)
-    # The maqaf in place of a word which isn't read is redundant, since there's
-    # always already one before it
-    s = re.sub(r'<span class="k-velo-q-maq">־</span>', ' ', s)
+    # Ketiv and kri, where the last two are only written or only read
+    'כו״ק': lambda p: pair_up(p['1'], p['2']),
+    'קו״כ': lambda p: pair_up(p['1'], p['2']),
+    'מ:כו״ק מיוחד': lambda p: pair_up(p['1'], p['2']),
+    # The maqaf this gives in place of the kri is redundant, since there's always
+    # already one before it
+    'כתיב ולא קרי': lambda p: f'{p["2"]}#[] ',
+    'קרי ולא כתיב': lambda p: f'#[{p["2"]}]',
+    # These differ only by a silent letter, so aren't marked as differing, and
+    # the ketiv is given with niqqud
+    'מ:קו״כ-אם-2': lambda p: p['1'],
 
-    k = r'<span class="mam-kq-k">\(([^)]*)\)</span>'
-    q = r'<span class="mam-kq-q">\[([^]]*)\]</span>'
-    s = re.sub(rf'<span class="mam-kq">{k}[ ־]{q}</span>',
-               lambda m: pair_up(m[1], m[2]), s)
-    s = re.sub(rf'<span class="mam-kq">{q} {k}</span>',
-               lambda m: pair_up(m[2], m[1]), s)
-    s = re.sub(k, r'\1#[]', s)
-    s = re.sub(q, r'#[\1]', s)
+    # Letters
+    'מ:אות-מיוחדת-במילה': lambda p: p['1'],
+    **{ name: lambda p, char=char: char + p['1']
+        for name, char in zip(['מ:אות-ג', 'מ:אות-ק', 'מ:אות תלויה'],
+                              LETTER_CHARS) },
+    'מ:נו״ן הפוכה': lambda p: f' {p["1"]} ',
 
-    left = re.search(r'[<>&(){}]', s)
-    if left:
-        raise Exception(f'unhandled markup in {html!r}')
-    return s
+    # Punctuation
+    'מ:לגרמיה-2': lambda p: f' {LEGARMEH} ',
+    'מ:פסק': lambda p: f' {PASEQ} ',
+    'מ:מקף אפור': lambda p: '־' + IMPLIED_CHAR,
+
+    # A kamatz which is a kamatz katan by its grammar, but not in the Sephardic
+    # tradition
+    'מ:קמץ': lambda p: p['ד'],
+    # An accent which isn't on the stressed syllable, where the second parameter
+    # repeats it there
+    'מ:דחי': lambda p: p['1'],
+    'מ:צינור': lambda p: p['1'],
+    'מ:סילוק לפני געיה': lambda p: p['1'],
+    # Text with two sets of accents, i.e. the Decalogue and Genesis 35:22, where
+    # this has both sets at once
+    'מ:כפול': lambda p: p['כפול'],
+}
 
 
-def read_verse(verse, html):
+class Params:
+    """The parameters of a template in our notation. Each is only converted when
+    it's used, since many aren't text, e.g. those which are notes."""
+    def __init__(self, params):
+        self.params = params
+
+    def __getitem__(self, name):
+        return notation(self.params[name])
+
+
+def notation(node):
+    """Some of MAM in tikkun.io's notation, along with the stand-ins above"""
+    if isinstance(node, str):
+        return re.sub(UNSHOWN, '', node)
+    if isinstance(node, list):
+        return ''.join(map(notation, node))
+    name = node['tmpl_name']
+    if name not in TEMPLATES:
+        raise Exception(f'unhandled template {name!r}')
+    return TEMPLATES[name](Params(node.get('tmpl_params', {})))
+
+
+def read_verse(verse, node):
+    # In Numbers there's also a gap between a nun hafucha and its verse, but as it
+    # isn't a word of its own to us, there is nowhere to put one
+    verse_text = re.sub(rf'(?<=׆)\s*{SETUMA_CHAR}|{SETUMA_CHAR}\s*(?=׆\s*$)', ' ',
+                        notation(node))
     words = []
     for i, part in enumerate(re.split(f'([{SETUMA_CHAR}{PETUCHA_CHAR}])',
-                                      notation(html))):
+                                      verse_text)):
         if i % 2 == 1:
             words[-1].gap = SETUMA if part == SETUMA_CHAR else PETUCHA
             continue
@@ -108,37 +194,89 @@ def read_verse(verse, html):
             before, text, after = re.match(r'([\s׀׆]*)(.*?)([\s׀׆]*)$', text).groups()
             if '׆' in after:
                 text += ' ׆'
-            if '׀' in before:
-                words[-1].paseq = True
-            letters = re.sub(f'[^א-ת{BIG}]', '', re.sub(r'#\[.*', '', text))
-            big = [ m.start() - i for i, m in enumerate(re.finditer(BIG, letters)) ]
-            words.append(Word(text.replace(BIG, ''), verse, paseq='׀' in after,
-                              nun='׆' in before, big=big))
+            if LEGARMEH in before:
+                words[-1].line, words[-1].paseq = True, PASEQ in before
+            if text.startswith(IMPLIED_CHAR):
+                words[-1].implied_maqaf = True
+            in_ketiv = re.sub(rf'[^א-ת{"".join(LETTER_CHARS)}]', '',
+                              re.sub(r'#\[.*', '', text))
+            letters = [ (m.start() - i, LETTER_CHARS[m[0]])
+                        for i, m in enumerate(re.finditer(LETTER, in_ketiv)) ]
+            text = re.sub(f'{LETTER}|{IMPLIED_CHAR}', '', text)
+            words.append(Word(text.replace(PASEQ, LEGARMEH), verse,
+                              line=LEGARMEH in after, paseq=PASEQ in after,
+                              nun='׆' in before, letters=letters))
     return words
 
 
-# What Sefaria gives for a verse which isn't in this version, although it is
-# still numbered: only Joshua 21:36-37, which many manuscripts don't have either
-OMITTED = '—'
+# =====================
+#  Numbering the verses
+# =====================
+
+# Every other source we have numbers its verses the way Sefaria does, which is
+# different from MAM in a few places:
+# - Where the first two verses of the Decalogue are one verse in MAM
+JOINED = { 'Exodus': (20, 2), 'Deuteronomy': (5, 6) }
+# - Where the first verse of a chapter is the last of the one before it in MAM
+MOVED = { 'I Samuel': (24, 1), 'Jeremiah': (31, 1) }
+# - Two verses which aren't in MAM, nor in many manuscripts, but which are still
+#   numbered
+OMITTED = { 'Joshua': [(21, 36), (21, 37)] }
 
 
-# The first psalm of each of the books of Psalms after the first. Unlike before
-# nearly every other psalm, no petucha is marked before these.
-PSALMS_BOOKS = [42, 73, 90, 107]
+def renumber(title, chapter, verse, words):
+    """The words of a verse of MAM, as `(chapter, verse, words)` for each verse
+    it is in our numbering"""
+    c, v = JOINED.get(title, (None, None))
+    if (chapter, verse) == (c, v):
+        end = next(i for i, word in enumerate(words, 1) if '׃' in word.text)
+        return [(c, v, words[:end]), (c, v + 1, words[end:])]
+    if chapter == c and verse > v:
+        return [(c, verse + 1, words)]
+
+    c, _ = MOVED.get(title, (None, None))
+    if c is not None:
+        if chapter == c:
+            return [(c, verse + 1, words)]
+        if chapter == c - 1 and verse == last_verse(title, chapter):
+            return [(c, 1, words)]
+
+    omitted = OMITTED.get(title, [])
+    if omitted and chapter == omitted[0][0] and verse >= omitted[0][1]:
+        return [(chapter, verse + len(omitted), words)]
+    return [(chapter, verse, words)]
+
+
+@cache
+def load_chapters(title):
+    """The verses of each chapter of a book, as MAM numbers both"""
+    fnm, index = mam_files[title]
+    with (mam_p / f'{fnm}.json').open() as f:
+        chapters = json.load(f)['book39s'][index]['chapters']
+    return { int(c): { int(v): verse for v, verse in verses.items() }
+             for c, verses in chapters.items() }
+
+
+def last_verse(title, chapter):
+    return max(load_chapters(title)[chapter])
 
 
 def read_book(number, title):
     """Every word of a book, given its number within its scroll, along with the
     (chapter, verse) of any verse which is omitted"""
-    with (sefaria_p / f'{title}.json').open() as f:
-        chapters = json.load(f)['chapters']
-    words, omitted = [], set()
-    for c, verses in enumerate(chapters, 1):
-        if title == 'Psalms' and c in PSALMS_BOOKS:
-            words[-1].gap = PETUCHA
-        for v, html in enumerate(verses, 1):
-            if html == OMITTED:
-                omitted.add((c, v))
-            else:
-                words += read_verse((number, c, v), html)
-    return words, omitted
+    words = []
+    for chapter, verses in load_chapters(title).items():
+        for verse, (separator, _, text) in verses.items():
+            # What separates this verse from the last, where `__` is a space
+            between = notation(separator).replace('__', ' ').strip()
+            if between not in ['', SETUMA_CHAR, PETUCHA_CHAR]:
+                raise Exception(f'{title} {chapter}:{verse} comes after '
+                                f'{separator!r}')
+            if between and words:
+                words[-1].gap = SETUMA if between == SETUMA_CHAR else PETUCHA
+            for c, v, in_verse in renumber(title, chapter, verse,
+                                           read_verse(None, text)):
+                for word in in_verse:
+                    word.verse = (number, c, v)
+                words += in_verse
+    return words, set(OMITTED.get(title, []))

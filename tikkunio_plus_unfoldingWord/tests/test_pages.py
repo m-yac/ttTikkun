@@ -15,8 +15,8 @@ from tikkunio_plus_unfoldingWord.aliyot import (holiday_haftarot,
 from tikkunio_plus_unfoldingWord.main import data_p as data_p, ult_data
 from tikkunio_plus_unfoldingWord.miqra import read_book
 from tikkunio_plus_unfoldingWord.layout import page_width
-from tikkunio_plus_unfoldingWord.scrolls import (all_scrolls, sefaria_books,
-                                                 tikkun_io_books)
+from tikkunio_plus_unfoldingWord.scrolls import (all_books, all_scrolls,
+                                                 other_books)
 from tikkunio_plus_unfoldingWord.text import heFont, ktiv, text_width
 
 import pytest
@@ -48,7 +48,7 @@ def english(scroll):
     """The translation the build read, verse by verse. It is no longer written
     out -- the pages are all there is now -- so it is taken straight from the
     build that the `built` fixture just ran."""
-    return [ [ entry.value for entry in verse ] for verse in ult_data[scroll] ]
+    return ult_data[scroll]
 
 def parts(line):
     """A line's verse parts in reading order."""
@@ -361,11 +361,16 @@ def test_the_decalogue_reads_its_four_commandments_as_one_verse(built):
                [len(line["verses"])-1, len(line["verses"])-1]
 
 
-@pytest.mark.parametrize('scroll', sefaria_books)
-def test_every_word_from_sefaria_is_laid_out_once_in_order(built, scroll):
-    want = [ (word.verse, word.text)
-             for number, (_, title) in enumerate(sefaria_books[scroll], 1)
+@cache
+def mam_words(scroll):
+    """Every word of the scroll as MAM has it"""
+    return [ word for number, (_, title) in enumerate(all_books[scroll], 1)
              for word in read_book(number, title)[0] ]
+
+
+@pytest.mark.parametrize('scroll', scrolls)
+def test_every_word_of_mam_is_laid_out_once_in_order(built, scroll):
+    want = [ (word.verse, word.text) for word in mam_words(scroll) ]
     got = []
     for _, line, sub in fragments(scroll):
         verse = line["verses"][sub["verseIndex"]]
@@ -374,7 +379,7 @@ def test_every_word_from_sefaria_is_laid_out_once_in_order(built, scroll):
     assert got == want
 
 
-@pytest.mark.parametrize('scroll', sefaria_books)
+@pytest.mark.parametrize('scroll', other_books)
 def test_no_line_is_wider_than_the_page(built, scroll):
     assert book_data(scroll)["pageWidth"] == page_width()
     for page, lines in enumerate(pages(scroll), 1):
@@ -388,17 +393,51 @@ def test_no_line_is_wider_than_the_page(built, scroll):
 
 
 @pytest.mark.parametrize('scroll', scrolls)
-def test_big_letters_are_the_ones_in_the_sefaria_text(built, scroll):
-    books = { **tikkun_io_books, **sefaria_books }[scroll]
-    want = [ (word.verse[0], word.ktiv[consonant])
-             for number, (_, title) in enumerate(books, 1)
-             for word in read_book(number, title)[0] for consonant in word.big ]
-    got = []
+def test_special_letters_and_marks_are_on_the_right_words(built, scroll):
+    want = [ (word.verse, word.ktiv[consonant], how)
+             for word in mam_words(scroll) for consonant, how in word.letters ]
+    want_marks = [ (word.verse, word.text, how) for word in mam_words(scroll)
+                   for how, is_so in [("paseq", word.paseq),
+                                      ("implied-maqaf", word.implied_maqaf)]
+                   if is_so ]
+    got, got_marks = [], []
     for lines in pages(scroll):
         for line in lines:
-            words = [ (line["verses"][part["verseIndex"]]["book"], word)
-                      for part in parts(line) for word in part["he"] ]
-            for big in line.get("bigLetters", []):
-                book, word = words[big["word"]]
-                got.append((book, ktiv(word).strip()[big["consonant"]]))
+            words = []
+            for part in parts(line):
+                verse = line["verses"][part["verseIndex"]]
+                words += [ ((verse["book"], verse["chapter"], verse["verse"]),
+                            re.sub(r'^[\s׀׆]+|[\s׀]+$', '', word))
+                           for word in part["he"] ]
+            for letter in line.get("specialLetters", []):
+                verse, word = words[letter["word"]]
+                got.append((verse, ktiv(word).strip()[letter["consonant"]],
+                            letter["type"]))
+            got_marks += [ (*words[mark["word"]], mark["type"])
+                           for mark in line.get("specialMarks", []) ]
     assert got == want
+    assert got_marks == want_marks
+
+
+def test_some_well_known_special_letters():
+    """That the templates for these are still what we think they are"""
+    found = { (title, word.verse[1:], word.ktiv[consonant], how)
+              for title in ['Genesis', 'Leviticus', 'Deuteronomy', 'Judges']
+              for word in read_book(1, title)[0]
+              for consonant, how in word.letters }
+    assert { ('Genesis', (1, 1), 'ב', 'big'), ('Leviticus', (1, 1), 'א', 'small'),
+             ('Deuteronomy', (6, 4), 'ע', 'big'),
+             ('Deuteronomy', (6, 4), 'ד', 'big'),
+             ('Judges', (18, 30), 'נ', 'raised') } <= found
+
+
+@pytest.mark.parametrize('title, verse, start', [
+    # Where our numbering isn't the same as that of MAM
+    ('Exodus', (20, 3), 'לא יהיה'), ('Exodus', (20, 13), 'לא תרצח'),
+    ('Deuteronomy', (5, 7), 'לא יהיה'), ('Joshua', (21, 38), 'וממטה גד'),
+    ('I Samuel', (24, 1), 'ויעל דוד'), ('I Samuel', (24, 2), 'ויהי כאשר'),
+    ('Jeremiah', (31, 1), 'בעת ההיא'), ('Jeremiah', (31, 2), 'כה אמר') ])
+def test_verses_are_numbered_as_in_our_other_sources(title, verse, start):
+    words = [ word.ktiv for word in read_book(1, title)[0]
+              if word.verse[1:] == verse ]
+    assert ' '.join(words).startswith(start)

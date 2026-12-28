@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "tikkunio_plus_unfoldingWord"
 version = "0.1.0"
-description = "The tikkun.io pages combined with the unfoldingWord text."
+description = "Miqra according to the Masorah combined with the tikkun.io layout and the unfoldingWord text."
 authors = ["Matthew Yacavone <matthew@yacavone.net>"]
 readme = "README.md"
 packages = [{ include = "tikkunio_plus_unfoldingWord" }]
@@ -9,14 +9,11 @@ packages = [{ include = "tikkunio_plus_unfoldingWord" }]
 [tool.poetry.dependencies]
 python = "^3.12"
 fonttools = "^4.60.1"
-requests = "^2.32.5"
-lxml = "^6.0.2"
 num2words = "^0.5.14"
 
 [tool.poetry.scripts]
 combine = "tikkunio_plus_unfoldingWord.main:cli"
 validate-ult = "tikkunio_plus_unfoldingWord.usfm:main"
-pull-sefaria = "tikkunio_plus_unfoldingWord.pull_sefaria:main"
 
 
 [tool.poetry.group.dev.dependencies]

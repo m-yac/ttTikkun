@@ -225,18 +225,44 @@ body {
   Special formatting
  ********************/
 
-.big {
+.big, .small, .raised {
   display: inline-block;
-  font-size: larger;
-  /* Don't let big letters push down the rest of the line */
   line-height: 0;
 }
+
 .ketiv .big {
   font-size: 1.6em;
   transform: translateY(0.165em);
 }
 .kri .big {
+  font-size: 1.2em;
   transform: translateY(0.087em);
+}
+
+.ketiv .small {
+  font-size: 0.8em;
+  transform: translateY(-0.115em);
+}
+.kri .small {
+  font-size: 0.8em;
+  transform: translateY(-0.135em);
+}
+
+.ketiv .raised {
+  font-size: 0.9em;
+  transform: translateY(-0.35em);
+}
+.kri .raised {
+  font-size: 0.9em;
+  transform: translateY(-0.3em);
+}
+
+.paseq {
+  transform: scale(0.7);
+}
+
+.implied-maqaf {
+  opacity: 0.4;
 }
 
 .ketiv-kri {

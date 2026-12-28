@@ -77,7 +77,10 @@ export function kri(text: string): string {
     .replace(/\]/g, '}');
 }
 
-/** NOTE: In `tikkun.io`, this name is mistakenly swapped with `kri` */
+/**
+ * NOTE: In `tikkun.io`, this name is mistakenly swapped with `kri` - and unlike
+ * there, we keep the dots over (U+05C4) and under (U+05C5)
+ */
 export function ketiv(text: string): string {
   return text
     .replace('#(פ)', '')
@@ -85,7 +88,7 @@ export function ketiv(text: string): string {
     .replace(`#(${NUN_HAFUCHA})`, ` ${NUN_HAFUCHA}`)
     .replace(/־/g, ' ')
     .replace(/#\[.+?\]/g, ' ')
-    .replace(new RegExp(`[^א-ת\\s${NUN_HAFUCHA}]`, 'g'), '')
+    .replace(new RegExp(`[^א-ת\\s${NUN_HAFUCHA}\\u05C4\\u05C5]`, 'g'), '')
     .replace(/\s{2,}/g, ' ');
 }
 

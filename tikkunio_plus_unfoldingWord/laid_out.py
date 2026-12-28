@@ -1,22 +1,24 @@
-"""Build everything about a scroll which tikkun.io doesn't have: its pages, laid
-out by `layout.py`, and the translation of each of their words.
+"""Build everything about a scroll: its pages, and the translation of each of
+their words.
 """
 
 from dataclasses import dataclass
 
 from . import miqra
-from .layout import lay_out
+from .layout import Line, own_lines, write_pages
 from .match_words import match
-from .scrolls import sefaria_books
+from .scrolls import all_books, tikkun_io_books
 from .text import clean_english, ktiv
+from .tikkun_io import read_lines
 from .unfolding_word import read_uhb, read_ult
 from .usfm import parse_uhb
 
 
 @dataclass
 class Built:
-    """All as `main.py` has them for the Torah, with one item of `ult`, `refs`,
-    and `frags` for each verse of the translation"""
+    """The pages and verse lookup as `main.py` writes them, but without any
+    English, and an item of `ult`, `refs`, and `frags` for each verse of the
+    translation"""
     pages: list
     lookup: dict
     # The entries of each verse
@@ -59,7 +61,7 @@ def translate(fnm, words, omitted):
         indices = sorted({ i for found in in_verse.values() for i in found })
         if len(indices) == 0:
             notes.append(f'{fnm}: leaving out the translation of {verse[0]}:'
-                         f'{verse[1]}, which the Sefaria text does not have')
+                         f'{verse[1]}, which MAM does not have')
             continue
         for entry in entries:
             entry["en"] = clean_english(entry["en"])
@@ -75,7 +77,7 @@ def translate(fnm, words, omitted):
 
 def build(scroll):
     words, translated, notes = [], [], []
-    for number, (fnm, title) in enumerate(sefaria_books[scroll], 1):
+    for number, (fnm, title) in enumerate(all_books[scroll], 1):
         in_book, omitted = miqra.read_book(number, title)
         in_ult, new_notes = translate(fnm, in_book, omitted)
         notes += new_notes
@@ -86,7 +88,12 @@ def build(scroll):
             translated.append((entries, [ i + offset for i in indices ]))
         words += in_book
 
-    pages, lookup, places = lay_out(words)
+    if scroll in tikkun_io_books:
+        lines = [ [ Line(*line) for line in page ]
+                  for page in read_lines(scroll, words) ]
+    else:
+        lines = own_lines(words)
+    pages, lookup, places = write_pages(lines)
     ult = [ entries for entries, _ in translated ]
     refs = { n: { i: places[i][1] for i in indices }
              for n, (_, indices) in enumerate(translated) }

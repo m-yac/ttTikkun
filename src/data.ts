@@ -112,17 +112,24 @@ const VersesEntry = z.object({
  * - Text broken into columns, setuma breaks, and fragments
  * - The list of `VersesEntry`s that this line includes
  * - Whether this line ends in a petucha break
- * - Any letters which are written big, as the index of their word in the line
- *   and of their consonant in that word
+ * - Any letters with a special appearance, as the index of their word in the
+ *   line and of their consonant in that word
+ * - Any marks with a special attribute, namely a paseq (as opposed to a
+ *   legarmeh) or an implied maqaf
  */
 export type LineData = z.infer<typeof LineData>;
 const LineData = z.object({
   text: Text,
   verses: z.array(VersesEntry),
   isPetucha: z.boolean(),
-  bigLetters: z.array(z.object({
+  specialLetters: z.array(z.object({
     word: z.int().nonnegative(),
     consonant: z.int().nonnegative(),
+    type: z.enum(['big', 'small', 'raised']),
+  })).default([]),
+  specialMarks: z.array(z.object({
+    word: z.int().nonnegative(),
+    type: z.enum(['paseq', 'implied-maqaf']),
   })).default([]),
 });
 

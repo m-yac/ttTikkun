@@ -2,7 +2,7 @@ import { type PageData, type VerseRange } from "./data";
 import { ketiv, expandAnnotation, pageElement, verseRefElement, verseKey,
          type OnPartArgs, type VerseNumberType } from "./tikkun";
 import { Transliteration } from "./transliteration";
-import { withBigLetters } from "./ai/bigLetters";
+import { withSpecialLetters } from "./ai/specialText";
 import { makeGap, makeSpan, makeWord, syllabifyKetiv,
          syllabifyText } from "./ai/makeWord";
 import { getContentWidth, isOneLine } from "./ai/measure";
@@ -153,19 +153,19 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     verseNumbers: 'none',
     minFontStretch: 100,
     // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
-    onPart: (args, translit, onceSyllabified) => wordElements(args, true, ({ key, he }, big) => {
+    onPart: (args, translit, onceSyllabified) => wordElements(args, true, ({ key, he }, special) => {
       const text = ketiv(he).trim();
       if (text === '') { return null; }
       const word = makeSpan('word');
       word.dataset.word = key;
-      word.append(...withBigLetters(text, big));
+      word.append(...withSpecialLetters(text, special.letters));
       // Syllabifying is slow, so don't until there's something to match
       onceSyllabified.push(() => {
         const read = plainKri(he).text;
         if (read.trim() === '') { return; }
         const syls = syllabifyKetiv(text, syllabifyText(read, translit));
         if (syls === null) { return; }
-        word.replaceChildren(...makeWord(key, syls, { big }).childNodes);
+        word.replaceChildren(...makeWord(key, syls, { special }).childNodes);
       });
       return word;
     }),
@@ -175,13 +175,13 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     verseNumbers: 'hebrew',
     minFontStretch: 100,
     // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
-    onPart: (args, translit) => wordElements(args, false, ({ key, he }, big) => {
+    onPart: (args, translit) => wordElements(args, false, ({ key, he }, special) => {
       const { text, after } = plainKri(he);
       // A word which is written but not read
       if (text.trim() === '') { return null; }
       const { heSyls, heSeps } = syllabifyText(text, translit);
       return makeWord(key, heSyls,
-                      { seps: heSeps, big, outsideBox: after?.length });
+                      { seps: heSeps, special, outsideBox: after?.length });
     }),
   },
   tl: {
@@ -189,7 +189,7 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     verseNumbers: 'hindu-arabic',
     minFontStretch: 100,
     // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
-    onPart: (args, translit) => wordElements(args, true, ({ key, he }, _, isFirstWord) => {
+    onPart: (args, translit) => wordElements(args, true, ({ key, he }, special, isFirstWord) => {
       const { text, after } = plainKri(he);
       if (text.trim() === '') { return null; }
       const { tlSyls, tlSeps, tlStressed } = syllabifyText(text, translit);
@@ -199,6 +199,8 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
         capitalize: isFirstWord && args.startsVerse,
         bold: translit.boldAccents ? tlStressed : [],
         outsideBox: after?.length,
+        // The letters are only special in Hebrew
+        special: { ...special, letters: [] },
       });
     }),
   },
