@@ -61,8 +61,8 @@ export class AliyahChoice extends RefLine<AliyahPart> {
   /**
    * The aliyah last jumped to, and the line that was at the center once we got
    * there, or `null` if we haven't yet. It's shown until we're scrolled away from
-   * there, since it can be too close to the start or end of its book for any of
-   * its lines to be centered (see also `currentVerse` in `../book.ts`).
+   * there, whatever else is read on that line (see also `currentVerse` in
+   * `../book.ts`).
    */
   private jumpedTo: (Current & { settledAt: Position | null }) | null = null;
   private hasCalendar = false;

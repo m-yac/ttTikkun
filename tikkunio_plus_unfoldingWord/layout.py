@@ -21,6 +21,9 @@ from .tikkun_io import raw_pages
 # loading a part of a book at a time - this is the same as most of the Torah's
 LINES_PER_PAGE = 42
 
+# How many lines are left empty between two books, as in the Torah
+LINES_BETWEEN_BOOKS = 5
+
 # The least space which marks a setuma or petucha, traditionally nine letters.
 # The narrowest setuma in the Torah pages is just wider than this.
 GAP = text_width(heFont, 'אשר' * 3)
@@ -138,6 +141,8 @@ def own_lines(words):
             fragments.insert(0, [])
         if line[-1].gap == SETUMA and not is_last and not lines[i+1][1]:
             fragments.append([])
+        if i > 0 and line[0].verse[0] != lines[i-1][0][0].verse[0]:
+            laid_out += [ Line([[[]]], False) for _ in range(LINES_BETWEEN_BOOKS) ]
         laid_out.append(Line([fragments], is_last))
     return [ laid_out[i:i+LINES_PER_PAGE]
              for i in range(0, len(laid_out), LINES_PER_PAGE) ]

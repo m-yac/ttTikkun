@@ -183,6 +183,12 @@ export class TikkunBook {
 
   /** Every page of the book, in order: `slots[i]` holds page `i + 1` */
   private slots: Slot[] = [];
+  /**
+   * The space before the first page and after the last, so that the first and
+   * last lines can be centered
+   */
+  private readonly startSpace = document.createElement('div');
+  private readonly endSpace = document.createElement('div');
   /** Which page type is shown on each side */
   private left: PageType;
   private right: PageType;
@@ -210,6 +216,8 @@ export class TikkunBook {
   /** Our size as of the last scroll correction (see `onBoxResize`) */
   private placedWidth: number | null = null;
   private placedHeight: number | null = null;
+  /** The height of `startSpace` as of then */
+  private placedStart = 0;
   private resizeFrame: number | null = null;
   private resizeIdleTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -222,6 +230,8 @@ export class TikkunBook {
     ({ left: this.left, right: this.right } = loadPages());
 
     this.element.classList.add('tikkun-book');
+    this.startSpace.classList.add('start-space');
+    this.endSpace.classList.add('end-space');
 
     this.showBook(this.shown);
 
@@ -246,7 +256,9 @@ export class TikkunBook {
     for (let pageIndex = 1; pageIndex <= data.pageCount; pageIndex++) {
       this.slots.push(new Slot(pageIndex, numLines(data, pageIndex)));
     }
-    this.element.replaceChildren(...this.slots.map((slot) => slot.element));
+    this.element.replaceChildren(this.startSpace,
+                                 ...this.slots.map((slot) => slot.element),
+                                 this.endSpace);
   }
 
   /**
@@ -281,6 +293,7 @@ export class TikkunBook {
   private async scrollTo({ book, page, line }: Position) {
     // Our current size doesn't need to be corrected for (see `onBoxResize`)
     this.placedHeight = this.element.clientHeight;
+    this.placedStart = this.startSpace.offsetHeight;
     this.anchor = null;
     if (book !== this.shown.book) { this.showBook(this.books[book]); }
     for (const slot of this.renderedSlots) { this.unrender(slot); }
@@ -353,8 +366,7 @@ export class TikkunBook {
   /**
    * The verse being read: the one last jumped to, if we haven't scrolled since,
    * and otherwise the first on the current line, or the last before it if there
-   * is none. These can differ since a verse can begin partway through a line, or
-   * too close to the start or end of the book for its line to be centered.
+   * is none. These can differ since a verse can begin partway through a line.
    */
   get currentVerse(): VerseRef | null {
     const at = this.currentLine;
@@ -407,10 +419,10 @@ export class TikkunBook {
 
   private topOf(slot: Slot): number { return slot.element.offsetTop; }
 
-  /** The top of the next slot, i.e. including the gap after this one */
+  /** The top of whatever is next, i.e. including the gap after this slot */
   private bottomOf(slot: Slot): number {
     const next = this.slots[slot.pageIndex];
-    return next === undefined ? this.element.scrollHeight : this.topOf(next);
+    return next === undefined ? this.endSpace.offsetTop : this.topOf(next);
   }
 
   /**
@@ -543,17 +555,20 @@ export class TikkunBook {
 
   /**
    * Keep the same line at our center when our size changes. Changing our height
-   * moves only our center, but changing our width rescales every page. This can
-   * be called early by whatever changed our size, so that `currentLine` is never
-   * wrong in the meantime.
+   * moves only our center and the start of the first page, but changing our width
+   * rescales every page. This can be called early by whatever changed our size, so
+   * that `currentLine` is never wrong in the meantime.
    */
   onBoxResize() {
     const { clientWidth, clientHeight } = this.element;
     const [width, height] = [this.placedWidth, this.placedHeight];
     [this.placedWidth, this.placedHeight] = [clientWidth, clientHeight];
+    const start = this.placedStart;
+    this.placedStart = this.startSpace.offsetHeight;
 
     if (height !== null && clientHeight !== height) {
-      this.element.scrollTop += (height - clientHeight) / 2;
+      this.element.scrollTop +=
+        (height - clientHeight) / 2 + (this.placedStart - start);
       void this.fill();
       this.changed();
     }

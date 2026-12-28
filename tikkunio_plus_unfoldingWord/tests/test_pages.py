@@ -194,6 +194,22 @@ def test_lookup_points_at_the_verse_it_claims(built, scroll):
                            [int(book), int(chapter), int(verse)]
 
 
+@pytest.mark.parametrize('scroll', scrolls)
+def test_books_are_separated_by_empty_lines(built, scroll):
+    """Five lines are left empty before each book but the first, and in our own
+    layouts, no others are."""
+    lines = [ line for page in pages(scroll) for line in page ]
+    empty = [ i for i, line in enumerate(lines) if len(parts(line)) == 0 ]
+    starts = [ i for i, line in enumerate(lines) for verse in line["verses"]
+               if (verse["chapter"], verse["verse"],
+                   verse["indexOfFirstWord"]) == (1, 1, 0) ]
+    assert len(starts) == len(all_books[scroll])
+    between = [ i for start in starts[1:] for i in range(start-5, start) ]
+    assert set(between) <= set(empty)
+    if scroll in other_books:
+        assert empty == between
+
+
 def check_spans_are_in(scroll, listed):
     """Each aliyah runs forwards between two verses of the scroll."""
     lookup = book_data(scroll)["verseLookup"]
