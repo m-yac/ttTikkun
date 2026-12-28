@@ -2,7 +2,8 @@
 //  The verse line of the nav bar [GENERATED ENTIRELY BY AI]
 // ==========================================================
 
-import { bookTitles, type VerseRef } from "../../data";
+import { BOOK_SECTIONS, BOOK_TITLES } from "../../constants";
+import { bookNames, type Book, type VerseRef } from "../../data";
 import type { TikkunBook } from "../book";
 import { RefLine, setOptions } from "./refLine";
 
@@ -11,6 +12,16 @@ type VersePart = 'book' | 'chapter' | 'verse';
 function keysOf(record: Record<number, unknown> | undefined): number[] {
   return Object.keys(record ?? {}).map(Number).sort((a, b) => a - b);
 }
+
+/** An actual book within a `Book`, as the value of an option */
+function bookKey(book: Book, idx: number): string {
+  return `${book}.${idx}`;
+}
+
+/** Every book of every `Book`, by its `bookKey` */
+const allBooks = new Map(bookNames.flatMap((book) =>
+  keysOf(BOOK_TITLES[book]).map((i) =>
+    [bookKey(book, i), { book, i }] as const)));
 
 /**
  * Which verse is being read, as three dropdowns which jump to whichever verse
@@ -31,12 +42,17 @@ export class VerseChoice extends RefLine<VersePart> {
 
   update(verse: VerseRef | null) {
     if (verse === null) { return; }
-    const { verseLookup } = this.book.data;
-    const titles = bookTitles[this.book.data.book];
+    this.show(this.book.data.book, verse);
+  }
 
-    setOptions(this.selects.book, keysOf(verseLookup),
-               (b) => titles[b] ?? String(b));
-    this.selects.book.value = String(verse.book);
+  private show(book: Book, verse: VerseRef) {
+    const { verseLookup } = this.book.books[book];
+    const at = (key: string) => allBooks.get(key)!;
+
+    setOptions(this.selects.book, [...allBooks.keys()],
+               (key) => BOOK_TITLES[at(key).book][at(key).i],
+               (key) => BOOK_SECTIONS[at(key).book]);
+    this.selects.book.value = bookKey(book, verse.book);
 
     setOptions(this.selects.chapter, keysOf(verseLookup[verse.book]), String);
     this.selects.chapter.value = String(verse.chapter);
@@ -49,9 +65,11 @@ export class VerseChoice extends RefLine<VersePart> {
   }
 
   private choose(changed: VersePart) {
-    const { verseLookup } = this.book.data;
-    const book = Number(this.selects.book.value);
-    const chapters = verseLookup[book];
+    const chosen = allBooks.get(this.selects.book.value);
+    if (chosen === undefined) { return; }
+    const { book, i } = chosen;
+    const { verseLookup } = this.book.books[book];
+    const chapters = verseLookup[i];
     if (chapters === undefined) { return; }
 
     // Go to the first chapter/verse of a newly chosen book/chapter
@@ -65,8 +83,8 @@ export class VerseChoice extends RefLine<VersePart> {
     if (at === undefined) { return; }
 
     // Show the new verse immediately, since jumping to it takes a moment
-    this.update({ book, chapter, verse });
+    this.show(book, { book: i, chapter, verse });
     this.jumping();
-    void this.book.goTo(at);
+    void this.book.goTo({ book, ...at });
   }
 }

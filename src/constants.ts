@@ -1,5 +1,5 @@
 import type { HighlightingOptions } from './accents';
-import type { Book } from './data';
+import { HAFTARAH, MAFTIR, MEGILLAH, type Aliyah, type Book } from './data';
 import type { PageType } from './page';
 
 // ======================
@@ -154,9 +154,10 @@ export const SPECIAL_SHABBATOT: Record<string, RenamedHoliday> = {
 
 // Holdays that are ignored for now
 export const IGNORED_HOLIDAYS = new Set([
-  // Holidays that don't add any aliyot (i.e. only a haftarah)
+  // Evenings that only add a megillah reading which is also read later
   "Erev Tish'a B'Av",
   "Erev Purim",
+  // Holidays that don't add any aliyot (i.e. only a haftarah)
   "Shabbat HaGadol",
   "Shabbat Shuva (with Vayeilech)",
   "Shabbat Shuva (with Ha'azinu)",
@@ -169,6 +170,48 @@ export const IGNORED_HOLIDAYS = new Set([
   "Fast Day (Morning)",
   "Fast Day (Afternoon)",
 ]);
+
+
+// ==================================
+//  Aliyah, book, and section titles
+// ==================================
+
+/**
+ * The display name of each of each aliyah code
+ */
+export const ALIYAH_TITLES: Record<Aliyah, string> = {
+  '1': '1', '2': '2', '3': '3', '4': '4',
+  '5': '5', '6': '6', '7': '7', '8': '8',
+  [MAFTIR]: "Maftir",
+  [HAFTARAH]: "Haftarah",
+  [MEGILLAH]: "Megillah",
+};
+
+/**
+ * The name of each of the actual books making up a `Book`
+ */
+export const BOOK_TITLES: Record<Book, Record<number, string>> = {
+  torah: { 1: 'Genesis', 2: 'Exodus', 3: 'Leviticus',
+           4: 'Numbers', 5: 'Deuteronomy' },
+  esther: { 1: 'Esther' },
+};
+
+/**
+ * The sections of the Tanakh
+ */
+export const bookSections = [
+  'Torah',
+  'Writings - Megillot'
+] as const;
+export type BookSection = typeof bookSections[number];
+
+/**
+ * The section of the Tanakh each `Book` is listed under
+ */
+export const BOOK_SECTIONS: Record<Book, BookSection> = {
+  torah: 'Torah',
+  esther: 'Writings - Megillot',
+};
 
 
 // ====================================

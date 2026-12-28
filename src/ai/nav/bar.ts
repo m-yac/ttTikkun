@@ -3,8 +3,7 @@
 // ===============================================
 
 import { PAGE_NAMES, PAGE_SOURCES } from "../../constants";
-import type { LineVersesRef } from "../../data";
-import type { TikkunBook } from "../book";
+import type { Position, TikkunBook } from "../book";
 import { pageTypes, type PageType, pageAttrs } from "../../page";
 import type { Transliteration } from "../../transliteration";
 import { makeWord, syllabifyText } from "../makeWord";
@@ -102,7 +101,7 @@ export class NavBar {
   private fitted: number | null = null;
 
   constructor(element: HTMLElement, book: TikkunBook,
-              translit: Transliteration, start: LineVersesRef) {
+              translit: Transliteration, start: Position) {
     this.element = element;
     this.book = book;
     this.element.classList.add('nav-bar');

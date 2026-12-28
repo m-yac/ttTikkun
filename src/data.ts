@@ -296,31 +296,26 @@ export function divisionOrder(
 // ===================================================
 
 export const MAFTIR = 'M';
+export const HAFTARAH = 'H';
+export const MEGILLAH = 'G';
 
 // Used internally below
-const ALIYOT = ['1', '2', '3', '4', '5', '6', '7', '8', MAFTIR] as const;
+export const ALIYOT = ['1', '2', '3', '4', '5', '6', '7', '8',
+                       MAFTIR, HAFTARAH, MEGILLAH] as const;
 
 /**
- * An aliyot: either a number from 1 to 8 or `MAFTIR`
+ * An aliyah: either a number from 1 to 8, `MAFTIR`, `HAFTARAH`, or `MEGILLAH`
  */
 export type Aliyah = z.infer<typeof Aliyah>;
 export const Aliyah = z.literal(ALIYOT);
 
 /**
- * A human readable name for an `Aliyah` - substituting "Maftir" for `MAFTIR`
- */
-export function aliyahName(n: Aliyah): string {
-  return n === MAFTIR ? 'Maftir' : n;
-}
-
-/**
- * The comparator callback function to use when ordering an `Aliyah` array:
- * always put `MAFTIR` last then sort normally
+ * The comparator callback function to use when ordering an `Aliyah` array,
+ * based on the order in `ALIYOT`
  */
 export function aliyahOrder(a: Aliyah, b: Aliyah): number {
   return ALIYOT.indexOf(a) - ALIYOT.indexOf(b);
 }
-
 
 
 // =====================================
@@ -419,7 +414,8 @@ const Patterns =
 /**
  * A map which associates a `Reading` with each `hebcal-leyning` holiday,
  * except for 'Sukkot Shabbat Chol ha-Moed', which is broken up into separate
- * entries as per `MAFTIR_CHOICES` in `aliyot.py` and `constants.ts`
+ * entries as per `MAFTIR_CHOICES` in `aliyot.py` and `constants.ts`. A holiday
+ * with a megillah is listed in both the Torah's and that megillah's `BookData`.
  */
 export type HolidayLookup = z.infer<typeof HolidayLookup>;
 const HolidayLookup =
@@ -469,13 +465,26 @@ export const bookNames = ['torah', 'esther'] as const;
 export type Book = typeof bookNames[number];
 
 /**
- * The name of each of the actual books making up a `Book`
+ * A `VerseRange` along with the `Book` it's in
  */
-export const bookTitles: Record<Book, Record<number, string>> = {
-  torah: { 1: 'Genesis', 2: 'Exodus', 3: 'Leviticus',
-           4: 'Numbers', 5: 'Deuteronomy' },
-  esther: { 1: 'Esther' },
-};
+export type VerseRangeInBook = VerseRange & { book: Book };
+
+/**
+ * A `Reading` where each `Aliyah` it contains maps to a `VerseRangeInBook`
+ * instead of just a `VerseRange`
+ */
+export type ReadingInBooks = Partial<Record<Aliyah, VerseRangeInBook>>;
+
+/**
+ * Convert a `Reading` from the given `Book` to a `ReadingInBooks`
+ */
+export function inBook(book: Book, reading: Reading): ReadingInBooks {
+  const ranges: ReadingInBooks = {};
+  for (const n of aliyotOf(reading)) {
+    ranges[n] = { ...reading[n]!, book };
+  }
+  return ranges;
+}
 
 /**
  * Load the `BookData` for a `Book`

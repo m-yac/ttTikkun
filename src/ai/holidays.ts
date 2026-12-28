@@ -2,8 +2,8 @@
 //  The holiday readings of a book [GENERATED ENTIRELY BY AI]
 // ============================================================
 
-import { aliyotOf, MAFTIR, type BookData, type HolidayAliases,
-         type HolidayLookup, type Reading } from '../data';
+import { aliyotOf, inBook, MAFTIR, MEGILLAH, type Aliyah,
+         type Book, type BookData, type HolidayAliases, type ReadingInBooks } from '../data';
 import { HOLIDAYS, IGNORED_HOLIDAYS, MAFTIR_CHOICES, SPECIAL_SHABBATOT,
          type RenamedHoliday } from '../constants';
 
@@ -17,14 +17,20 @@ export const NONE = '';
 export type Readings =
   Partial<Record<string,           // holiday
   Partial<Record<string,           // day
-  Partial<Record<string, Reading>>>>>>; // occasion
+  Partial<Record<string, ReadingInBooks>>>>>>; // occasion
+
+/** The reading for each hebcal holiday, combined from every `Book` */
+type ScrollLookup = Record<string, ReadingInBooks>;
+
+const UNNUMBERED: readonly Aliyah[] = [MAFTIR, MEGILLAH];
 
 /**
  * Throw an error if `numbered` is true but the aliyot of a reading aren't
- * numbered consecutively from 1, not including any maftir
+ * numbered consecutively from 1, not including any maftir or megillah
  */
-function checkAliyot(key: string, aliyot: Reading, numbered: boolean) {
-  const found = aliyotOf(aliyot).filter((n) => n !== MAFTIR).map(Number);
+function checkAliyot(key: string, aliyot: ReadingInBooks, numbered: boolean) {
+  const found = aliyotOf(aliyot)
+    .filter((n) => !UNNUMBERED.includes(n)).map(Number);
   if (numbered && found.some((n, i) => n !== i + 1)) {
     throw new Error(`${key} is read as aliyot ${found.join(', ')}, which are ` +
                     `not 1 through ${found.length}`);
@@ -32,19 +38,24 @@ function checkAliyot(key: string, aliyot: Reading, numbered: boolean) {
 }
 
 /**
- * The holiday readings of a book. An error is thrown if these don't exactly
+ * The holiday readings of every book. An error is thrown if these don't exactly
  * match the names in `../constants.ts`, in case hebcal-leyning is ever updated.
  */
 export class Holidays {
   readonly holidays: Readings = {};
   /** The special shabbatot, which only add a maftir */
   readonly special: Readings = {};
-  private readonly aliases: HolidayAliases;
+  private readonly aliases: HolidayAliases = {};
 
-  constructor(data: BookData) {
-    const { holidayLookup } = data;
-    this.aliases = data.holidayAliases;
-    if (Object.keys(holidayLookup).length === 0) { return; }
+  constructor(books: Record<Book, BookData>) {
+    const holidayLookup: ScrollLookup = {};
+    for (const data of Object.values(books)) {
+      Object.assign(this.aliases, data.holidayAliases);
+      for (const [key, aliyot] of Object.entries(data.holidayLookup)) {
+        Object.assign(holidayLookup[key] ??= {},
+                      inBook(data.book, aliyot ?? {}));
+      }
+    }
 
     for (const key of Object.keys(holidayLookup)) {
       if (!IGNORED_HOLIDAYS.has(key) && !(key in HOLIDAYS) &&
@@ -64,7 +75,7 @@ export class Holidays {
 
   /** Add each reading in `namings` to `readings` */
   private file(readings: Readings, namings: Record<string, RenamedHoliday>,
-               lookup: HolidayLookup, numbered: boolean) {
+               lookup: ScrollLookup, numbered: boolean) {
     for (const [key, [holiday, day, occasion]] of Object.entries(namings)) {
       const aliyot = lookup[key];
       if (aliyot === undefined) {

@@ -6,6 +6,7 @@ These read the pages the `built` fixture just wrote -- see conftest.py.
 import json
 
 from tikkunio_plus_unfoldingWord.aliyot import (holiday_readings,
+                                                megillah_readings,
                                                 parashah_divisions)
 from tikkunio_plus_unfoldingWord.main import data_p as data_p, ult_data
 
@@ -172,32 +173,28 @@ def test_lookup_points_at_the_verse_it_claims(built, scroll):
     all_pages = pages(scroll)
     for book, chapters in lookup.items():
         for chapter, verses in chapters.items():
-            for verse, entry in verses.items():
-                for ref in entry["refs"]:
-                    line = all_pages[ref["page"]-1][ref["line"]]
-                    found = line["verses"][ref["index"]]
+            for verse, refs in verses.items():
+                assert refs, (book, chapter, verse)
+                for page, line_num, index in refs:
+                    line = all_pages[page-1][line_num]
+                    found = line["verses"][index]
                     assert [found["book"], found["chapter"], found["verse"]] == \
                            [int(book), int(chapter), int(verse)]
 
 
-def check_lines_run_between(scroll, listed):
-    """Each aliyah is listed as running between the lines its first and last
-    verses are on: the first line of the first verse, the last of the last."""
+def check_spans_are_in(scroll, listed):
+    """Each aliyah runs forwards between two verses of the scroll."""
     lookup = book_data(scroll)["verseLookup"]
-    for key, span in listed.items():
-        assert span["begin"] <= span["end"], key
-        for verse, want, first in [(span["begin"], span["firstLine"], True),
-                                   (span["end"], span["lastLine"], False)]:
-            book, chapter, num = verse
-            refs = lookup[str(book)][str(chapter)][str(num)]["refs"]
-            ref = refs[0] if first else refs[-1]
-            assert { k: ref[k] for k in want } == want, key
+    for key, (book, begin, end) in listed.items():
+        assert begin <= end, key
+        for chapter, verse in [begin, end]:
+            assert lookup[str(book)][str(chapter)][str(verse)], key
 
 
 @pytest.mark.parametrize('scroll', scrolls)
 def test_every_aliyah_of_every_parashah_is_placed_in_the_scroll(built, scroll):
     """The `aliyahLookup` holds every way hebcal divides every parashah, each
-    aliyah placed at the lines its verses fall on."""
+    aliyah placed at verses of the scroll."""
     listed = {}
     for parashah, divisions in book_data(scroll)["aliyahLookup"].items():
         assert divisions
@@ -205,14 +202,14 @@ def test_every_aliyah_of_every_parashah_is_placed_in_the_scroll(built, scroll):
             assert aliyot
             for num, span in aliyot.items():
                 listed[(parashah, division, num)] = span
-    check_lines_run_between(scroll, listed)
+    check_spans_are_in(scroll, listed)
 
 
 @pytest.mark.parametrize('scroll', scrolls)
 def test_every_holiday_reading_is_placed_in_the_scroll(built, scroll):
     """The `holidayLookup` holds every reading hebcal lists for a holiday
-    under hebcal's own key, each aliyah placed at the lines its verses fall
-    on. A day which reads nothing of the Torah is listed with no aliyot at
+    under hebcal's own key, each aliyah placed at verses of the scroll.
+    A day which reads nothing of the Torah is listed with no aliyot at
     all, so that `constants.ts` is shown every reading there is.
 
     Nothing more is asked of them than that. A holiday's aliyot are read on
@@ -222,12 +219,13 @@ def test_every_holiday_reading_is_placed_in_the_scroll(built, scroll):
     """
     holidays = book_data(scroll)["holidayLookup"]
     assert set(holidays) == \
-        (set(holiday_readings()) if scroll == 'torah' else set())
+        set(holiday_readings() if scroll == 'torah'
+            else megillah_readings(scroll))
 
     listed = { (name, num): span
                for name, aliyot in holidays.items()
                for num, span in aliyot.items() }
-    check_lines_run_between(scroll, listed)
+    check_spans_are_in(scroll, listed)
 
 
 @pytest.mark.parametrize('scroll', scrolls)
@@ -258,17 +256,27 @@ def test_the_parashiyot_tile_the_scroll_in_order(built, scroll):
             if scroll == 'torah' else {}
     assert set(aliyot) == set(joins)
 
+    def begin(span):
+        """The [book, chapter, verse] an aliyah begins at."""
+        book, first, _ = span
+        return [book, *first]
+
+    def end(span):
+        """The [book, chapter, verse] an aliyah ends at."""
+        book, _, last = span
+        return [book, *last]
+
     def run_through(parashah):
         """A parashah's full kriyah, aliyah by aliyah. The maftir repeats the
         end of the seventh rather than following it, so it is no part of it."""
         full = aliyot[parashah]["full"]
         run = [ full[str(num)] for num in range(1, 9) if str(num) in full ]
         for before, after in zip(run, run[1:]):
-            assert before["end"] < after["begin"], parashah
+            assert end(before) < begin(after), parashah
         if "M" in full:
             last = str(len(run))
-            assert full[last]["begin"] <= full["M"]["begin"]
-            assert full["M"]["end"] == full[last]["end"]
+            assert begin(full[last]) <= begin(full["M"])
+            assert end(full["M"]) == end(full[last])
         return run
 
     ends_at = None
@@ -277,12 +285,12 @@ def test_the_parashiyot_tile_the_scroll_in_order(built, scroll):
         if parts:
             # The pair takes in its two parashiyot and nothing besides
             first, second = (run_through(part) for part in parts)
-            assert run[0]["begin"] == first[0]["begin"]
-            assert run[-1]["end"] == second[-1]["end"]
+            assert begin(run[0]) == begin(first[0])
+            assert end(run[-1]) == end(second[-1])
             continue
         if ends_at is not None:
-            assert ends_at < run[0]["begin"], parashah
-        ends_at = run[-1]["end"]
+            assert ends_at < begin(run[0]), parashah
+        ends_at = end(run[-1])
 
 
 def test_the_decalogue_reads_its_four_commandments_as_one_verse(built):

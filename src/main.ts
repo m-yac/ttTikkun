@@ -23,11 +23,12 @@ const [book, ref]: [Book, VerseRef] =
   // ['torah', { book: 2, chapter: 15, verse: 1 }];
   // ['torah', { book: 5, chapter: 32, verse: 1 }];
   // ['esther', { book: 1, chapter: 9, verse: 7 }];
-const start = lookupVerseRef(books[book].verseLookup, ref)![0];
+const start = { book,
+                ...lookupVerseRef(books[book].verseLookup, ref)![0] };
 
 const pagesDiv = document.getElementById('pages')!;
-const tikkunBook = await TikkunBook.open(pagesDiv, books[book], translit,
-                                         refStart(books[book]) ?? start);
+const tikkunBook = await TikkunBook.open(pagesDiv, books, translit,
+                                         refStart(books) ?? start);
 
 const navDiv = document.getElementById('nav')!;
 new NavBar(navDiv, tikkunBook, translit, start);

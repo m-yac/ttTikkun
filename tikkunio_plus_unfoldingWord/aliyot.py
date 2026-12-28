@@ -5,8 +5,8 @@ from .NoIndentEncoder import NoIndent
 
 top_level = Path(__file__).parent.parent
 
-# The Torah's readings: the full kriyah and the holidays from hebcal-leyning,
-# the triennial divisions from hebcal-triennial
+# The full kriyah, the holidays, and the megillot from hebcal-leyning, the
+# triennial divisions from hebcal-triennial
 leyning_p = top_level / 'textSources' / 'hebcal-leyning' / 'src'
 triennial_p = top_level / 'textSources' / 'hebcal-triennial' / 'src'
 
@@ -126,6 +126,12 @@ def division_order(div):
 # How hebcal keys the maftir of a reading which is read only one way
 MAFTIR = 'M'
 
+# How the megillah of a reading is keyed, the same as `MEGILLAH` in `data.ts`
+MEGILLAH = 'G'
+
+# The name hebcal gives each scroll which is read as a megillah
+MEGILLOT = { 'esther': 'Esther' }
+
 # The readings hebcal lists as one which are read as several here, each given
 # as the key hebcal files it under and the name each of the maftirim it offers
 # a choice of is read under.
@@ -199,6 +205,17 @@ def holiday_readings():
           if not reading.get('alias') and not reading.get('il') })
 
 
+def megillah_readings(scroll):
+    """Every holiday `scroll` is read on as a megillah, under the key hebcal
+    files it under, each a single aliyah which is the whole of the scroll."""
+    name = MEGILLOT[scroll]
+    _, *num_verses = load(leyning_p / 'numverses.json')[name]
+    whole = { 'k': 1, 'b': '1:1', 'e': f'{len(num_verses)}:{num_verses[-1]}' }
+    return { key: { MEGILLAH: whole }
+             for key, reading in load(leyning_p / 'holiday-readings.json').items()
+             if reading.get('megillah') == name and not reading.get('il') }
+
+
 def holiday_aliases(readings):
     """The second names hebcal files some of its readings under, each against
     the reading it stands for.
@@ -219,13 +236,13 @@ def holiday_aliases(readings):
 # ============================
 
 def aliyah_order(num):
-    """The order hebcal's aliyot are read in: the numbered ones, and then the
-    maftir."""
+    """The order hebcal's aliyot are listed in: the numbered ones, and then the
+    maftir or the megillah."""
     return (0, int(num), '') if num.isdigit() else (1, 0, num)
 
 
 def parse_verse(book, ref):
-    """A hebcal 'chapter:verse' within a book of the Torah."""
+    """A hebcal 'chapter:verse' within a book of a scroll."""
     chapter, _, verse = ref.partition(':')
     return [book, int(chapter), int(verse)]
 
@@ -268,10 +285,10 @@ def parashah_aliyot():
     return placed
 
 
-def holiday_aliyot():
+def holiday_aliyot(readings):
     """Where each aliyah of each holiday reading begins and ends."""
     placed = {}
-    for key, aliyot in holiday_readings().items():
+    for key, aliyot in readings.items():
         placed[key] = {}
         for num in sorted(aliyot, key=aliyah_order):
             span = aliyot[num]
@@ -285,13 +302,14 @@ def lookups(scroll):
     """The aliyot of everything read from `scroll`, to be written into its
     book file alongside the verse lookup they were placed with.
 
-    Only the Torah is read in parashiyot or on a holiday, so every other
-    scroll is left with neither.
+    Only the Torah is read in parashiyot, and every other scroll is only read
+    as a megillah.
     """
     if scroll != 'torah':
-        return { 'aliyahLookup': {}, 'patterns': {}, 'holidayLookup': {},
+        return { 'aliyahLookup': {}, 'patterns': {},
+                 'holidayLookup': holiday_aliyot(megillah_readings(scroll)),
                  'holidayAliases': {} }
-    holidays = holiday_aliyot()
+    holidays = holiday_aliyot(holiday_readings())
     return { 'aliyahLookup': parashah_aliyot(),
              'patterns': patterns(),
              'holidayLookup': holidays,

@@ -72,18 +72,19 @@ async function loadVerseText(
 /** Highlight the text of a book when it is hovered */
 export function highlightBook(book: TikkunBook,
                               translit: Transliteration): void {
-  const { data } = book;
-  const verses = new Map<number, Promise<HighlightText>>();
+  const verses = new Map<string, Promise<HighlightText>>();
   const highlighter = new Highlighter(book.element);
 
   const textAt = async (key: string): Promise<HighlightText> => {
+    const { data } = book;
     const [page, lineIndex, partIndex] = key.split('.').map(Number);
     const line = (await loadPage(data.book, page)).lines[lineIndex];
     const verse = line.verses[partsOf(line)[partIndex].verseIndex];
-    let text = verses.get(verseKey(verse));
+    const verseId = `${data.book}.${verseKey(verse)}`;
+    let text = verses.get(verseId);
     if (text === undefined) {
       text = loadVerseText(data, verse, translit.syllabificationOptions);
-      verses.set(verseKey(verse), text);
+      verses.set(verseId, text);
     }
     return text;
   };

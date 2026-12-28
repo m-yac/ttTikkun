@@ -2,10 +2,10 @@
 //  The aliyah line of the nav bar [GENERATED ENTIRELY BY AI]
 // ===========================================================
 
-import { HOLIDAY_PAGES } from "../../constants";
-import { aliyahName, aliyotOf, bookTitles, divisionName, divisionOrder,
+import { HOLIDAY_PAGES, ALIYAH_TITLES } from "../../constants";
+import { aliyotOf, divisionName, divisionOrder,
          divisionPatternName, divisionYear, Aliyah, FULL_KRIYAH,
-         type Division, type LineVersesRef } from "../../data";
+         type Division } from "../../data";
 import { holidayYears, loadCalendar, parashahYears } from "../calendar";
 import { NONE } from "../holidays";
 import type { Position, TikkunBook } from "../book";
@@ -40,7 +40,7 @@ function yearsHeading(years: number[]): string {
 export class AliyahChoice extends RefLine<AliyahPart> {
   private readonly book: TikkunBook;
   /** Where the book opens if there's no reading in the URL */
-  private readonly start: LineVersesRef;
+  private readonly start: Position;
   private readonly readings: BookReadings;
   private readonly tracker: ReadingTracker;
   private readonly history = new RefHistory();
@@ -52,7 +52,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
   /** The reading whose years are listed in the day and division dropdowns */
   private dated: string | null = null;
 
-  constructor(book: TikkunBook, start: LineVersesRef) {
+  constructor(book: TikkunBook, start: Position) {
     super(['reading', 'day',
            { text: ', ', className: 'nav-ref-comma', with: 'aliyah' },
            'aliyah',
@@ -62,7 +62,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
           (which) => this.choose(which));
     this.book = book;
     this.start = start;
-    this.readings = new BookReadings(book.data);
+    this.readings = new BookReadings(book.books);
     this.tracker = new ReadingTracker(this.readings);
     this.element.append(this.source.element);
 
@@ -80,13 +80,13 @@ export class AliyahChoice extends RefLine<AliyahPart> {
 
   /** Show the aliyah which the given line is in */
   update(at: Position | null) {
-    this.element.hidden = !this.readings.hasParashiyot;
-    if (this.element.hidden) { return this.book.setAliyah(null); }
     if (at === null || this.jumping) { return; }
 
     const { current, left } = this.tracker.moveTo(at);
     if (left) { this.history.keep(); }
-    if (current !== null) { this.show(current.portion, current.aliyah); }
+    this.element.hidden = current === null;
+    if (current === null) { return this.book.setAliyah(null); }
+    this.show(current.portion, current.aliyah);
   }
 
   private show(portion: Portion, aliyah: Aliyah) {
@@ -94,9 +94,8 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     const kind = this.readings.kindOf(reading);
     const aliyot = this.readings.aliyotIn(portion);
 
-    const titles = bookTitles[this.book.data.book];
     const headings: Record<Kind, (reading: string) => string> = {
-      parashah: (r) => titles[this.readings.bookOf(r) ?? 0] ?? '',
+      parashah: (r) => this.readings.titleOf(r),
       holiday: () => HOLIDAYS,
       special: () => SPECIAL_SHABBATOT,
     };
@@ -105,7 +104,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     this.selects.reading.value = reading;
     this.source.update(sourceUrl(reading, kind), 'Reading source');
 
-    setOptions(this.selects.aliyah, aliyotOf(aliyot), aliyahName);
+    setOptions(this.selects.aliyah, aliyotOf(aliyot), (n) => ALIYAH_TITLES[n]);
     this.selects.aliyah.value = aliyah;
 
     // Two readings can have the same days and divisions but in different
@@ -181,7 +180,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     const aliyah = aliyahIn(aliyot, wanted);
     const range = aliyah === undefined ? undefined : aliyot[aliyah];
     const to = range === undefined ? undefined
-                                   : this.readings.lineOf(range.begin);
+                                   : this.readings.startOf(range);
     if (aliyah === undefined || to === undefined) { return; }
 
     // Show the new aliyah immediately, since jumping to it takes a moment

@@ -3,7 +3,7 @@
 // ============================================================
 
 import { readCookie, writeCookie } from "./cookies";
-import { loadPage, numLines, type BookData, type LineVersesRef,
+import { loadPage, numLines, type Book, type BookData, type LineVersesRef,
          type VerseRange, type VerseRef } from "../data";
 import { pageTypes, TikkunPage, type PageType } from "../page";
 import { Transliteration } from "../transliteration";
@@ -125,8 +125,8 @@ class Slot {
   }
 }
 
-/** A line of the book */
-export type Position = Pick<LineVersesRef, 'page' | 'line'>;
+/** A line of one of the books */
+export type Position = { book: Book } & Pick<LineVersesRef, 'page' | 'line'>;
 
 /** A line, along with one of the verses on it */
 type VerseLine = LineVersesRef & { verse: VerseRef };
@@ -155,7 +155,7 @@ function compareVerseLines(a: LineVersesRef, b: LineVersesRef): number {
  * where `lines` is from `verseLines`
  */
 function verseOnLine(lines: VerseLine[],
-                     { page, line }: Position): VerseRef | null {
+                     { page, line }: Omit<Position, 'scroll'>): VerseRef | null {
   // Binary search for the last entry at or before the first of this line
   let low = 0;
   let high = lines.length;
@@ -169,14 +169,16 @@ function verseOnLine(lines: VerseLine[],
 }
 
 /**
- * A scrolling view of a whole book. Every page starts out as a placeholder, and
+ * A scrolling view of a whole book, which can be switched to any other of
+ * `books` (see `goTo`). Every page starts out as a placeholder, and
  * only those near the visible area are ever loaded. Anything which changes the
  * height of the content also corrects the scroll position, so the browser's own
  * scroll anchoring is turned off (see `overflow-anchor` in `main.css`).
  */
 export class TikkunBook {
   readonly element: HTMLElement;
-  readonly data: BookData;
+  readonly books: Record<Book, BookData>;
+  private shown: BookData;
   private readonly translit: Transliteration;
 
   /** Every page of the book, in order: `slots[i]` holds page `i + 1` */
@@ -191,7 +193,7 @@ export class TikkunBook {
   /** The `fill` currently in progress, if any */
   private filling: Promise<void> | null = null;
 
-  private readonly verseLines: VerseLine[];
+  private verseLines: VerseLine[] = [];
 
   /** The aliyah being read - everything else is dimmed */
   private aliyah: VerseRange | null = null;
@@ -204,23 +206,17 @@ export class TikkunBook {
   private resizeFrame: number | null = null;
   private resizeIdleTimer: ReturnType<typeof setTimeout> | null = null;
 
-  private constructor(element: HTMLElement, data: BookData,
-                      translit: Transliteration) {
+  private constructor(element: HTMLElement, books: Record<Book, BookData>,
+                      translit: Transliteration, book: Book) {
     this.element = element;
-    this.data = data;
+    this.books = books;
+    this.shown = books[book];
     this.translit = translit;
-    this.verseLines = verseLines(data);
     ({ left: this.left, right: this.right } = loadPages());
 
     this.element.classList.add('tikkun-book');
 
-    const placeholders = document.createDocumentFragment();
-    for (let pageIndex = 1; pageIndex <= data.pageCount; pageIndex++) {
-      const slot = new Slot(pageIndex, numLines(data, pageIndex));
-      this.slots.push(slot);
-      placeholders.append(slot.element);
-    }
-    this.element.append(placeholders);
+    this.showBook(this.shown);
 
     this.element.addEventListener('scroll', () => {
       void this.fill();
@@ -230,31 +226,48 @@ export class TikkunBook {
     new ResizeObserver(() => this.onBoxResize()).observe(this.element);
   }
 
+  /** The book which is currently shown */
+  get data(): BookData { return this.shown; }
+
+  /** Replace every page with placeholders for the pages of `data` */
+  private showBook(data: BookData) {
+    this.shown = data;
+    this.verseLines = verseLines(data);
+    this.slots = [];
+    for (let pageIndex = 1; pageIndex <= data.pageCount; pageIndex++) {
+      this.slots.push(new Slot(pageIndex, numLines(data, pageIndex)));
+    }
+    this.element.replaceChildren(...this.slots.map((slot) => slot.element));
+  }
+
   /**
    * Create a `TikkunBook` in `element` and scroll it to the given line
    */
-  static async open(element: HTMLElement, data: BookData,
+  static async open(element: HTMLElement, books: Record<Book, BookData>,
                     translit: Transliteration,
-                    at: LineVersesRef): Promise<TikkunBook> {
-    const tikkunBook = new TikkunBook(element, data, translit);
+                    at: Position): Promise<TikkunBook> {
+    const tikkunBook = new TikkunBook(element, books, translit, at.book);
     await loadPageFonts(element);
     await tikkunBook.goTo(at);
     return tikkunBook;
   }
 
   /**
-   * Scroll to the given line, centering it vertically
+   * Scroll to the given line, centering it vertically, after switching to its
+   * book if a different one is shown
    */
-  async goTo({ page, line = 0 }: { page: number, line?: number }) {
+  async goTo({ book, page, line }: Position) {
     // Our current size doesn't need to be corrected for (see `onBoxResize`)
     this.placedHeight = this.element.clientHeight;
     this.anchor = null;
+    if (book !== this.shown.book) { this.showBook(this.books[book]); }
     for (const slot of this.renderedSlots) { this.unrender(slot); }
 
     const slot = this.slots[page - 1];
     if (slot === undefined) { return; }
     this.element.scrollTop = this.topOf(slot);
     const tikkunPage = await this.render(slot);
+    if (tikkunPage === null) { return; }
 
     this.anchor = { page: tikkunPage, lineIndex: line, offsetFromCenter: 0 };
     try {
@@ -304,13 +317,14 @@ export class TikkunBook {
     const nearest =
       slot.page === null ? null : this.lineNearest(this.viewportCenter);
     if (nearest !== null) {
-      return { page: nearest.page.data.index, line: nearest.lineIndex };
+      return { book: this.shown.book, page: nearest.page.data.index,
+               line: nearest.lineIndex };
     }
     const top = this.topOf(slot);
     const height = Math.max(this.bottomOf(slot) - top, 1);
-    const lines = numLines(this.data, slot.pageIndex);
+    const lines = numLines(this.shown, slot.pageIndex);
     const line = Math.floor((this.scrollCenter - top) / height * lines);
-    return { page: slot.pageIndex,
+    return { book: this.shown.book, page: slot.pageIndex,
              line: Math.min(lines - 1, Math.max(0, line)) };
   }
 
@@ -430,10 +444,12 @@ export class TikkunBook {
   }
 
   /**
-   * Load and lay out the page of a slot, without moving anything on screen
+   * Load and lay out the page of a slot, without moving anything on screen -
+   * or return `null` if a different book was shown in the meantime
    */
-  private async render(slot: Slot): Promise<TikkunPage> {
-    const pageData = await loadPage(this.data.book, slot.pageIndex);
+  private async render(slot: Slot): Promise<TikkunPage | null> {
+    const pageData = await loadPage(this.shown.book, slot.pageIndex);
+    if (this.slots[slot.pageIndex - 1] !== slot) { return null; }
     // `goTo` and `fill` can both be waiting on the same page
     if (slot.page !== null) { return slot.page; }
     const page = new TikkunPage(pageData, this.translit);

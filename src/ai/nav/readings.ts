@@ -2,12 +2,12 @@
 //  Which reading is being read [GENERATED ENTIRELY BY AI]
 // ========================================================
 
-import { SEPARATE_BY_DEFAULT } from "../../constants";
+import { SEPARATE_BY_DEFAULT, BOOK_TITLES } from "../../constants";
 import { aliyahOrder, aliyotOf, divisionIsAlt, divisionPatternName,
          divisionsOf, divisionYear, lookupVerseRef, splitYearIndices, Aliyah,
-         Division, FULL_KRIYAH, MAFTIR, type BookData, type LineVersesRef,
-         type Reading, type TriennialPatternMap, type VerseRange,
-         type VerseRef } from "../../data";
+         Division, FULL_KRIYAH, inBook, MAFTIR, type Book, type BookData,
+         type Patterns, type VerseRangeInBook, type ReadingInBooks,
+         type TriennialPatternMap, type VerseRef } from "../../data";
 import { neverFalls } from "../calendar";
 import { Holidays, NONE } from "../holidays";
 import type { Position } from "../book";
@@ -27,13 +27,16 @@ export type Portion = { reading: string, day: string, division: string };
 type ParashahPortion = Portion & { division: Division };
 
 /** Every way of reading something, by day and then by division/occasion */
-export type Days = Partial<Record<string, Partial<Record<string, Reading>>>>;
+export type Days =
+  Partial<Record<string, Partial<Record<string, ReadingInBooks>>>>;
 
 /** A doubled parashah and the two parashiyot it combines */
 type Pair = { doubled: string, singles: [string, string] };
 
+/** Whether `a` is at or before `b`, which is never true in different scrolls */
 function atOrBefore(a: Position, b: Position): boolean {
-  return a.page !== b.page ? a.page < b.page : a.line <= b.line;
+  return a.book === b.book &&
+         (a.page !== b.page ? a.page < b.page : a.line <= b.line);
 }
 
 /** Compare two ranks, where earlier numbers matter more than later ones */
@@ -43,7 +46,7 @@ function ranksBefore(a: number[], b: number[]): boolean {
 }
 
 /** The range of an aliyah in an array, or an empty array if there is none */
-function rangeOf(aliyot: Reading, n: Aliyah): VerseRange[] {
+function rangeOf(aliyot: ReadingInBooks, n: Aliyah): VerseRangeInBook[] {
   const range = aliyot[n];
   return range === undefined ? [] : [range];
 }
@@ -52,7 +55,7 @@ function rangeOf(aliyot: Reading, n: Aliyah): VerseRange[] {
  * The aliyah `wanted` if it exists, otherwise the last one before it, otherwise
  * the first one
  */
-export function aliyahIn(aliyot: Reading,
+export function aliyahIn(aliyot: ReadingInBooks,
                          wanted: Aliyah | undefined): Aliyah | undefined {
   const numbers = aliyotOf(aliyot);
   return wanted === undefined ? numbers[0]
@@ -60,20 +63,32 @@ export function aliyahIn(aliyot: Reading,
     : numbers.filter((n) => aliyahOrder(n, wanted) < 0).pop() ?? numbers[0];
 }
 
-/** Everything about the readings of a book which doesn't depend on the reader */
+/** Everything about the readings of every book which doesn't depend on the reader */
 export class BookReadings {
   readonly holidays: Holidays;
   /** The name of every reading, in order */
   readonly names: string[];
-  private readonly data: BookData;
+  private readonly books: Record<Book, BookData>;
+  /** Every division of every parashah, in order */
+  private readonly parashiyot:
+    Record<string, Partial<Record<Division, ReadingInBooks>>> = {};
+  private readonly allPatterns: Patterns = {};
   /** Each pair, under all three of its names */
   private readonly pairs = new Map<string, Pair>();
   private readonly days = new Map<string, Days>();
 
-  constructor(data: BookData) {
-    this.data = data;
-    this.holidays = new Holidays(data);
-    const parashiyot = Object.keys(data.aliyahLookup);
+  constructor(books: Record<Book, BookData>) {
+    this.books = books;
+    this.holidays = new Holidays(books);
+    for (const { book, aliyahLookup, patterns } of Object.values(books)) {
+      Object.assign(this.allPatterns, patterns);
+      for (const [name, divisions] of Object.entries(aliyahLookup)) {
+        this.parashiyot[name] = Object.fromEntries(
+          Object.entries(divisions ?? {}).map(([division, aliyot]) =>
+            [division, inBook(book, aliyot)]));
+      }
+    }
+    const parashiyot = Object.keys(this.parashiyot);
     this.names = [...parashiyot, ...Object.keys(this.holidays.holidays),
                   ...Object.keys(this.holidays.special)];
     // A doubled parashah always comes just before the two it combines
@@ -85,12 +100,12 @@ export class BookReadings {
     });
   }
 
-  get hasParashiyot(): boolean {
-    return Object.keys(this.data.aliyahLookup).length !== 0;
+  hasParashiyot(book: Book): boolean {
+    return Object.keys(this.books[book].aliyahLookup).length !== 0;
   }
 
   kindOf(reading: string): Kind {
-    if (reading in this.data.aliyahLookup) { return 'parashah'; }
+    if (reading in this.parashiyot) { return 'parashah'; }
     return reading in this.holidays.holidays ? 'holiday' : 'special';
   }
 
@@ -110,11 +125,11 @@ export class BookReadings {
   }
 
   patterns(parashah: string): TriennialPatternMap {
-    return this.data.patterns[parashah] ?? {};
+    return this.allPatterns[parashah] ?? {};
   }
 
   divisions(parashah: string): Division[] {
-    return divisionsOf(this.data.aliyahLookup, parashah);
+    return divisionsOf(this.parashiyot, parashah);
   }
 
   /**
@@ -137,9 +152,10 @@ export class BookReadings {
     const found = this.days.get(reading);
     if (found !== undefined) { return found; }
 
-    const parashah = this.data.aliyahLookup[reading];
     let days: Days = {};
-    if (parashah !== undefined) { days = { [NONE]: parashah }; }
+    if (reading in this.parashiyot) {
+      days = { [NONE]: this.parashiyot[reading] };
+    }
     else {
       const all = this.holidays.holidays[reading] ??
                   this.holidays.special[reading];
@@ -154,7 +170,7 @@ export class BookReadings {
     return days;
   }
 
-  aliyotIn({ reading, day, division }: Portion): Reading {
+  aliyotIn({ reading, day, division }: Portion): ReadingInBooks {
     return this.daysOf(reading)?.[day]?.[division] ?? {};
   }
 
@@ -173,22 +189,39 @@ export class BookReadings {
                ? division : Object.keys(divisions)[0] };
   }
 
-  lineOf(verse: VerseRef): LineVersesRef | undefined {
-    return lookupVerseRef(this.data.verseLookup, verse)?.[0];
+  /** The first line of a verse */
+  lineOf(book: Book, verse: VerseRef): Position | undefined {
+    return this.linesOf(book, verse)[0];
+  }
+
+  private linesOf(book: Book, verse: VerseRef): Position[] {
+    const refs = lookupVerseRef(this.books[book].verseLookup, verse) ?? [];
+    return refs.map(({ page, line }) => ({ book, page, line }));
+  }
+
+  /** The line a range begins on */
+  startOf({ book, begin }: VerseRangeInBook): Position | undefined {
+    return this.lineOf(book, begin);
   }
 
   /** Whether a line is within a list of consecutive ranges */
-  within(run: readonly VerseRange[], at: Position): boolean {
+  within(run: readonly VerseRangeInBook[], at: Position): boolean {
     if (run.length === 0) { return false; }
-    const firstLine = this.lineOf(run[0].begin);
-    const lastLine = lookupVerseRef(this.data.verseLookup,
-                                    run[run.length - 1].end)?.at(-1);
+    const last = run[run.length - 1];
+    const firstLine = this.startOf(run[0]);
+    const lastLine = this.linesOf(last.book, last.end).at(-1);
     return firstLine !== undefined && lastLine !== undefined &&
            atOrBefore(firstLine, at) && atOrBefore(at, lastLine);
   }
 
   withinAliyah(portion: Portion, aliyah: Aliyah, at: Position): boolean {
     return this.within(rangeOf(this.aliyotIn(portion), aliyah), at);
+  }
+
+  /** The first aliyah of a portion a line is in, if any */
+  aliyahAt(portion: Portion, at: Position): Aliyah | null {
+    return aliyotOf(this.aliyotIn(portion)).find((n) =>
+      this.withinAliyah(portion, n, at)) ?? null;
   }
 
   withinParashah(parashah: string, division: Division, at: Position): boolean {
@@ -199,11 +232,25 @@ export class BookReadings {
       n === MAFTIR ? [] : rangeOf(aliyot, n)), at);
   }
 
-  /** Which book of the Torah a parashah is in */
-  bookOf(parashah: string): number | undefined {
-    const aliyot =
-      this.aliyotIn({ reading: parashah, day: NONE, division: FULL_KRIYAH });
-    return aliyot['1']?.begin.book;
+  /** The title of the book a parashah is in */
+  titleOf(parashah: string): string {
+    const first = this.parashiyot[parashah]?.[FULL_KRIYAH]?.['1'];
+    return first === undefined
+      ? '' : BOOK_TITLES[first.book][first.begin.book] ?? '';
+  }
+
+  /** The first holiday reading a line is in, in the order they're listed */
+  holidayAt(at: Position): { portion: Portion, aliyah: Aliyah } | null {
+    for (const reading of Object.keys(this.holidays.holidays)) {
+      for (const [day, divisions] of Object.entries(this.daysOf(reading) ?? {})) {
+        for (const division of Object.keys(divisions ?? {})) {
+          const portion = { reading, day, division };
+          const aliyah = this.aliyahAt(portion, at);
+          if (aliyah !== null) { return { portion, aliyah }; }
+        }
+      }
+    }
+    return null;
   }
 
   /**
@@ -212,9 +259,9 @@ export class BookReadings {
    */
   parashiyotAt(at: Position): string[] {
     let found: string | null = null;
-    for (const [name, divisions] of Object.entries(this.data.aliyahLookup)) {
-      const begin = divisions?.[FULL_KRIYAH]?.['1']?.begin;
-      const firstLine = begin === undefined ? undefined : this.lineOf(begin);
+    for (const [name, divisions] of Object.entries(this.parashiyot)) {
+      const first = divisions[FULL_KRIYAH]?.['1'];
+      const firstLine = first === undefined ? undefined : this.startOf(first);
       if (firstLine === undefined || !atOrBefore(firstLine, at)) { break; }
       found = name;
     }
@@ -231,8 +278,8 @@ export class BookReadings {
     let found: Aliyah = '1';
     for (const n of aliyotOf(aliyot)) {
       if (n === MAFTIR) { continue; }
-      const begin = aliyot[n]?.begin;
-      const firstLine = begin === undefined ? undefined : this.lineOf(begin);
+      const range = aliyot[n];
+      const firstLine = range === undefined ? undefined : this.startOf(range);
       if (firstLine === undefined || !atOrBefore(firstLine, at)) { break; }
       found = n;
     }
@@ -243,7 +290,7 @@ export class BookReadings {
    * The aliyah in the URL and the line it begins on, or `null` if there isn't a
    * valid one. Anything missing besides the reading is given a default.
    */
-  fromUrl(): { portion: Portion, aliyah: Aliyah, at: LineVersesRef } | null {
+  fromUrl(): { portion: Portion, aliyah: Aliyah, at: Position } | null {
     const ref = readRef();
     const { reading } = ref;
     if (reading === undefined || this.daysOf(reading) === undefined) {
@@ -262,23 +309,24 @@ export class BookReadings {
     const aliyot = this.aliyotIn(portion);
     const asked = Aliyah.safeParse(ref.aliyah);
     const aliyah = aliyahIn(aliyot, asked.success ? asked.data : undefined);
-    const begin = aliyah === undefined ? undefined : aliyot[aliyah]?.begin;
-    const at = begin === undefined ? undefined : this.lineOf(begin);
+    const range = aliyah === undefined ? undefined : aliyot[aliyah];
+    const at = range === undefined ? undefined : this.startOf(range);
     return aliyah === undefined || at === undefined
       ? null : { portion, aliyah, at };
   }
 }
 
-/** The line to open a book at according to the URL, if it has a valid reading */
-export function refStart(data: BookData): LineVersesRef | null {
-  return new BookReadings(data).fromUrl()?.at ?? null;
+/** The line to open at according to the URL, if it has a valid reading */
+export function refStart(books: Record<Book, BookData>): Position | null {
+  return new BookReadings(books).fromUrl()?.at ?? null;
 }
 
 /**
  * Keeps track of which aliyah is being read. Every line is in several portions,
  * so the current one is kept until the reader leaves it, and then the best one
  * to follow it is chosen (see `rank`). Holidays are only shown if asked for,
- * and only until the reader leaves the aliyah they're in.
+ * and only until the reader leaves the aliyah they're in, except in a book
+ * without any parashiyot.
  */
 export class ReadingTracker {
   private readonly readings: BookReadings;
@@ -353,6 +401,10 @@ export class ReadingTracker {
       left = true;
     }
 
+    if (!this.readings.hasParashiyot(at.book)) {
+      return { current: this.readings.holidayAt(at), left };
+    }
+
     const portion = this.portionAt(at);
     if (portion === null) { return { current: null, left }; }
     if (portion.reading !== this.parashah ||
@@ -372,9 +424,8 @@ export class ReadingTracker {
    * since the aliyot of a holiday can overlap
    */
   private holidayAliyahAt(portion: Portion, at: Position): Aliyah | null {
-    const within = (n: Aliyah) => this.readings.withinAliyah(portion, n, at);
-    if (within(this.holidayAliyah)) { return this.holidayAliyah; }
-    return aliyotOf(this.readings.aliyotIn(portion)).find(within) ?? null;
+    return this.readings.withinAliyah(portion, this.holidayAliyah, at)
+      ? this.holidayAliyah : this.readings.aliyahAt(portion, at);
   }
 
   /**
