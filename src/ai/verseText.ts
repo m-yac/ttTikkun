@@ -4,13 +4,14 @@
 
 import { Text as HavarotjsText, type SylOpts } from 'havarotjs';
 import type { Word } from 'havarotjs/word';
-import { groupingOf } from './accents';
+import { groupingOf } from '../accents';
 import { loadPage, lookupVerseRef, type BookData, type LineData, type Part,
-         type VerseRef } from './data';
+         type VerseRef } from '../data';
 import { Highlighter, onHover, type HighlightText } from './highlight';
-import { piecesOf, plainKri, verseKey, wordKey } from './tikkun';
+import { verseKey } from '../tikkun';
+import { piecesOf, plainKri, wordKey } from './wordKeys';
 import type { TikkunBook } from './book';
-import type { Transliteration } from './transliteration';
+import type { Transliteration } from '../transliteration';
 
 function partsOf(line: LineData): Part[] {
   return line.text.columns.flat(2);

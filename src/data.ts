@@ -419,7 +419,7 @@ const Patterns =
 /**
  * A map which associates a `Reading` with each `hebcal-leyning` holiday,
  * except for 'Sukkot Shabbat Chol ha-Moed', which is broken up into separate
- * entries as per `MAFTIR_CHOICES` in `aliyot.py` and `holidays.ts`
+ * entries as per `MAFTIR_CHOICES` in `aliyot.py` and `constants.ts`
  */
 export type HolidayLookup = z.infer<typeof HolidayLookup>;
 const HolidayLookup =

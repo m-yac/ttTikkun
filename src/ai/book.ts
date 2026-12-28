@@ -4,9 +4,9 @@
 
 import { readCookie, writeCookie } from "./cookies";
 import { loadPage, numLines, type BookData, type LineVersesRef,
-         type VerseRange, type VerseRef } from "./data";
-import { pageTypes, TikkunPage, type PageType } from "./page";
-import { Transliteration } from "./transliteration";
+         type VerseRange, type VerseRef } from "../data";
+import { pageTypes, TikkunPage, type PageType } from "../page";
+import { Transliteration } from "../transliteration";
 
 /** Which pages the reader last chose to show, as `left,right` */
 const PAGES_COOKIE = 'pages';

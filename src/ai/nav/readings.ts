@@ -2,11 +2,12 @@
 //  Which reading is being read [GENERATED ENTIRELY BY AI]
 // ========================================================
 
+import { SEPARATE_BY_DEFAULT } from "../../constants";
 import { aliyahOrder, aliyotOf, divisionIsAlt, divisionPatternName,
          divisionsOf, divisionYear, lookupVerseRef, splitYearIndices, Aliyah,
          Division, FULL_KRIYAH, MAFTIR, type BookData, type LineVersesRef,
          type Reading, type TriennialPatternMap, type VerseRange,
-         type VerseRef } from "../data";
+         type VerseRef } from "../../data";
 import { neverFalls } from "../calendar";
 import { Holidays, NONE } from "../holidays";
 import type { Position } from "../book";
@@ -30,12 +31,6 @@ export type Days = Partial<Record<string, Partial<Record<string, Reading>>>>;
 
 /** A doubled parashah and the two parashiyot it combines */
 type Pair = { doubled: string, singles: [string, string] };
-
-/**
- * The doubled parashiyot which are shown as two separate parashiyot by default,
- * since they are more often read that way
- */
-const SEPARATE_BY_DEFAULT = ['Chukat-Balak'];
 
 function atOrBefore(a: Position, b: Position): boolean {
   return a.page !== b.page ? a.page < b.page : a.line <= b.line;

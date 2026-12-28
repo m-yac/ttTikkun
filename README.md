@@ -14,16 +14,9 @@ Generative AI was used in the creation of this project.
 
 For the typescript files in `./src`, I tried very hard to clearly delineate code which is my work (often with help from googling, of course) and code which the machine wrote and I just briefly reviewed. Sections in the latter category usually either derive more-or-less mindlessly from a spec or in some way manage the user's interactions with things like hovering, infinite scrolling, or the nav bar - which if I had to deal with myself I think would have resulted in me quitting the project.
 
-For some examples of the way these sections are marked, in `src/transliterate/options.ts` there is a section divider:
+Most AI-written code is kept in the `src/ai` and `src/transliterate/ai` directories. In a few other places, AI-generated code is marked with comments, for example in `src/page.ts`:
 ```ts
-// ============================================
-//  Building the UI [GENERATED ENTIRELY BY AI]
-// ============================================
-```
-and in `page.ts` there are a couple JSDoc comments beginning with:
-```ts
-/**
- * [THIS FUNCTION WAS GENERATED ENTIRELY BY AI]
+// [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
 ```
 
 For the Python sub-project (see below), there is no clear line - although a careful reader could probably pick out most of the AI code based on its comments. The reason for this is that using AI to revive some old (extremely messy) code I wrote years ago which I never wanted to touch again was how this project got started.

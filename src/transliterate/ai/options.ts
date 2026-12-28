@@ -3,9 +3,10 @@
 // ============================================
 
 import { taamim } from 'havarotjs/utils/regularExpressions';
-import { loadState, optionDefaults, optionOverrides, optionSpecs, saveState,
-         type Label, type Options, type OptionSpec, type TaggedSegment,
-         type Transliteration } from '../transliteration';
+import { loadState, saveState } from '../../ai/savedOptions';
+import { optionDefaults, optionOverrides, optionSpecs, type Label,
+         type Options, type OptionSpec, type TaggedSegment,
+         type Transliteration } from '../../transliteration';
 
 // The keys and values of these correspond by construction, so only their
 // shapes matter here

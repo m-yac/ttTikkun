@@ -2,11 +2,12 @@
 //  The bottom nav bar [GENERATED ENTIRELY BY AI]
 // ===============================================
 
-import type { LineVersesRef } from "../data";
+import { PAGE_NAMES, PAGE_SOURCES } from "../../constants";
+import type { LineVersesRef } from "../../data";
 import type { TikkunBook } from "../book";
-import { pageTypes, type PageType, pageAttrs } from "../page";
-import type { Transliteration } from "../transliteration";
-import { makeWord, syllabifyText } from "../words";
+import { pageTypes, type PageType, pageAttrs } from "../../page";
+import type { Transliteration } from "../../transliteration";
+import { makeWord, syllabifyText } from "../makeWord";
 import { AliyahChoice } from "./aliyah";
 import { SourceLink } from "./refLine";
 import { VerseChoice } from "./verse";
@@ -27,18 +28,6 @@ const labels:
     });
   },
   en: () => 'Translation',
-};
-
-const names: Record<PageType, string> = {
-  ketiv: 'Ketiv', kri: 'Kri', tl: 'Transliteration', en: 'English',
-};
-
-/** Where the text of each page type comes from */
-const sources: Record<PageType, string> = {
-  ketiv: 'https://github.com/akivajgordon/tikkun.io#readme',
-  kri: 'https://github.com/akivajgordon/tikkun.io#readme',
-  tl: 'transliterate',
-  en: 'https://git.door43.org/unfoldingWord/en_ult/#readme',
 };
 
 /** The buttons for choosing which page to show on one side */
@@ -62,12 +51,12 @@ class PageChoice {
       input.type = 'radio';
       input.id = `nav-${side}-${type}`;
       input.name = `nav-${side}`;
-      input.setAttribute('aria-label', names[type]);
+      input.setAttribute('aria-label', PAGE_NAMES[type]);
       input.addEventListener('change', () => choose(type));
 
       const label = document.createElement('label');
       label.htmlFor = input.id;
-      label.title = names[type];
+      label.title = PAGE_NAMES[type];
       // Use the same style as the page itself
       const sample = document.createElement('span');
       sample.className = type;
@@ -94,7 +83,7 @@ class PageChoice {
       this.inputs[type].checked = type === shown;
       this.inputs[type].disabled = type === other;
     }
-    this.source.update(sources[shown], `${names[shown]} source`);
+    this.source.update(PAGE_SOURCES[shown], `${PAGE_NAMES[shown]} source`);
   }
 }
 

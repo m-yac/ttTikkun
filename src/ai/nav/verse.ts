@@ -2,7 +2,7 @@
 //  The verse line of the nav bar [GENERATED ENTIRELY BY AI]
 // ==========================================================
 
-import { bookTitles, type VerseRef } from "../data";
+import { bookTitles, type VerseRef } from "../../data";
 import type { TikkunBook } from "../book";
 import { RefLine, setOptions } from "./refLine";
 

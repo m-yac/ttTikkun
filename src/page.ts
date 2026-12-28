@@ -1,8 +1,13 @@
 import { type PageData, type VerseRange } from "./data";
-import { ketiv, plainKri, piecesOf, expandAnnotation, pageElement, verseRefElement, verseKey, wordKey, type OnPartArgs, type Piece, type VerseNumberType } from "./tikkun";
+import { ketiv, expandAnnotation, pageElement, verseRefElement, verseKey,
+         type OnPartArgs, type VerseNumberType } from "./tikkun";
 import { Transliteration } from "./transliteration";
-import { bigConsonants, withBigLetters } from "./bigLetters";
-import { makeGap, makeSpan, makeWord, syllabifyKetiv, syllabifyText } from "./words";
+import { withBigLetters } from "./ai/bigLetters";
+import { makeGap, makeSpan, makeWord, syllabifyKetiv,
+         syllabifyText } from "./ai/makeWord";
+import { getContentWidth, isOneLine } from "./ai/measure";
+import { wordElements } from "./ai/wordElements";
+import { plainKri, wordKey } from "./ai/wordKeys";
 
 // ==============================
 //  Helper functions and classes
@@ -60,32 +65,6 @@ abstract class PageElement<T extends HTMLElement = HTMLElement> {
   querySelectorAll(selectors: string): HTMLElement[] {
     return [...this.element.querySelectorAll<HTMLElement>(selectors)];
   }
-
-  /**
-   * [THIS FUNCTION WAS GENERATED ENTIRELY BY AI]
-   * The horizontal extent, in pixels, of the actual contents of the elements
-   * matching `selectors`, ignoring any of their pseudo-elements. Unlike the
-   * elements' own bounding boxes, this includes any content overflowing them,
-   * and elements which are not currently displayed contribute nothing, since
-   * their contents have no client rects.
-   *
-   * Note that this measures the contents as they are currently laid out, so
-   * any scaling transform must be removed before calling this.
-   */
-  getContentWidth(selectors: string): number {
-    let left = Infinity;
-    let right = -Infinity;
-    for (const element of this.querySelectorAll(selectors)) {
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      for (const rect of range.getClientRects()) {
-        if (rect.width <= 0 || rect.height <= 0) { continue; }
-        left = Math.min(left, rect.left);
-        right = Math.max(right, rect.right);
-      }
-    }
-    return right > left ? right - left : 0;
-  }
 }
 
 /**
@@ -109,18 +88,18 @@ class Column extends PageElement {
   }
 
   ensureNoLineWraps() {
-    if (this.isOneLine()) { return; }
+    if (isOneLine(this.element, '.fragment')) { return; }
 
     // If we wouldn't get everything on one line even with the minimum font
     // stretch, disable wrapping and use a CSS transform to scale our content
     // to fit in the required width
     this.fontStretch = this.minFontStretch;
-    if (!this.isOneLine()) {
+    if (!isOneLine(this.element, '.fragment')) {
       this.style.whiteSpace = 'nowrap';
       // Get the actual width of the fragments in this column - which is surely
       // greater than `this.width`, the width the DOM wants us to occupy (and
       // the width we need to stretch our content into)
-      const contentWidth = this.getContentWidth('.fragment');
+      const contentWidth = getContentWidth(this.element, '.fragment');
       this.style.transform = `scaleX(${this.width / contentWidth})`;
       this.style.transformOrigin = this.dir === 'ltr' ? 'left' : 'right';
       return;
@@ -134,7 +113,7 @@ class Column extends PageElement {
     while (hiTenths - loTenths > 1) {
       const midTenths = Math.floor((loTenths + hiTenths) / 2);
       this.fontStretch = midTenths / 10;
-      if (!this.isOneLine()) {
+      if (!isOneLine(this.element, '.fragment')) {
         // We must to go lower, so move our range down by half:
         // [lo, hi] -> [lo, mid]
         hiTenths = midTenths;
@@ -146,37 +125,6 @@ class Column extends PageElement {
       }
     }
     this.fontStretch = loTenths / 10;
-  }
-
-  /**
-   * [THIS FUNCTION WAS GENERATED ENTIRELY BY AI]
-   * Whether the contents of `element` are laid out on at most one line. Only
-   * the element's actual contents are measured, not any of its
-   * pseudo-elements.
-   */
-  isOneLine(selectors='.fragment'): boolean {
-    for (const element of this.querySelectorAll(selectors)) {
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      const rects = [...range.getClientRects()]
-        .filter((rect) => rect.width > 0 && rect.height > 0)
-        .sort((a, b) => a.top - b.top);
-      // Rects on the same line need not have the same top or height - e.g. a
-      // `.divine-name` is set in another font - so instead of comparing tops,
-      // count a rect as starting a new line only if it fails to overlap the
-      // line so far by more than a pixel
-      let bottom = -Infinity;
-      for (const rect of rects) {
-        if (rect.top >= bottom - 1) {
-          if (bottom !== -Infinity) { return false; }
-          bottom = rect.bottom;
-        }
-        else {
-          bottom = Math.max(bottom, rect.bottom);
-        }
-      }
-    }
-    return true;
   }
 }
 
@@ -265,34 +213,6 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     }),
   },
 };
-
-/**
- * [THIS FUNCTION WAS GENERATED ENTIRELY BY AI]
- * Build each word of a part using `make`, with a space before every one except
- * the first of a fragment - and if `splitMaqaf` is false, except any after a
- * maqaf. `big` is the indices of the word's big consonants.
- */
-function wordElements(
-  { data, lineIndex, part, partIndex, wordOffset, isFirst }: OnPartArgs,
-  splitMaqaf: boolean,
-  make: (piece: Piece, big: number[], isFirstWord: boolean) => Node | null
-): Node[] {
-  const nodes: Node[] = [];
-  let needsGap = !isFirst;
-  part.he.forEach((he, i) => {
-    const big = bigConsonants(data, lineIndex, wordOffset + i);
-    const key = wordKey(data.index, lineIndex, partIndex, i);
-    for (const piece of piecesOf(he, key)) {
-      const isWord = piece.key === key;
-      const word = make(piece, isWord ? big : [], isWord && i === 0);
-      if (word === null) { continue; }
-      if (needsGap) { nodes.push(makeGap(' ', piece.key)); }
-      nodes.push(word);
-      needsGap = splitMaqaf || !piece.he.endsWith('־');
-    }
-  });
-  return nodes;
-}
 
 /**
  * One of the two pages of a `TikkunPage`, of any type
@@ -471,7 +391,7 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
       this.style.removeProperty('--page-scale');
       this.style.marginBottom = '';
       this.unscaled = {
-        width: this.getContentWidth(':scope > .page'),
+        width: getContentWidth(this.element, ':scope > .page'),
         height: this.element.offsetHeight
       };
     }

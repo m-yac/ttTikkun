@@ -137,9 +137,9 @@ MAFTIR = 'M'
 # is read exactly one way and needs no splitting, and any which hebcal comes
 # to offer a choice of maftir in an update has to be added here -- which a
 # reading turning up with a maftir keyed anything but `MAFTIR` is what catches
-# (see `checkAliyot` in `holidays.ts`).
+# (see `checkAliyot` in `ai/holidays.ts`).
 #
-# `holidays.ts` names each of the readings this makes, and carries the same
+# `constants.ts` names each of the readings this makes, and carries the same
 # list so that it can name a day of hebcal's back to the reading it takes (see
 # `MAFTIR_CHOICES` there).
 MAFTIR_CHOICES = [
@@ -190,7 +190,7 @@ def holiday_readings():
     `holiday_aliases`), and an Israel reading is a second way of reading a day
     we already have, so neither is a reading of its own. Everything else is
     listed, including the days which add only a maftir to the week's parashah
-    and the days which read nothing at all: `holidays.ts` has to account for
+    and the days which read nothing at all: `constants.ts` has to account for
     every reading there is, and can only do that if it is shown every one.
     """
     return split_maftirim(
@@ -206,7 +206,7 @@ def holiday_aliases(readings):
     hebcal names a day by whichever of these it happens to use -- the fast of
     Gedaliah rather than the morning of a fast day, the month rather than Rosh
     Chodesh -- so a day it names can only be matched to a reading of ours once
-    these have been followed (see `Holidays.place` in `holidays.ts`).
+    these have been followed (see `Holidays.place` in `ai/holidays.ts`).
     """
     return { key: reading['key']
              for key, reading in load(leyning_p / 'holiday-readings.json').items()

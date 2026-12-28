@@ -2,9 +2,10 @@
 //  The aliyah line of the nav bar [GENERATED ENTIRELY BY AI]
 // ===========================================================
 
+import { HOLIDAY_PAGES } from "../../constants";
 import { aliyahName, aliyotOf, bookTitles, divisionName, divisionOrder,
          divisionPatternName, divisionYear, Aliyah, FULL_KRIYAH,
-         type Division, type LineVersesRef } from "../data";
+         type Division, type LineVersesRef } from "../../data";
 import { holidayYears, loadCalendar, parashahYears } from "../calendar";
 import { NONE } from "../holidays";
 import type { Position, TikkunBook } from "../book";
@@ -19,21 +20,11 @@ const SPECIAL_SHABBATOT = 'Additions for Special Shabbatot';
 const HEBCAL_PARASHIYOT = 'https://www.hebcal.com/sedrot/';
 const HEBCAL_HOLIDAYS = 'https://www.hebcal.com/holidays/';
 
-/**
- * The hebcal page of any holiday whose page isn't its own name, or `null` if it
- * doesn't have one
- */
-const holidayPages: Record<string, string | null> = {
-  'Shabbat Chanukah': 'chanukah',
-  'Rosh Chodesh': null,
-  'Shabbat Rosh Chodesh': null,
-};
-
 function sourceUrl(reading: string, kind: Kind): string {
   // The same as `urlFriendly` in `@hebcal/core`
   const name = reading.toLowerCase().replace(/'/g, '').replace(/ +/g, '-');
   if (kind === 'parashah') { return `${HEBCAL_PARASHIYOT}${name}`; }
-  const page = reading in holidayPages ? holidayPages[reading] : name;
+  const page = reading in HOLIDAY_PAGES ? HOLIDAY_PAGES[reading] : name;
   return page === null ? HEBCAL_HOLIDAYS : `${HEBCAL_HOLIDAYS}${page}#reading`;
 }
 

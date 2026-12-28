@@ -44,7 +44,7 @@ body {
 
 .placeholder-tikkun-page {
   width: 100%;
-  /* `--numLines` is set in `book.ts` */
+  /* `--numLines` is set in `ai/book.ts` */
   height: calc(var(--numLines) * var(--line-height) + var(--page-gap));
 }
 
@@ -209,7 +209,6 @@ body {
 .big {
   display: inline-block;
   font-size: larger;
-  vertical-align: center;
 }
 .ketiv .big {
   font-size: 1.6em;
@@ -299,13 +298,13 @@ body {
   display: none;
 }
 
-/* See `setShown` in `nav/refLine.ts` */
+/* See `setShown` in `ai/nav/refLine.ts` */
 .nav-ref-line [hidden] {
   display: none;
 }
 
 /* Each dropdown is invisible, and on top of a copy of the text of its selected
-   option, so that it's only as wide as that text (see `nav/refLine.ts`) */
+   option, so that it's only as wide as that text (see `ai/nav/refLine.ts`) */
 .nav-ref-field {
   flex: none;
   position: relative;

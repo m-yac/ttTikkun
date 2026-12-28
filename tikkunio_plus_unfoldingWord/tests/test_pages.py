@@ -213,7 +213,7 @@ def test_every_holiday_reading_is_placed_in_the_scroll(built, scroll):
     """The `holidayLookup` holds every reading hebcal lists for a holiday
     under hebcal's own key, each aliyah placed at the lines its verses fall
     on. A day which reads nothing of the Torah is listed with no aliyot at
-    all, so that `holidays.ts` is shown every reading there is.
+    all, so that `constants.ts` is shown every reading there is.
 
     Nothing more is asked of them than that. A holiday's aliyot are read on
     the day rather than in the order of the scroll, so unlike the parashiyot

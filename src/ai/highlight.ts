@@ -1,24 +1,10 @@
-import { groupsOf, highlightColors, type Colors, type Grouping, type Hovered,
-         type HighlightingOptions } from './accents';
-
-// Highlighting colors
-const highlightingOpts: HighlightingOptions = {
-  defaultTextColor: '#222',
-  syllableColor: 'hsl(0 67% 45%)',
-  levelColors: {
-    word:   { hovered:       'hsl(45 100% 67%)' /* same as phrase below! */ },
-    phrase: { hovered:       'hsl(45 100% 67%)',
-              parentHovered: 'hsl(45 100% 78.75%)' },
-    clause: { hovered:       'hsl(45 100% 85%)' },
-    verse:  { hovered:       'hsl(45, 100%, 95%)',
-              hoveredText:   '#000' },
-  },
-};
-
-
 // ==================================================
 //  Highlighting on hover [GENERATED ENTIRELY BY AI]
 // ==================================================
+
+import { groupsOf, highlightColors, type Colors, type Grouping,
+         type Hovered } from '../accents';
+import { highlightingOpts } from '../constants';
 
 // This works on any element whose text is marked up as follows, where each
 // key names a word of some `HighlightText`:

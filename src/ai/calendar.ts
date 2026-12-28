@@ -4,7 +4,7 @@
 
 import type { HDate } from '@hebcal/core';
 import { divisionYear, divisionPatternName, FULL_KRIYAH, MAFTIR,
-         TriennialDivision, type Division } from './data';
+         TriennialDivision, type Division } from '../data';
 import { NONE, type Holidays } from './holidays';
 
 /**

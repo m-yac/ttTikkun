@@ -1,10 +1,11 @@
 import { Book, loadBooks, lookupVerseRef, type VerseRef } from "./data"
-import { TikkunBook } from "./book";
+import { TikkunBook } from "./ai/book";
 import { pageTypes } from "./page";
-import { NavBar } from "./nav/bar";
-import { refStart } from "./nav/readings";
-import { Transliteration, loadSavedOptions } from "./transliteration";
-import { highlightBook } from "./verseText";
+import { NavBar } from "./ai/nav/bar";
+import { refStart } from "./ai/nav/readings";
+import { loadSavedOptions } from "./ai/savedOptions";
+import { Transliteration } from "./transliteration";
+import { highlightBook } from "./ai/verseText";
 
 // import { validateData } from "./data";
 // const e = await validateData();
@@ -38,6 +39,8 @@ const leftKeys = ['1', '2', '3', '4'];
 const rightKeys = ['7', '8', '9', '0'];
 
 window.addEventListener('keydown', (event) => {
+  // Ignore browser shortcuts, e.g. resetting the zoom
+  if (event.metaKey || event.ctrlKey || event.altKey) { return; }
   const left = pageTypes[leftKeys.indexOf(event.key)];
   const right = pageTypes[rightKeys.indexOf(event.key)];
   if (left != undefined) { tikkunBook.updateLeftPage(left); }

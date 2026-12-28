@@ -1,12 +1,66 @@
-import { aliyotOf, MAFTIR, type BookData, type HolidayAliases,
-         type HolidayLookup, type Reading } from './data';
+import type { HighlightingOptions } from './accents';
+import type { Book } from './data';
+import type { PageType } from './page';
+
+// ======================
+//  Highlighting colors
+// ======================
+
+export const highlightingOpts: HighlightingOptions = {
+  defaultTextColor: '#222',
+  syllableColor: 'hsl(0 67% 45%)',
+  levelColors: {
+    word:   { hovered:       'hsl(45 100% 67%)' /* same as phrase below! */ },
+    phrase: { hovered:       'hsl(45 100% 67%)',
+              parentHovered: 'hsl(45 100% 78.75%)' },
+    clause: { hovered:       'hsl(45 100% 85%)' },
+    verse:  { hovered:       'hsl(45, 100%, 95%)',
+              hoveredText:   '#000' },
+  },
+};
+
+
+// ==============
+//  Big letters
+// ==============
+
+// Source: https://www.sofer.co.uk/large-letters
+// Note that except for the ן of משפטן of Num 27:5, which Sefaria includes,
+// excluded here were any which the above source lists as being in dispute or
+// which otherwise only "may" or "could be" present 
+export const bigLetters: 
+  Record<Book,
+  Record<number, // page index
+  Record<number, // line index
+  { word: number, consonant: number }[]>>>
+= {
+  torah: {
+    1:   { 0:  [{ word: 0, consonant: 0 }] },  // ב of בראשית of Gen 1:1
+    101: { 33: [{ word: 1, consonant: 0 }] },  // נ of נצר of Ex 34:7
+    102: { 5:  [{ word: 6, consonant: 2 }] },  // ר of אחר of Ex 34:14
+    124: { 22: [{ word: 7, consonant: 2 }] },  // ו of גחון of Lev 11:42
+    126: { 27: [{ word: 5, consonant: 3 }] },  // ג of והתגלח of Lev 13:33
+    169: { 37: [{ word: 1, consonant: 0 }] },  // י of יגדל of Num 14:17
+    188: { 9:  [{ word: 7, consonant: 4 }] },  // ן of משפטן of Num 27:5
+    210: { 5:  [{ word: 0, consonant: 2 },     // ע of שמע of Deut 6:4
+                { word: 5, consonant: 2 }] },  // ד of אחד of Deut 6:4
+    239: { 12: [{ word: 4, consonant: 3 }] },  // ל of וישלכם of Deut 29:27
+    242: { 14: [{ word: 0, consonant: 0 }] },  // ה of הליהוה of Deut 32:6
+  },
+  esther: {},
+};
+
+
+// ================
+//  Holiday names
+// ================
 
 /**
  * The readings `hebcal-leyning` lists as having muliple alternate maftirim
  * instead of breaking them up into separate holidays - split up by the Python
  * code (see `MAFTIR_CHOICES` in `aliyot.py`), so we must split them up here too
  */
-const MAFTIR_CHOICES: { key: string, maftirim: Record<string, string> }[] = [
+export const MAFTIR_CHOICES: { key: string, maftirim: Record<string, string> }[] = [
   { key: "Sukkot Shabbat Chol ha-Moed",
     maftirim: {
       "M-day1": "Sukkot Shabbat Chol ha-Moed Day 1",
@@ -17,10 +71,10 @@ const MAFTIR_CHOICES: { key: string, maftirim: Record<string, string> }[] = [
     } },
 ];
 
-type RenamedHoliday = [string, string | null, string | null];
+export type RenamedHoliday = [string, string | null, string | null];
 
 // Holdays that are kept and (possibly) renamed
-const HOLIDAYS: Record<string, RenamedHoliday> = {
+export const HOLIDAYS: Record<string, RenamedHoliday> = {
   "Pesach I":                          ["Pesach", "First Day", "Weekday"],
   "Pesach I (on Shabbat)":             ["Pesach", "First Day", "Shabbat"],
   "Pesach II":                         ["Pesach", "Second Day", null],
@@ -79,7 +133,7 @@ const HOLIDAYS: Record<string, RenamedHoliday> = {
 };
 
 // Holdays that are kept and renamed, but only add a maftir
-const SPECIAL_SHABBATOT: Record<string, RenamedHoliday> = {
+export const SPECIAL_SHABBATOT: Record<string, RenamedHoliday> = {
   "Chanukah Day 1 (on Shabbat)":         ["Shabbat Chanukah", "First Day", null],
   "Chanukah Day 2 (on Shabbat)":         ["Shabbat Chanukah", "Second Day", null],
   "Chanukah Day 3 (on Shabbat)":         ["Shabbat Chanukah", "Third Day", null],
@@ -99,7 +153,7 @@ const SPECIAL_SHABBATOT: Record<string, RenamedHoliday> = {
 };
 
 // Holdays that are ignored for now
-const IGNORED_HOLIDAYS = new Set([
+export const IGNORED_HOLIDAYS = new Set([
   // Holidays that don't add any aliyot (i.e. only a haftarah)
   "Erev Tish'a B'Av",
   "Erev Purim",
@@ -116,95 +170,36 @@ const IGNORED_HOLIDAYS = new Set([
   "Fast Day (Afternoon)",
 ]);
 
-// ========================================================
-//  [EVERYTHING BELOW THIS POINT GENERATED ENTIRELY BY AI]
-// ========================================================
 
-/** The name of a day or occasion when there's nothing to distinguish it from */
-export const NONE = '';
+// ====================================
+//  Nav bar [GENERATED ENTIRELY BY AI]
+// ====================================
 
-/**
- * Every holiday reading, by holiday, day, and occasion (e.g. whether it falls
- * on Shabbat), in the same order as above
- */
-export type Readings =
-  Partial<Record<string,           // holiday
-  Partial<Record<string,           // day
-  Partial<Record<string, Reading>>>>>>; // occasion
+/** The name of each page type, for tooltips and screen readers */
+export const PAGE_NAMES: Record<PageType, string> = {
+  ketiv: 'Ketiv', kri: 'Kri', tl: 'Transliteration', en: 'English',
+};
 
-/**
- * Throw an error if `numbered` is true but the aliyot of a reading aren't
- * numbered consecutively from 1, not including any maftir
- */
-function checkAliyot(key: string, aliyot: Reading, numbered: boolean) {
-  const found = aliyotOf(aliyot).filter((n) => n !== MAFTIR).map(Number);
-  if (numbered && found.some((n, i) => n !== i + 1)) {
-    throw new Error(`${key} is read as aliyot ${found.join(', ')}, which are ` +
-                    `not 1 through ${found.length}`);
-  }
-}
+/** Where the text of each page type comes from */
+export const PAGE_SOURCES: Record<PageType, string> = {
+  ketiv: 'https://github.com/akivajgordon/tikkun.io#readme',
+  kri: 'https://github.com/akivajgordon/tikkun.io#readme',
+  tl: 'transliterate',
+  en: 'https://git.door43.org/unfoldingWord/en_ult/#readme',
+};
 
 /**
- * The holiday readings of a book. An error is thrown if these don't exactly
- * match the names above, in case hebcal-leyning is ever updated.
+ * The hebcal page of any holiday whose page isn't its own name, or `null` if it
+ * doesn't have one
  */
-export class Holidays {
-  readonly holidays: Readings = {};
-  /** The special shabbatot, which only add a maftir */
-  readonly special: Readings = {};
-  private readonly aliases: HolidayAliases;
+export const HOLIDAY_PAGES: Record<string, string | null> = {
+  'Shabbat Chanukah': 'chanukah',
+  'Rosh Chodesh': null,
+  'Shabbat Rosh Chodesh': null,
+};
 
-  constructor(data: BookData) {
-    const { holidayLookup } = data;
-    this.aliases = data.holidayAliases;
-    if (Object.keys(holidayLookup).length === 0) { return; }
-
-    for (const key of Object.keys(holidayLookup)) {
-      if (!IGNORED_HOLIDAYS.has(key) && !(key in HOLIDAYS) &&
-          !(key in SPECIAL_SHABBATOT)) {
-        throw new Error(`hebcal reads ${key}, which holidays.ts does not name`);
-      }
-    }
-    for (const key of IGNORED_HOLIDAYS) {
-      if (!(key in holidayLookup)) {
-        throw new Error(`holidays.ts names ${key}, which hebcal does not read`);
-      }
-    }
-
-    this.file(this.holidays, HOLIDAYS, holidayLookup, true);
-    this.file(this.special, SPECIAL_SHABBATOT, holidayLookup, false);
-  }
-
-  /** Add each reading in `namings` to `readings` */
-  private file(readings: Readings, namings: Record<string, RenamedHoliday>,
-               lookup: HolidayLookup, numbered: boolean) {
-    for (const [key, [holiday, day, occasion]] of Object.entries(namings)) {
-      const aliyot = lookup[key];
-      if (aliyot === undefined) {
-        throw new Error(`holidays.ts names ${key}, which hebcal does not read`);
-      }
-      checkAliyot(key, aliyot, numbered);
-      ((readings[holiday] ??= {})[day ?? NONE] ??= {})[occasion ?? NONE] =
-        aliyot;
-    }
-  }
-
-  /**
-   * The holiday, day, and occasion of the reading hebcal calls `key`, or `null`
-   * if it's ignored - given which day of chol hamoed it's on, if any
-   */
-  place(key: string, cholHaMoedDay?: number): [string, string, string] | null {
-    let under = this.aliases[key] ?? key;
-    // See `MAFTIR_CHOICES`
-    const choice = MAFTIR_CHOICES.find((c) => c.key === under);
-    if (choice !== undefined) {
-      const split = choice.maftirim[`M-day${cholHaMoedDay}`];
-      if (split === undefined) { return null; }
-      under = split;
-    }
-    const naming = HOLIDAYS[under] ?? SPECIAL_SHABBATOT[under];
-    if (naming === undefined) { return null; }
-    const [holiday, day, occasion] = naming;
-    return [holiday, day ?? NONE, occasion ?? NONE];
-  }
-}
+/**
+ * The doubled parashiyot which are shown as two separate parashiyot by default,
+ * since they are more often read that way
+ */
+export const SEPARATE_BY_DEFAULT = ['Chukat-Balak'];
