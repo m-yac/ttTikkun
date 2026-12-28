@@ -83,8 +83,9 @@ export class VerseChoice extends RefLine<VersePart> {
     if (at === undefined) { return; }
 
     // Show the new verse immediately, since jumping to it takes a moment
-    this.show(book, { book: i, chapter, verse });
+    const chosenVerse = { book: i, chapter, verse };
+    this.show(book, chosenVerse);
     this.jumping();
-    void this.book.goTo({ book, ...at });
+    void this.book.goTo({ book, ...at }, chosenVerse);
   }
 }

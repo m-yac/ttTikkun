@@ -20,37 +20,6 @@ export const highlightingOpts: HighlightingOptions = {
 };
 
 
-// ==============
-//  Big letters
-// ==============
-
-// Source: https://www.sofer.co.uk/large-letters
-// Note that except for the ן of משפטן of Num 27:5, which Sefaria includes,
-// excluded here were any which the above source lists as being in dispute or
-// which otherwise only "may" or "could be" present 
-export const bigLetters: 
-  Record<Book,
-  Record<number, // page index
-  Record<number, // line index
-  { word: number, consonant: number }[]>>>
-= {
-  torah: {
-    1:   { 0:  [{ word: 0, consonant: 0 }] },  // ב of בראשית of Gen 1:1
-    101: { 33: [{ word: 1, consonant: 0 }] },  // נ of נצר of Ex 34:7
-    102: { 5:  [{ word: 6, consonant: 2 }] },  // ר of אחר of Ex 34:14
-    124: { 22: [{ word: 7, consonant: 2 }] },  // ו of גחון of Lev 11:42
-    126: { 27: [{ word: 5, consonant: 3 }] },  // ג of והתגלח of Lev 13:33
-    169: { 37: [{ word: 1, consonant: 0 }] },  // י of יגדל of Num 14:17
-    188: { 9:  [{ word: 7, consonant: 4 }] },  // ן of משפטן of Num 27:5
-    210: { 5:  [{ word: 0, consonant: 2 },     // ע of שמע of Deut 6:4
-                { word: 5, consonant: 2 }] },  // ד of אחד of Deut 6:4
-    239: { 12: [{ word: 4, consonant: 3 }] },  // ל of וישלכם of Deut 29:27
-    242: { 14: [{ word: 0, consonant: 0 }] },  // ה of הליהוה of Deut 32:6
-  },
-  esther: {},
-};
-
-
 // ================
 //  Holiday names
 // ================
@@ -188,30 +157,74 @@ export const ALIYAH_TITLES: Record<Aliyah, string> = {
 };
 
 /**
- * The name of each of the actual books making up a `Book`
+ * Each section of the Tanakh and its `Book`s' titles
  */
-export const BOOK_TITLES: Record<Book, Record<number, string>> = {
-  torah: { 1: 'Genesis', 2: 'Exodus', 3: 'Leviticus',
-           4: 'Numbers', 5: 'Deuteronomy' },
-  esther: { 1: 'Esther' },
-};
+export const SECTION_BOOK_TITLES:
+  [section: string, books: Partial<Record<Book, Record<number, string>>>][]
+= [
+  ['Torah', {
+    torah: { 1: 'Genesis', 2: 'Exodus', 3: 'Leviticus',
+             4: 'Numbers', 5: 'Deuteronomy' },
+  }],
+  ['Nevi’im – Former Prophets', {
+    joshua: { 1: 'Joshua' },
+    judges: { 1: 'Judges' },
+    samuel: { 1: 'I Samuel', 2: "II Samuel" },
+    kings: { 1: 'I Kings', 2: "II Kings" },
+  }],
+  ['Nevi’im – Major Prophets', {
+    isaiah: { 1: 'Isaiah' },
+    jeremiah: { 1: 'Jeremiah' },
+    ezekiel: { 1: 'Ezekiel' },
+  }],
+  ['Nevi’im – Minor Prophets', {
+    hosea: { 1: 'Hosea' },
+    joel: { 1: 'Joel' },
+    amos: { 1: 'Amos' },
+    obadiah: { 1: 'Obadiah' },
+    jonah: { 1: 'Jonah' },
+    micah: { 1: 'Micah' },
+    nahum: { 1: 'Nahum' },
+    habakkuk: { 1: 'Habakkuk' },
+    zephaniah: { 1: 'Zephaniah' },
+    haggai: { 1: 'Haggai' },
+    zechariah: { 1: 'Zechariah' },
+    malachi: { 1: 'Malachi' },
+  }],
+  ['K’tuvim – Poetic Books', {
+    psalms: { 1: 'Psalms' },
+    proverbs: { 1: 'Proverbs' },
+    job: { 1: 'Job' },
+  }],
+  ['K’tuvim – Megillot', {
+    songs: { 1: 'Song of Songs' },
+    ruth: { 1: 'Ruth' },
+    lamentations: { 1: 'Lamentations' },
+    ecclesiastes: { 1: 'Ecclesiastes' },
+    esther: { 1: 'Esther' },
+  }],
+  ['K’tuvim – Other Writings', {
+    daniel: { 1: 'Daniel' },
+    ezra: { 1: 'Ezra' },
+    nehemiah: { 1: 'Nehemiah' },
+    chronicles: { 1: 'I Chronicles', 2: 'II Chronicles' },
+  }],
+];
 
 /**
- * The sections of the Tanakh
+ * The name of each of the actual books making up a `Book`
+ * [GENERATED ENTIRELY BY AI]
  */
-export const bookSections = [
-  'Torah',
-  'Writings - Megillot'
-] as const;
-export type BookSection = typeof bookSections[number];
+export const BOOK_TITLES: Record<Book, Record<number, string>> =
+  Object.assign({}, ...SECTION_BOOK_TITLES.map(([, books]) => books));
 
 /**
  * The section of the Tanakh each `Book` is listed under
+ * [GENERATED ENTIRELY BY AI]
  */
-export const BOOK_SECTIONS: Record<Book, BookSection> = {
-  torah: 'Torah',
-  esther: 'Writings - Megillot',
-};
+export const BOOK_SECTIONS: Record<Book, string> =
+  Object.assign({}, ...SECTION_BOOK_TITLES.map(([section, books]) =>
+    Object.fromEntries(Object.keys(books).map((book) => [book, section]))));
 
 
 // ====================================
@@ -223,13 +236,19 @@ export const PAGE_NAMES: Record<PageType, string> = {
   ketiv: 'Ketiv', kri: 'Kri', tl: 'Transliteration', en: 'English',
 };
 
-/** Where the text of each page type comes from */
-export const PAGE_SOURCES: Record<PageType, string> = {
-  ketiv: 'https://github.com/akivajgordon/tikkun.io#readme',
-  kri: 'https://github.com/akivajgordon/tikkun.io#readme',
-  tl: 'transliterate',
-  en: 'https://git.door43.org/unfoldingWord/en_ult/#readme',
-};
+const TIKKUN_IO = 'https://github.com/akivajgordon/tikkun.io#readme';
+const SEFARIA = 'https://www.sefaria.org/texts/Tanakh';
+
+/** Where the text of each page type comes from, for a given `Book` */
+export function pageSource(type: PageType, book: Book): string {
+  switch (type) {
+    case 'ketiv':
+    case 'kri':
+      return book === 'torah' || book === 'esther' ? TIKKUN_IO : SEFARIA;
+    case 'tl': return 'transliterate';
+    case 'en': return 'https://git.door43.org/unfoldingWord/en_ult/#readme';
+  }
+}
 
 /**
  * The hebcal page of any holiday whose page isn't its own name, or `null` if it

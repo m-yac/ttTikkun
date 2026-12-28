@@ -2,7 +2,6 @@
 //  Finding and enlarging big letters [GENERATED ENTIRELY BY AI]
 // ===============================================================
 
-import { bigLetters } from '../constants';
 import type { PageData } from '../data';
 
 // A Hebrew letter together with any marks (niqqud, taamim, ...) attached to it
@@ -20,7 +19,7 @@ export function countConsonants(text: string): number {
  */
 export function bigConsonants(data: PageData, lineIndex: number,
                               word: number): number[] {
-  return (bigLetters[data.book][data.index]?.[lineIndex] ?? [])
+  return data.lines[lineIndex].bigLetters
            .filter((entry) => entry.word === word)
            .map((entry) => entry.consonant);
 }

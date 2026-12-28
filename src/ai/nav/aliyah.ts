@@ -186,7 +186,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     // Show the new aliyah immediately, since jumping to it takes a moment
     this.ask(portion, aliyah);
     this.jumping = true;
-    void this.book.goTo(to).finally(() => {
+    void this.book.goTo(to, range?.begin).finally(() => {
       this.jumping = false;
       this.update(this.book.currentLine);
     });

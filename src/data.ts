@@ -112,12 +112,18 @@ const VersesEntry = z.object({
  * - Text broken into columns, setuma breaks, and fragments
  * - The list of `VersesEntry`s that this line includes
  * - Whether this line ends in a petucha break
+ * - Any letters which are written big, as the index of their word in the line
+ *   and of their consonant in that word
  */
 export type LineData = z.infer<typeof LineData>;
 const LineData = z.object({
   text: Text,
   verses: z.array(VersesEntry),
   isPetucha: z.boolean(),
+  bigLetters: z.array(z.object({
+    word: z.int().nonnegative(),
+    consonant: z.int().nonnegative(),
+  })).default([]),
 });
 
 /**
@@ -435,6 +441,8 @@ const HolidayAliases = z.partialRecord(z.string(), z.string());
  * - How many pages it has
  * - How many lines a page normally has
  * - Which pages have a different number of lines
+ * - How wide its pages were laid out to be (in em) or `null` if this needs to be
+ * calculated
  * - A mapping from verses to their lines on pages
  * - A mapping from aliyot of parashiyot to their readings
  * - A mapping of triennial pattern names to their patterns
@@ -446,6 +454,7 @@ const BookData = z.object({
   pageCount: z.int().positive(),
   standardNumLines: z.int().positive(),
   variantNumLines: z.record(z.int().positive(), z.int()),
+  pageWidth: z.number().positive().nullable(),
   verseLookup: VerseLookup,
   aliyahLookup: AliyahLookup,
   patterns: Patterns,
@@ -459,9 +468,18 @@ const BookData = z.object({
 // ====================
 
 /**
- * The currently available books
+ * All available books
  */
-export const bookNames = ['torah', 'esther'] as const;
+export const bookNames = [
+  'torah',
+  'joshua', 'judges', 'samuel', 'kings',
+  'isaiah', 'jeremiah', 'ezekiel',
+  'hosea', 'joel', 'amos', 'obadiah', 'jonah', 'micah', 'nahum', 'habakkuk',
+  'zephaniah', 'haggai', 'zechariah', 'malachi',
+  'psalms', 'proverbs', 'job',
+  'songs', 'ruth', 'lamentations', 'ecclesiastes', 'esther',
+  'daniel', 'ezra', 'nehemiah', 'chronicles',
+] as const;
 export type Book = typeof bookNames[number];
 
 /**
@@ -498,11 +516,9 @@ export async function loadBook(book: Book): Promise<BookData> {
  * Load the `BookData` for all available books
  */
 export async function loadBooks(): Promise<Record<Book, BookData>> {
-  const books = {} as Record<Book, BookData>;
-  for (const book of bookNames) {
-    books[book] = await loadBook(book);
-  }
-  return books;
+  const books = await Promise.all(bookNames.map(loadBook));
+  return Object.fromEntries(books.map((data) => [data.book, data])) as
+    Record<Book, BookData>;
 }
 
 /**

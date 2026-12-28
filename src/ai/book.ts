@@ -198,6 +198,13 @@ export class TikkunBook {
   /** The aliyah being read - everything else is dimmed */
   private aliyah: VerseRange | null = null;
 
+  /**
+   * The verse last jumped to, and the line that was at our center once we got
+   * there, or `null` if we haven't yet (see `currentVerse`)
+   */
+  private jumpedTo: { verse: VerseRef, settledAt: Position | null } | null =
+    null;
+
   /** Which line to keep in place, during a `goTo` or a resize */
   private anchor: Anchor | null = null;
   /** Our size as of the last scroll correction (see `onBoxResize`) */
@@ -232,6 +239,8 @@ export class TikkunBook {
   /** Replace every page with placeholders for the pages of `data` */
   private showBook(data: BookData) {
     this.shown = data;
+    // Only a standard layout has any page divisions to show
+    this.element.classList.toggle('is-continuous', data.pageWidth !== null);
     this.verseLines = verseLines(data);
     this.slots = [];
     for (let pageIndex = 1; pageIndex <= data.pageCount; pageIndex++) {
@@ -254,9 +263,20 @@ export class TikkunBook {
 
   /**
    * Scroll to the given line, centering it vertically, after switching to its
-   * book if a different one is shown
+   * book if a different one is shown. If `verse` is given, it's what is said to
+   * be the current verse until we're scrolled away from there.
    */
-  async goTo({ book, page, line }: Position) {
+  async goTo(at: Position, verse: VerseRef | null = null) {
+    const jumpedTo = verse === null ? null : { verse, settledAt: null };
+    this.jumpedTo = jumpedTo;
+    await this.scrollTo(at);
+    // Unless we were asked to go somewhere else in the meantime
+    if (this.jumpedTo === jumpedTo && verse !== null) {
+      this.jumpedTo = { verse, settledAt: this.currentLine };
+    }
+  }
+
+  private async scrollTo({ book, page, line }: Position) {
     // Our current size doesn't need to be corrected for (see `onBoxResize`)
     this.placedHeight = this.element.clientHeight;
     this.anchor = null;
@@ -328,9 +348,23 @@ export class TikkunBook {
              line: Math.min(lines - 1, Math.max(0, line)) };
   }
 
-  /** The first verse on a line, or the last before it if there is none */
-  verseAt(at: Position): VerseRef | null {
-    return verseOnLine(this.verseLines, at);
+  /**
+   * The verse being read: the one last jumped to, if we haven't scrolled since,
+   * and otherwise the first on the current line, or the last before it if there
+   * is none. These can differ since a verse can begin partway through a line, or
+   * too close to the start or end of the book for its line to be centered.
+   */
+  get currentVerse(): VerseRef | null {
+    const at = this.currentLine;
+    if (this.jumpedTo !== null) {
+      const { verse, settledAt } = this.jumpedTo;
+      if (settledAt === null ||
+          (at !== null && at.book === settledAt.book &&
+           at.page === settledAt.page && at.line === settledAt.line)) {
+        return verse;
+      }
+    }
+    return at && verseOnLine(this.verseLines, at);
   }
 
   /**
@@ -452,7 +486,8 @@ export class TikkunBook {
     if (this.slots[slot.pageIndex - 1] !== slot) { return null; }
     // `goTo` and `fill` can both be waiting on the same page
     if (slot.page !== null) { return slot.page; }
-    const page = new TikkunPage(pageData, this.translit);
+    const page = new TikkunPage(pageData, this.translit,
+                                this.shown.pageWidth);
     page.aliyah = this.aliyah;
 
     this.changeHeightOf(slot, () => {

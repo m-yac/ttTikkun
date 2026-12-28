@@ -130,7 +130,9 @@ MAFTIR = 'M'
 MEGILLAH = 'G'
 
 # The name hebcal gives each scroll which is read as a megillah
-MEGILLOT = { 'esther': 'Esther' }
+MEGILLOT = { 'songs': 'Song of Songs', 'ruth': 'Ruth',
+             'lamentations': 'Lamentations', 'ecclesiastes': 'Ecclesiastes',
+             'esther': 'Esther' }
 
 # The readings hebcal lists as one which are read as several here, each given
 # as the key hebcal files it under and the name each of the maftirim it offers
@@ -207,13 +209,20 @@ def holiday_readings():
 
 def megillah_readings(scroll):
     """Every holiday `scroll` is read on as a megillah, under the key hebcal
-    files it under, each a single aliyah which is the whole of the scroll."""
+    files it under -- or, for a reading which is split up by its maftir, under
+    each of the names it's split into (see `MAFTIR_CHOICES`). Each is a single
+    aliyah which is the whole of the scroll, and most scrolls have none."""
+    if scroll not in MEGILLOT:
+        return {}
     name = MEGILLOT[scroll]
+    split = { choice['key']: choice['maftirim'].values()
+              for choice in MAFTIR_CHOICES }
     _, *num_verses = load(leyning_p / 'numverses.json')[name]
     whole = { 'k': 1, 'b': '1:1', 'e': f'{len(num_verses)}:{num_verses[-1]}' }
-    return { key: { MEGILLAH: whole }
+    return { name_of_day: { MEGILLAH: whole }
              for key, reading in load(leyning_p / 'holiday-readings.json').items()
-             if reading.get('megillah') == name and not reading.get('il') }
+             if reading.get('megillah') == name and not reading.get('il')
+             for name_of_day in split.get(key, [key]) }
 
 
 def holiday_aliases(readings):
@@ -303,7 +312,7 @@ def lookups(scroll):
     book file alongside the verse lookup they were placed with.
 
     Only the Torah is read in parashiyot, and every other scroll is only read
-    as a megillah.
+    as a megillah, if at all.
     """
     if scroll != 'torah':
         return { 'aliyahLookup': {}, 'patterns': {},

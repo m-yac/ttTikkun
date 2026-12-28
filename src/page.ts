@@ -161,8 +161,9 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
       word.append(...withBigLetters(text, big));
       // Syllabifying is slow, so don't until there's something to match
       onceSyllabified.push(() => {
-        const syls = syllabifyKetiv(
-          text, syllabifyText(plainKri(he).text, translit));
+        const read = plainKri(he).text;
+        if (read.trim() === '') { return; }
+        const syls = syllabifyKetiv(text, syllabifyText(read, translit));
         if (syls === null) { return; }
         word.replaceChildren(...makeWord(key, syls, { big }).childNodes);
       });
@@ -176,6 +177,8 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
     onPart: (args, translit) => wordElements(args, false, ({ key, he }, big) => {
       const { text, after } = plainKri(he);
+      // A word which is written but not read
+      if (text.trim() === '') { return null; }
       const { heSyls, heSeps } = syllabifyText(text, translit);
       return makeWord(key, heSyls,
                       { seps: heSeps, big, outsideBox: after?.length });
@@ -188,6 +191,7 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
     onPart: (args, translit) => wordElements(args, true, ({ key, he }, _, isFirstWord) => {
       const { text, after } = plainKri(he);
+      if (text.trim() === '') { return null; }
       const { tlSyls, tlSeps, tlStressed } = syllabifyText(text, translit);
       if (tlSyls.join('') === '') { return null; }
       return makeWord(key, tlSyls, {
@@ -277,6 +281,10 @@ class Page extends PageElement<HTMLDivElement> {
       this.pageTable.getBoundingClientRect().width);
   }
 
+  get fontSize(): number {
+    return parseFloat(getComputedStyle(this.element).fontSize);
+  }
+
   set width(width: number) {
     this.pageTable.style.width = `${width}px`;
   }
@@ -305,6 +313,7 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
   readonly element: HTMLDivElement;
   readonly data: PageData;
   private readonly translit: Transliteration;
+  private readonly layoutWidth: number | null;
   // Each type of page is only built once it's needed
   private readonly pages: Partial<Record<PageType, Page>> = {};
 
@@ -315,10 +324,12 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
   private unscaled: { width: number, height: number } | null = null;
   private _aliyah: VerseRange | null = null;
 
-  constructor(data: PageData, translit: Transliteration) {
+  constructor(data: PageData, translit: Transliteration,
+              layoutWidth: number | null) {
     super();
     this.data = data;
     this.translit = translit;
+    this.layoutWidth = layoutWidth;
     this.element = document.createElement('div');
     this.element.classList.add('tikkun-page');
     this.element.dataset.index = String(data.index);
@@ -344,7 +355,9 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
 
   ensureNoLineWraps(): void {
     // This never changes, so only ever needs to be computed once
-    this.ketivWidth ??= this.page('ketiv').width;
+    this.ketivWidth ??= Math.max(
+      this.page('ketiv').width,
+      (this.layoutWidth ?? 0) * this.page('ketiv').fontSize);
     for (const type of [this.left, this.right]) {
       // The result of calling ensureNoLineWraps never changes, so only ever
       // needs to be called once per page type

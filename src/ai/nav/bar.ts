@@ -2,7 +2,8 @@
 //  The bottom nav bar [GENERATED ENTIRELY BY AI]
 // ===============================================
 
-import { PAGE_NAMES, PAGE_SOURCES } from "../../constants";
+import { PAGE_NAMES, pageSource } from "../../constants";
+import type { Book } from "../../data";
 import type { Position, TikkunBook } from "../book";
 import { pageTypes, type PageType, pageAttrs } from "../../page";
 import type { Transliteration } from "../../transliteration";
@@ -77,12 +78,12 @@ class PageChoice {
    * Update which page is shown on this side, and disable the button for the
    * page shown on the other side
    */
-  update(shown: PageType, other: PageType) {
+  update(shown: PageType, other: PageType, book: Book) {
     for (const type of pageTypes) {
       this.inputs[type].checked = type === shown;
       this.inputs[type].disabled = type === other;
     }
-    this.source.update(PAGE_SOURCES[shown], `${PAGE_NAMES[shown]} source`);
+    this.source.update(pageSource(shown, book), `${PAGE_NAMES[shown]} source`);
   }
 }
 
@@ -167,10 +168,10 @@ export class NavBar {
   }
 
   private update() {
-    const { leftPage, rightPage, currentLine } = this.book;
-    this.left.update(leftPage, rightPage);
-    this.right.update(rightPage, leftPage);
-    this.verse.update(currentLine && this.book.verseAt(currentLine));
+    const { leftPage, rightPage, currentLine, data } = this.book;
+    this.left.update(leftPage, rightPage, data.book);
+    this.right.update(rightPage, leftPage, data.book);
+    this.verse.update(this.book.currentVerse);
     this.aliyah.update(currentLine);
   }
 }

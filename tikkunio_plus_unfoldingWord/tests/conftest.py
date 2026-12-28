@@ -10,7 +10,8 @@ against sources that move under us, since unfoldingWord edits the ULT in place
 
 import pytest
 
-from tikkunio_plus_unfoldingWord.main import main, src_p, ult_p, uhb_p
+from tikkunio_plus_unfoldingWord.main import main, src_p
+from tikkunio_plus_unfoldingWord.unfolding_word import ult_p, uhb_p
 
 # How the build went, kept across the session: it can only run once, since it
 # accumulates into module-level state as it goes.
@@ -22,7 +23,7 @@ def build():
     """Build the data, and report what came of it rather than raising: it is
     test_combine.py's job to fail over a build that didn't run."""
     if len(outcome) == 0:
-        for path, fix in [(ult_p, "poetry run pull-clean-ult"),
+        for path, fix in [(ult_p, "git submodule update --init"),
                           (uhb_p, "git submodule update --init"),
                           (src_p, "git submodule update --init")]:
             if not path.exists():

@@ -7,11 +7,12 @@ only have gone on to fail over missing pages stand aside.
 """
 
 from tikkunio_plus_unfoldingWord.main import data_p
+from tikkunio_plus_unfoldingWord.scrolls import all_scrolls
 
 
 def test_combine_builds_the_data(build):
     if build is not None:
         raise build
-    for scroll in ['torah', 'esther']:
+    for scroll in all_scrolls:
         assert (data_p / 'pages' / scroll / '1.json').exists()
         assert (data_p / 'books' / f'{scroll}.json').exists()

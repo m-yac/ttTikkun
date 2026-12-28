@@ -6,8 +6,8 @@ The ULT marks up its English with `\\zaln-s` milestones naming a Hebrew word by
 word in this verse". Resolving those against the UHB is the same work whether
 you want the data or only want to know the file is sound, so `parse` does both:
 it returns the aligned entries, and raises Problem the moment the ULT and the
-UHB disagree. `main.py` reads books already known to parse, where a problem is a
-real error; `pull_clean_ult.py` searches history for books that do.
+UHB disagree. `parse_loosely`, which `unfolding_word.py` uses, instead repairs
+whichever alignments it can and reports them.
 
 Nothing here knows about tikkun.io. Alignments resolve to indices into the
 verse's UHB word list and the caller maps those onto whatever it needs.
@@ -15,6 +15,8 @@ verse's UHB word list and the caller maps those onto whatever it needs.
 import re
 import unicodedata
 from functools import cache, reduce
+
+from .repair_links import repair
 
 # Problem kinds
 OCCURRENCE_OUT_OF_BOUNDS = 'occurrence-out-of-bounds'
@@ -221,6 +223,16 @@ def parse_ult(s):
     return verses
 
 
+def words_of_verse(uhb, c, v):
+    """The UHB words that a ULT verse is aligned to"""
+    uhb_words = uhb.get((c, v), [])
+    if v == 0 and len(uhb_words) == 0:
+        # No separate superscription in the UHB: it folded those words into
+        # verse 1 (e.g. Psalm 90).
+        uhb_words = uhb.get((c, 1), [])
+    return uhb_words
+
+
 def align(verses, uhb):
     """Resolve what `parse_ult` returned against what `parse_uhb` did, yielding
     (entry, indices into its verse's UHB words). Raises Problem at the first
@@ -229,13 +241,67 @@ def align(verses, uhb):
         if len(words) == 0:
             continue
         c, v = words[0]["c"], words[0]["v"]
-        uhb_words = uhb.get((c, v), [])
-        if v == 0 and len(uhb_words) == 0:
-            # No separate superscription in the UHB: it folded those words into
-            # verse 1 (e.g. Psalm 90).
-            uhb_words = uhb.get((c, 1), [])
+        uhb_words = words_of_verse(uhb, c, v)
         for entry in words:
             yield entry, resolve(entry, uhb_words)
+
+
+def align_loosely(verses, uhb):
+    """As `align`, but if a link to a Hebrew word can't be resolved, either
+    repair it (see `repair_links.py`) or leave it out. Yields (entry, indices,
+    broken), where each of `broken` is a dict saying what was wrong with a link
+    and which word it is linked to instead, if any."""
+    for words in verses:
+        if len(words) == 0:
+            continue
+        uhb_words = words_of_verse(uhb, words[0]["c"], words[0]["v"])
+        # The index each link of each entry resolves to, or the Problem with it
+        found = []
+        for entry in words:
+            found.append([])
+            for link in entry["he"]:
+                try:
+                    found[-1] += resolve({ **entry, "he": [link] }, uhb_words)
+                except Problem as problem:
+                    found[-1].append(problem)
+
+        problems = [ (n, k) for n, links in enumerate(found)
+                     for k, link in enumerate(links) if isinstance(link, Problem) ]
+        repaired = repair([ (words[n]["he"][k][0], n) for n, k in problems ],
+                          [ [ i for i in links if not isinstance(i, Problem) ]
+                            for links in found ],
+                          uhb_words) if problems else {}
+        broken = [ [] for _ in words ]
+        for at, (n, k) in enumerate(problems):
+            i = repaired.get(at)
+            broken[n].append({
+                "verse": f'{words[n]["c"]}:{words[n]["v"]}',
+                "en": words[n]["en"],
+                "he": words[n]["he"][k][0].replace('\u2060', ''),
+                "problem": found[n][k].detail.replace('\\u2060', ''),
+                # Counting from 1, as the words of a verse can repeat
+                "linkedTo": None if i is None else
+                    f"{uhb_words[i].replace(chr(0x2060), '')} (word {i + 1})" })
+            found[n][k] = i
+        for entry, links, in_entry in zip(words, found, broken):
+            yield (entry, list(dict.fromkeys(i for i in links if i is not None)),
+                   in_entry)
+
+
+def parse_loosely(ult_text, uhb_text):
+    """As `parse`, but as in `align_loosely`, returning (verses, broken)"""
+    verses, broken = parse_ult(ult_text), []
+    for entry, he, in_entry in list(align_loosely(verses, parse_uhb(uhb_text))):
+        entry["he"] = he
+        broken += in_entry
+    return verses, broken
+
+
+def missing_verses(verses, uhb):
+    """The verses of the UHB which a parsed ULT book has nothing aligned to"""
+    found = { (words[0]["c"], words[0]["v"]) for words in verses if words }
+    return [ verse for verse, words in uhb.items()
+             if len(words) > 0 and verse not in found ]
 
 
 def parse(ult_text, uhb_text):

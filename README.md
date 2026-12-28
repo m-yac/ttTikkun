@@ -3,7 +3,8 @@
 An online [<ins>Tikkun</ins>](https://en.wikipedia.org/wiki/Tikkun_(book)) with <ins>t</ins>ransliteration and <ins>t</ins>ranslation!
 
 At its heart, this project is just a very careful combination of the following excellent sources:
-- [tikkun.io](https://github.com/akivajgordon/tikkun.io#readme) for the Hebrew text and its layout
+- [tikkun.io](https://github.com/akivajgordon/tikkun.io#readme) for the Hebrew text of the Torah and Esther, and its layout
+- [Miqra according to the Masorah](https://he.wikisource.org/wiki/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94) via [Sefaria](https://www.sefaria.org/texts/Tanakh) for the Hebrew text of every other book, and for special sizing of letters
 - [havarotjs](https://github.com/charlesLoder/havarotjs#readme) for generating the [custom transliteration](https://www.yacavone.net/ttTikkun/transliterate)
 - The [unfoldingWord Literal Text](https://git.door43.org/unfoldingWord/en_ult.git) for the English translation
 - [hebcal-leyning](https://github.com/hebcal/hebcal-leyning#readme) and [hebcal-triennial](https://github.com/hebcal/hebcal-triennial#readme) for the weekly and holiday readings
@@ -38,13 +39,15 @@ $ poetry install
 
 ### Usage
 
-Unless the goal is just to test a change in the main combine script, first run:
+To update every source besides Sefaria to its latest version, run:
 ```
 $ git submodule update --init --remote
-$ poetry run pull-clean-ult
 ```
 
-You can see a summary of the results in [`textSources/en_ult_clean/README.md`](textSources/en_ult_clean/README.md).
+To update the text from Sefaria in `textSources/sefaria`, run:
+```
+$ poetry run pull-sefaria
+```
 
 Then run the following to re-generate `src/data`:
 ```

@@ -1,0 +1,95 @@
+"""Build everything about a scroll which tikkun.io doesn't have: its pages, laid
+out by `layout.py`, and the translation of each of their words.
+"""
+
+from dataclasses import dataclass
+
+from . import miqra
+from .layout import lay_out
+from .match_words import match
+from .scrolls import sefaria_books
+from .text import clean_english, ktiv
+from .unfolding_word import read_uhb, read_ult
+from .usfm import parse_uhb
+
+
+@dataclass
+class Built:
+    """All as `main.py` has them for the Torah, with one item of `ult`, `refs`,
+    and `frags` for each verse of the translation"""
+    pages: list
+    lookup: dict
+    # The entries of each verse
+    ult: list
+    # The ref to each word a verse translates, and the fragment holding it
+    refs: dict
+    frags: dict
+    # Anything repaired in or missing from the translation, to be printed
+    notes: list
+
+
+def verse_words(uhb, c, v):
+    """The (chapter, verse) whose words a ULT verse is aligned to - where some
+    psalms' superscriptions are part of their first verse (see `usfm.align`)"""
+    return (c, 1) if v == 0 and len(uhb.get((c, 0), [])) == 0 else (c, v)
+
+
+def translate(fnm, words, omitted):
+    """The translation of a book, given its Hebrew: for each verse, its entries
+    and the indices into `words` of the words it translates, where the "he" of
+    each entry is some of those indices. Also returns anything to note."""
+    verses, notes = read_ult(fnm)
+    uhb = parse_uhb(read_uhb(fnm))
+
+    uhb_words = [ (verse, i, ktiv(word).strip())
+                  for verse, in_verse in uhb.items() if verse not in omitted
+                  for i, word in enumerate(in_verse) ]
+    matched = match([ (word.ktiv, word.kri) for word in words ],
+                    [ word for _, _, word in uhb_words ])
+    ours = {}
+    for (verse, i, _), indices in zip(uhb_words, matched):
+        ours.setdefault(verse, {})[i] = indices
+
+    translated, last_verse = [], None
+    for entries in verses:
+        if len(entries) == 0:
+            continue
+        verse = verse_words(uhb, entries[0]["c"], entries[0]["v"])
+        in_verse = ours.get(verse, {})
+        indices = sorted({ i for found in in_verse.values() for i in found })
+        if len(indices) == 0:
+            notes.append(f'{fnm}: leaving out the translation of {verse[0]}:'
+                         f'{verse[1]}, which the Sefaria text does not have')
+            continue
+        for entry in entries:
+            entry["en"] = clean_english(entry["en"])
+            entry["he"] = list(dict.fromkeys(
+                i for j in entry["he"] for i in in_verse[j]))
+        if verse == last_verse:
+            translated[-1][0].extend(entries)
+        else:
+            translated.append((entries, indices))
+        last_verse = verse
+    return translated, notes
+
+
+def build(scroll):
+    words, translated, notes = [], [], []
+    for number, (fnm, title) in enumerate(sefaria_books[scroll], 1):
+        in_book, omitted = miqra.read_book(number, title)
+        in_ult, new_notes = translate(fnm, in_book, omitted)
+        notes += new_notes
+        for entries, indices in in_ult:
+            offset = len(words)
+            for entry in entries:
+                entry["he"] = [ i + offset for i in entry["he"] ]
+            translated.append((entries, [ i + offset for i in indices ]))
+        words += in_book
+
+    pages, lookup, places = lay_out(words)
+    ult = [ entries for entries, _ in translated ]
+    refs = { n: { i: places[i][1] for i in indices }
+             for n, (_, indices) in enumerate(translated) }
+    frags = { n: { i: (places[i][0], places[i][1][:3]) for i in indices }
+              for n, (_, indices) in enumerate(translated) }
+    return Built(pages, lookup, ult, refs, frags, notes)

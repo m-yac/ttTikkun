@@ -5,13 +5,24 @@
 import { Text as HavarotjsText, type SylOpts } from 'havarotjs';
 import type { Word } from 'havarotjs/word';
 import { groupingOf } from '../accents';
-import { loadPage, lookupVerseRef, type BookData, type LineData, type Part,
+import { loadPage, lookupVerseRef, type Book, type BookData, type LineData, type Part,
          type VerseRef } from '../data';
 import { Highlighter, onHover, type HighlightText } from './highlight';
 import { verseKey } from '../tikkun';
 import { piecesOf, plainKri, wordKey } from './wordKeys';
 import type { TikkunBook } from './book';
 import type { Transliteration } from '../transliteration';
+
+/**
+ * Whether a verse uses the accents only found in Psalms, Proverbs, and Job -
+ * except for the narrative at the beginning and end of Job
+ */
+function isPoetic(book: Book, verse: VerseRef): boolean {
+  if (book !== 'job') { return book === 'psalms' || book === 'proverbs'; }
+  const key = verseKey(verse);
+  return key >= verseKey({ book: 1, chapter: 3, verse: 2 }) &&
+         key <= verseKey({ book: 1, chapter: 42, verse: 6 });
+}
 
 function partsOf(line: LineData): Part[] {
   return line.text.columns.flat(2);
@@ -38,8 +49,10 @@ async function loadVerseText(
 
       part.he.forEach((he, i) => {
         for (const piece of piecesOf(he, wordKey(page, line, partIndex, i))) {
-          for (const word of
-               new HavarotjsText(plainKri(piece.he).text, opts).words) {
+          const { text } = plainKri(piece.he);
+          // A word which is written but not read
+          if (text.trim() === '') { continue; }
+          for (const word of new HavarotjsText(text, opts).words) {
             if (word.text.trim() === '') { continue; }
             words.push(word);
             keys.push(piece.key);
@@ -66,7 +79,8 @@ async function loadVerseText(
       });
     });
   }
-  return { grouping: groupingOf(words), keys, chunks };
+  return { grouping: groupingOf(words, isPoetic(data.book, verse)), keys,
+           chunks };
 }
 
 /** Highlight the text of a book when it is hovered */

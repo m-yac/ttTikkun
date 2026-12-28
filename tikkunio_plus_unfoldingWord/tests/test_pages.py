@@ -4,23 +4,33 @@ These read the pages the `built` fixture just wrote -- see conftest.py.
 """
 
 import json
+import re
+from functools import cache
 
 from tikkunio_plus_unfoldingWord.aliyot import (holiday_readings,
                                                 megillah_readings,
                                                 parashah_divisions)
 from tikkunio_plus_unfoldingWord.main import data_p as data_p, ult_data
+from tikkunio_plus_unfoldingWord.miqra import read_book
+from tikkunio_plus_unfoldingWord.layout import page_width
+from tikkunio_plus_unfoldingWord.scrolls import (all_scrolls, sefaria_books,
+                                                 tikkun_io_books)
+from tikkunio_plus_unfoldingWord.text import heFont, ktiv, text_width
 
 import pytest
 
-scrolls = ['torah', 'esther']
+scrolls = all_scrolls
 
 
+# Only read once each, as nothing here changes them
+@cache
 def book_data(scroll):
     """What the build wrote about the scroll itself: its page count, its line
     counts, and its lookups."""
     with (data_p / 'books' / f'{scroll}.json').open() as f:
         return json.load(f)
 
+@cache
 def pages(scroll):
     """Every page's lines, read back out of the array-like object each page is
     written as."""
@@ -306,3 +316,46 @@ def test_the_decalogue_reads_its_four_commandments_as_one_verse(built):
         # verse, not one verse each.
         assert [ sub["verseIndex"] for sub in parts(line) ][-2:] == \
                [len(line["verses"])-1, len(line["verses"])-1]
+
+
+@pytest.mark.parametrize('scroll', sefaria_books)
+def test_every_word_from_sefaria_is_laid_out_once_in_order(built, scroll):
+    want = [ (word.verse, word.text)
+             for number, (_, title) in enumerate(sefaria_books[scroll], 1)
+             for word in read_book(number, title)[0] ]
+    got = []
+    for _, line, sub in fragments(scroll):
+        verse = line["verses"][sub["verseIndex"]]
+        got += [ ((verse["book"], verse["chapter"], verse["verse"]),
+                  re.sub(r'^[\s׀׆]+|[\s׀]+$', '', word)) for word in sub["he"] ]
+    assert got == want
+
+
+@pytest.mark.parametrize('scroll', sefaria_books)
+def test_no_line_is_wider_than_the_page(built, scroll):
+    assert book_data(scroll)["pageWidth"] == page_width()
+    for page, lines in enumerate(pages(scroll), 1):
+        for line_num, line in enumerate(lines):
+            [column] = line["text"]
+            text = ' '.join(''.join(word for part in fragment
+                                    for word in part["he"])
+                            for fragment in column)
+            width = text_width(heFont, ktiv(text).strip(), heFont)
+            assert width <= page_width() + 1e-6, (page, line_num)
+
+
+@pytest.mark.parametrize('scroll', scrolls)
+def test_big_letters_are_the_ones_in_the_sefaria_text(built, scroll):
+    books = { **tikkun_io_books, **sefaria_books }[scroll]
+    want = [ (word.verse[0], word.ktiv[consonant])
+             for number, (_, title) in enumerate(books, 1)
+             for word in read_book(number, title)[0] for consonant in word.big ]
+    got = []
+    for lines in pages(scroll):
+        for line in lines:
+            words = [ (line["verses"][part["verseIndex"]]["book"], word)
+                      for part in parts(line) for word in part["he"] ]
+            for big in line.get("bigLetters", []):
+                book, word = words[big["word"]]
+                got.append((book, ktiv(word).strip()[big["consonant"]]))
+    assert got == want
