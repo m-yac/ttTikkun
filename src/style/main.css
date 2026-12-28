@@ -209,13 +209,15 @@ body {
 .big {
   display: inline-block;
   font-size: larger;
+  /* Don't let big letters push down the rest of the line */
+  line-height: 0;
 }
 .ketiv .big {
   font-size: 1.6em;
-  transform: translateY(0.04em);
+  transform: translateY(0.165em);
 }
 .kri .big {
-  transform: translateY(0.02em);
+  transform: translateY(0.087em);
 }
 
 .ketiv-kri {
