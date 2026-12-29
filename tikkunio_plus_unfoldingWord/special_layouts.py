@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, replace
 import re
 
 from .layout import SPACE, word_width
-from .miqra import PETUCHA, Word
+from .miqra import PETUCHA, SETUMA, Word
 
 # The words of each fragment of each column of a line, as in `layout.Line`
 Row = list[list[list[Word]]]
@@ -36,6 +36,9 @@ class Passage:
     mam_rows: dict[int, list[str]] | None = field(default=None, kw_only=True)
     # Whether MAM has no special layout here at all, only running text with gaps
     not_in_mam: bool = field(default=False, kw_only=True)
+    # How the gaps MAM has tags for relate to our rows, if they aren't the gaps within
+    # our rows
+    tags: str | None = field(default=None, kw_only=True)
 
 
 @dataclass
@@ -45,16 +48,22 @@ class SpecialLayout(Passage):
     rows: Callable[[list[Word]], list[Row]]
     # Whether this is all on one page, however long, with nothing else on it. This is
     # for one whose rows may be wider than the lines around it, since the site sizes
-    # each page by itself.
+    # each page by itself. If the rows start partway through the first verse, the page
+    # starts with the line which has the start of that verse.
     own_page: bool = False
     # Whether a petucha before the first row leaves a whole line empty, as for a song.
-    # This is not for a list which is part of the text around it.
+    # This is not for a list which is part of the text around it. (One after any row
+    # always does, as otherwise nothing would show that it's there.)
     space_before: bool = True
     # Where the first row starts, if not at the start of the first verse, as a number
     # of words after it, or before it if negative
     offset: int = 0
+    # How many words at the end of the last verse aren't part of the rows
+    leave_out: int = 0
     # The verses where MAM's tag for the only gap within the verse is one word too early
     late_gaps: list[tuple[int, int, int]] = field(default_factory=list)
+    # The verses whose only zaqef is treated as a gap, though there isn't one there
+    gaps_at_zaqef: list[tuple[int, int, int]] = field(default_factory=list)
 
     def find(self, words):
         """Where this starts in the words of its scroll, and its rows"""
@@ -63,7 +72,7 @@ class SpecialLayout(Passage):
         if len(inside) == 0:
             raise Exception(f'there is nothing from {self.first} to {self.last}')
         start = inside[0] + self.offset
-        words = words[start:inside[-1]+1]
+        words = words[start:inside[-1]+1-self.leave_out]
         for verse in self.late_gaps:
             # A gap after the last word of the verse isn't within it
             [i] = [ i for i, (word, after) in enumerate(zip(words, words[1:]))
@@ -71,6 +80,10 @@ class SpecialLayout(Passage):
             # These are copies, so that this can be called again on the same words
             words[i:i+2] = [ replace(words[i], gap=None),
                              replace(words[i+1], gap=words[i].gap) ]
+        for verse in self.gaps_at_zaqef:
+            [i] = [ i for i, word in enumerate(words) if word.verse == verse and
+                    re.search('[\u0594\u0595]', word.text) ]
+            words[i] = replace(words[i], gap=SETUMA)
         return start, self.rows(words)
 
 
@@ -106,6 +119,52 @@ def number_after_each_gap(words):
                 end += 1
             rows.append([[words[start:i+1], words[i+1:end]]])
             start = end
+    return rows
+
+
+def ends_entry(word):
+    """Whether an entry of a list of names ends with this word: at a gap, or at an
+    etnahta or the end of a verse, where there may be no gap between two entries"""
+    return word.gap is not None or '\u0591' in word.text or '\u05c3' in word.text
+
+
+def names_end(entry):
+    """How many words of an entry are the names it starts with. A name is one word, along
+    with any it's joined to by a maqaf, or two if the first is בני, "the sons of". But if
+    there's only one more word, as in II Samuel 23:36, בני is a name itself. Any words
+    right after a name which start with "and" are more names."""
+    end = 2 if entry[0].ktiv == 'בני' and len(entry) > 2 else 1
+    while end < len(entry) and (entry[end-1].text.endswith('־') or
+                                entry[end].ktiv.startswith('ו')):
+        end += 1
+    return end
+
+
+def name_then_rest(words):
+    """Rows of two columns, one for each entry of a list: the name or names it starts
+    with, then the rest of it.
+
+    A single word after a gap isn't an entry, so is part of the one before it, as with
+    התקועי in II Samuel 23:26. If an entry is only names, the whole next entry goes in its
+    second column, so that the gap between the two is the one within the row. This is only
+    I Chronicles 11:47, where Eliel and Obed are the only ones not described at all."""
+    entries, start = [], 0
+    for i, word in enumerate(words):
+        if ends_entry(word) or i + 1 == len(words):
+            entry = words[start:i+1]
+            if len(entry) == 1 and entries:
+                entries[-1] += entry
+            else:
+                entries.append(entry)
+            start = i + 1
+
+    rows, entries = [], iter(entries)
+    for entry in entries:
+        end = names_end(entry)
+        rest = entry[end:] or next(entries, None)
+        if rest is None:
+            raise Exception(f'the entry ending in {entry[-1].verse} is only names')
+        rows.append([[entry[:end]], [rest]])
     return rows
 
 
@@ -250,6 +309,16 @@ special_layouts = {
                       row_ends='Since each gap in the main layout is followed by a single word, we end each row one word after its gap, which gives the same rows.'),
     ],
     'chronicles': [
+        # David's warriors again, after the heading וגבורי החילים. This has its own page
+        # since 11:42 is wider than the lines around it.
+        SpecialLayout((1, 11, 26), (1, 11, 47), '',
+                      'Two columns (not justified), with the name or names of each entry in the first, and the rest of it in the second',
+                      name_then_rest, own_page=True, offset=2,
+                      gaps_at_zaqef=[(1, 11, 36), (1, 11, 43), (1, 11, 45), (1, 11, 46)],
+                      not_in_mam=True,
+                      differences='The Aleppo Codex ([p. 14](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=14), [p. 15](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=15)) instead has the end of one entry at the start of most lines and the next name at the end, less regularly toward the end of the list. The Leningrad Codex ([334b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_334b.jpg)) has mostly running text with gaps. Ours has one row for each entry, and not the rows of either.',
+                      tags='MAM has tags for the gaps between entries, each of which ends one of our rows, but none for the space after each name.',
+                      row_ends='The exception is the gap after ועובד in 11:47, which is within a row, since the two names before it have nothing else after them. We also end a row at the etnachta of 11:39, the end of 11:46, and the zaqefs of 11:36, 11:43, 11:45, and 11:46, where another person is named but there is no gap.'),
         # The song of Asaph, with its rows divided as in the Aleppo Codex. From 16:29
         # on, each verse starts in the second column.
         SpecialLayout((1, 16, 8), (1, 16, 36), "Asaph's song",
@@ -310,5 +379,13 @@ special_layouts = {
                       'Two columns (not justified)',
                       narrow_columns, own_page=True,
                       differences=f'MAM\'s main layout has the 47 rows of the Aleppo Codex ([p. 31](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=31), [p. 32](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=32)). Ours starts with the same columns, but any column wider than {MAX_COLUMN_WIDTH}em is divided at its strongest accent, and then all of them are laid out again in order. This is inspired by the more tightly laid out Cairo Codex ([p. 163](https://he.wikisource.org/w/index.php?title=%D7%A7%D7%95%D7%91%D7%A5:Cairo-codex-nevi%27im.pdf&page=163)).'),
+        # David's warriors, from Asahel to Uriah, one entry to a row. The total, the last
+        # three words, is left out.
+        SpecialLayout((2, 23, 24), (2, 23, 39), '',
+                      'Two columns (not justified), with each name in the first, and the rest of its entry in the second',
+                      name_then_rest, leave_out=3, not_in_mam=True,
+                      differences='The Aleppo Codex ([p. 33](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=33), [p. 34](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=34)) instead has the end of one entry at the start of each line and the next name at the end. The Leningrad Codex ([183a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_183a.jpg), [183b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_183b.jpg)) has running text with gaps. Ours has one row for each entry, and not the rows of either.',
+                      tags='MAM has tags for the gaps between entries, each of which ends one of our rows, but none for the space after each name.',
+                      row_ends='The exception is the gap before התקועי in 23:26, which is within an entry, so is only a space in ours. MAM notes that it is in the Aleppo Codex but not the Leningrad Codex. We also end a row at the etnachta of 23:24, where MAM notes that the Leningrad Codex has a gap but the Aleppo Codex does not. The total at the end of 23:39 starts a line of ordinary text.'),
     ],
 }

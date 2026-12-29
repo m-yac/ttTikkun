@@ -183,7 +183,11 @@ def own_lines(words, specials=()):
         start, rows = special.find(words)
         lines += text_lines(words[at:start], before_special=True)
         if special.own_page:
-            page_starts[len(lines)] = True
+            first = len(lines)
+            while first > 0 and any(word.verse == special.first
+                                    for word in lines[first-1].words):
+                first -= 1
+            page_starts[first] = True
         if special.space_before and start > 0 and words[start-1].gap == PETUCHA:
             lines.append(empty_line())
         at = start

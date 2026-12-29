@@ -415,11 +415,13 @@ def test_no_line_is_wider_than_the_page(built, scroll):
             if special and special.own_page:
                 # The site sizes this page by itself
                 continue
-            [column] = line["text"]
-            text = ' '.join(''.join(word for part in fragment
-                                    for word in part["he"])
-                            for fragment in column)
-            width = text_width(heFont, ktiv(text).strip(), heFont)
+            texts = [ ' '.join(''.join(word for part in fragment
+                                       for word in part["he"])
+                               for fragment in column)
+                      for column in line["text"] ]
+            # Between two columns is the `--column-gap` of `main.css`, 2em here
+            width = sum(text_width(heFont, ktiv(text).strip(), heFont)
+                        for text in texts) + 2 * (len(texts) - 1)
             assert width <= page_width() + 1e-6, (page, line_num)
 
 

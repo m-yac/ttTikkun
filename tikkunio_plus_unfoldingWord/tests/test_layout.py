@@ -12,7 +12,7 @@ from tikkunio_plus_unfoldingWord.miqra import (PETUCHA, SETUMA, Word, notation,
                                                read_book, read_verse)
 from tikkunio_plus_unfoldingWord.special_layouts import (
     MAX_COLUMN_WIDTH, brick, column_width, divide_column, last_word_apart,
-    number_after_each_gap, one_word_after_each_gap, special_layouts, two_columns)
+    name_then_rest, number_after_each_gap, one_word_after_each_gap, special_layouts, two_columns)
 
 
 def t(name, *args, **kwargs):
@@ -242,7 +242,7 @@ def test_the_end_of_a_row_belongs_to_the_word_before():
 
 def test_the_song_of_asaph():
     words, _ = read_book(1, 'I Chronicles')
-    [song, *_] = special_layouts['chronicles']
+    [_, song, *_] = special_layouts['chronicles']
     _, rows = song.find(words)
     written = [ [ ' '.join(word.ktiv for word in fragment) for [fragment] in row ]
                 for row in rows ]
@@ -262,7 +262,7 @@ def test_the_song_of_asaph():
 
 def test_the_song_of_david():
     words = read_book(1, 'I Samuel')[0] + read_book(2, 'II Samuel')[0]
-    [*_, song] = special_layouts['samuel']
+    [_, _, song, _] = special_layouts['samuel']
     _, rows = song.find(words)
     written = [ [ ' '.join(word.ktiv for word in fragment) for [fragment] in row ]
                 for row in rows ]
@@ -289,7 +289,7 @@ def test_the_song_of_david():
 
 def test_the_lists_of_samuel():
     words, _ = read_book(1, 'I Samuel')
-    [tumors, gifts, _] = special_layouts['samuel']
+    [tumors, gifts, *_] = special_layouts['samuel']
     def written(special):
         return [ [ ' '.join(word.ktiv for word in fragment) for fragment in column ]
                  for [column] in special.find(words)[1] ]
@@ -310,7 +310,7 @@ def test_the_lists_of_samuel():
 
 def test_the_lots_of_chronicles():
     words, _ = read_book(1, 'I Chronicles')
-    [_, priests, singers] = special_layouts['chronicles']
+    [*_, priests, singers] = special_layouts['chronicles']
     def written(special):
         return [ [ ' '.join(word.ktiv for word in fragment) for fragment in column ]
                  for [column] in special.find(words)[1] ]
@@ -338,6 +338,70 @@ def test_the_lots_of_chronicles():
         last = lines[first + len(rows)]
         assert ' '.join(word.ktiv for word in last.words) == after
         assert last.is_petucha
+
+
+def test_a_name_then_the_rest_of_its_entry():
+    words = words_like('א', 'ב\u0591', 'ג־', 'ד', 'ה', 'ו', 'בני', 'ז', 'ח׃', 'ט', 'י')
+    words[4].gap = words[5].gap = SETUMA
+    a, b, c, d, e, f, sons, g, h, i, j = words
+    # A name goes on after a maqaf or בני, and a word by itself isn't an entry
+    assert name_then_rest(words) == [
+        [[[a]], [[b]]], [[[c, d]], [[e, f]]], [[[sons, g]], [[h]]], [[[i]], [[j]]]]
+    with pytest.raises(Exception, match='only names'):
+        name_then_rest([c, d])
+
+    # Several names, then an entry which is only names
+    a, b, c, d = words = words_like('א', 'וב', 'וג', 'ד')
+    assert name_then_rest(words) == [[[[a, b, c]], [[d]]]]
+    b.gap = SETUMA
+    assert name_then_rest(words) == [[[[a, b]], [[c, d]]]]
+
+
+def test_the_warriors_of_david():
+    chronicles, _ = read_book(1, 'I Chronicles')
+    samuel = read_book(1, 'I Samuel')[0] + read_book(2, 'II Samuel')[0]
+    def written(words, special):
+        return [ [ ' '.join(word.ktiv for word in fragment) for [fragment] in row ]
+                 for row in special.find(words)[1] ]
+    in_samuel, in_chronicles = special_layouts['samuel'][-1], special_layouts['chronicles'][0]
+
+    rows = written(samuel, in_samuel)
+    assert len(rows) == 31
+    # Divided at an etnahta, with no gap there
+    assert rows[:2] == [['עשהאל', 'אחי יואב בשלשים'], ['אלחנן', 'בן דדו בית לחם']]
+    # Not divided at the gap within it
+    assert ['עירא', 'בן עקש התקועי'] in rows
+    assert ['אבי עלבון', 'הערבתי'] in rows
+    assert ['בני ישן', 'יהונתן'] in rows
+    assert ['בני', 'הגדי'] in rows
+    assert rows[-1] == ['אוריה', 'החתי']
+
+    rows = written(chronicles, in_chronicles)
+    assert len(rows) == 43
+    assert rows[0] == ['עשהאל', 'אחי יואב']
+    assert ['צלק', 'העמוני'] in rows
+    # Divided at a zaqef, only in the verses which say so
+    for row in [['אחיה', 'הפלני'], ['ויושפט', 'המתני'], ['ויחא', 'אחיו התיצי'],
+                ['ויריבי ויושויה', 'בני אלנעם'], ['נחרי', 'הברתי נשא כלי יואב בן צרויה'],
+                ['שמע ויעואל', 'בני חותם הערערי']]:
+        assert row in rows
+    # The end of a verse with no gap after it, then an entry of only names, along with the next
+    assert rows[-2:] == [['ויתמה', 'המואבי'], ['אליאל ועובד', 'ויעשיאל המצביה']]
+
+    # The total is on a line of its own, right after the last row
+    lines = [ line for page in own_lines(samuel, [in_samuel]) for line in page ]
+    [last] = [ i for i, line in enumerate(lines)
+               if line.columns == in_samuel.find(samuel)[1][-1] ]
+    assert ' '.join(word.ktiv for word in lines[last+1].words) == 'כל שלשים ושבעה'
+    assert lines[last+1].is_petucha
+
+    # The heading is left on the line before, which is on the same page, and there's an
+    # empty line after the last row, for its petucha
+    [page] = [ page for page in own_lines(chronicles, [in_chronicles])
+               if any(len(line.columns) == 2 for line in page) ]
+    assert page[0].words[-1].ktiv == 'החילים'
+    assert [ line.columns for line in page[1:-1] ] == in_chronicles.find(chronicles)[1]
+    assert not page[-1].words
 
 
 def test_the_last_word_of_each_column_is_apart():

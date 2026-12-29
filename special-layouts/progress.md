@@ -44,7 +44,7 @@ manuscript.
 |---|---|---|---|---|---|---|
 | **I Samuel 6:17** | **special** (A, L, S) | `אחד` \| `לעזה`, one city per row | [p. 5](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3a-Samuel1.pdf?page=5) | [153a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_153a.jpg) | [p. 4](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-08-Samuel.pdf?page=4) | **done** |
 | **I Samuel 30:27–31** | **special** (A, L, S) | place \| `ולאשר` | [p. 2](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=2) | [168a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_168a.jpg) | [p. 22](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-08-Samuel.pdf?page=22) | **done** |
-| **II Samuel 23:24–39** | **special** in A, mixed in S, gaps in L | in A, end of one entry \| next name | [p. 33](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=33), [p. 34](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=34) | [183a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_183a.jpg), [183b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_183b.jpg) | [p. 36](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-08-Samuel.pdf?page=36) | to do; needs a decision on which codex to follow |
+| **II Samuel 23:24–39** | **special** in A, mixed in S, gaps in L | in A, end of one entry \| next name | [p. 33](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=33), [p. 34](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=34) | [183a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_183a.jpg), [183b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_183b.jpg) | [p. 36](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-08-Samuel.pdf?page=36) | **done** |
 | I Kings 4 | gaps | irregular | [p. 7](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim4a-Kings1.pdf?page=7), [p. 8](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim4a-Kings1.pdf?page=8) | [187a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_187a.jpg) | [p. 5](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-09-Kings.pdf?page=5) (from 4:6) | nothing to do |
 | Lamentations 3 | gaps | irregular | lost | [431a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_431a.jpg), [431b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_431b.jpg) | [p. 2](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-21-Lamentations.pdf?page=2), [p. 3](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-21-Lamentations.pdf?page=3) (missing 3:17 to most of 3:62) | nothing to do |
 | **Ezra 2** | **special** from v. 43 to about v. 57 (L, S), gaps elsewhere | name \| `בני` | lost | [447b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_447b.jpg), [448a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_448a.jpg), [448b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_448b.jpg) | [p. 1](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-24-Ezra.pdf?page=1), [p. 3](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-24-Ezra.pdf?page=3) (missing about 2:16–48) | to do |
@@ -52,7 +52,7 @@ manuscript.
 | Ezra 10 | gaps | irregular | lost | [453b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_453b.jpg), [454a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_454a.jpg) | [p. 11](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-24-Ezra.pdf?page=11) | nothing to do |
 | Nehemiah 3 | gaps | irregular | lost | [455a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_455a.jpg), [455b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_455b.jpg) | [p. 13](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-24-Ezra.pdf?page=13) (missing about 3:20–35) | nothing to do |
 | Nehemiah 7 | gaps, borderline | in L, some rows of the `בני` list end in `בני`, but not in clean columns | lost | [457b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_457b.jpg), [458a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_458a.jpg) | [p. 17](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-24-Ezra.pdf?page=17) (missing about 7:43–61) | needs a decision on whether to do it |
-| **I Chronicles 11:26–47** | **special** in A, mixed in S, mostly gaps in L | like II Samuel 23, less regular toward the end | [p. 14](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=14), [p. 15](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=15) | [334b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_334b.jpg) | [p. 7](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=7) | to do; needs a decision on which codex to follow |
+| **I Chronicles 11:26–47** | **special** in A, mixed in S, mostly gaps in L | like II Samuel 23, less regular toward the end | [p. 14](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=14), [p. 15](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=15) | [334b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_334b.jpg) | [p. 7](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=7) | **done** |
 | **I Chronicles 24:7–18** | **special** (A, L), mixed in S | number \| `ל` + name | [p. 27](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=27) | [341a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_341a.jpg) | [p. 14](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=14), [p. 15](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=15) | **done** |
 | **I Chronicles 25:9–31** | gaps, borderline | two lines per entry: in A, a full line, then `עשר` \| next number; in L and most of S, an indented line, then a full one | [p. 28](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=28), [p. 29](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=29) | [341b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_341b.jpg), [342a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_342a.jpg) | [p. 15](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=15) | **done** |
 | I Chronicles 27 | gaps | a new line for most months in vv. 2–15, then irregular | [p. 30](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=30), [p. 31](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=31) | [342b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_342b.jpg), [343a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_343a.jpg) | [p. 16](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=16) | nothing to do |
@@ -99,7 +99,9 @@ them: unless there's a petucha before the first row, the line before it is fille
 any words the rule leaves out at the end start a new line. If there is a petucha
 before the first row, or after any row, a whole line is left empty there, as around
 Ha'azinu. For a list which is part of the text around it, `space_before=False` leaves
-out the one before the first row.
+out the one before the first row. One after a row is always there, since the row fills its line,
+so nothing else would show the petucha. `offset` and `leave_out` are for rows which start or end partway through
+a verse, and `gaps_at_zaqef` lists verses to treat as if they had a gap at their zaqef.
 
 The site sizes each page by itself, so a passage whose rows may be wider than the
 lines around it can be given a page of its own, with `own_page`. This holds all of it,
@@ -116,6 +118,8 @@ Rules so far:
   weren't from tikkun.io.
 - `number_after_each_gap`: for I Chronicles 25. This is the same, but keeps a number of two words
   (e.g. `עשתי עשר`) together.
+- `name_then_rest`: for II Samuel 23 and I Chronicles 11. Each entry of a list has a row of
+  two columns, its name or names and then the rest of it.
 - `two_columns`: for I Chronicles 16.
 - `last_word_apart`: for Joshua 12.
 - `brick`: for Judges 5.
@@ -241,6 +245,32 @@ these books.
     Leningrad has one, before 25:9.
   - All of these rows fit on a page of the usual width, but 25:30 only just does, so its gap
     is barely wider than a space.
+- II Samuel 23:24–39 and I Chronicles 11:26–47 have one row per entry, as two jagged columns:
+  the name | the rest of the entry. This follows neither codex: Aleppo has the end of one entry |
+  the next name.
+  - An entry ends at a gap, an etnachta, or the end of a verse. The last two only matter in 3
+    places, where two entries have no gap between them: the etnachtas of II Samuel 23:24 and
+    I Chronicles 11:39, and the end of I Chronicles 11:46.
+  - A word by itself isn't an entry, so the gap before `התקועי` (II Samuel 23:26) is ignored.
+    MAM has it from Aleppo, and notes that Leningrad has none.
+  - Four verses of I Chronicles 11 name another person after a zaqef with no gap: 11:36
+    (`אחיה הפלני`), 11:43, 11:45, and 11:46 (`ויריבי ויושויה`). These are listed in
+    `gaps_at_zaqef`, so are also divided there. Zaqefs can't be used in general, since some are
+    within an entry, as in 11:39 (`נחרי הברתי`).
+  - The total of II Samuel 23:39 (`כל שלשים ושבעה`) isn't an entry, so starts a line of ordinary
+    text (`leave_out`).
+  - I Chronicles 11:47 ends with a petucha, so has an empty line after it. The one at the end of
+    II Samuel 23:39 is after the total, so is shown as usual.
+  - Several names in a row stay together in the first column, i.e. any words right after the
+    first name which start with `ו`: `שמע ויעואל` (11:44) and `ויריבי ויושויה` (11:46).
+  - 11:47 is one row, `אליאל ועובד | ויעשיאל המצביה`, divided at its gap. Probably only Jaasiel is
+    `המצביה`, and the other two just have no description, so nothing of theirs could go in the
+    second column.
+  - A name goes on after a maqaf (`אבי־עלבון`) and after `בני` (`בני ישן`, `בני השם`), unless
+    only one word is left, as in `בני הגדי`.
+  - The heading `וגבורי החילים` (11:26) is left on the line before, so there's an `offset`.
+    That line is on the same page as the list, so is as wide as it.
+  - I Chronicles 11 has its own page, since 11:42 is about 24em wide with its gap.
 - I Samuel 6:17 and 30:27–31 have the rows of the Aleppo Codex, checked against the scans.
   Both start partway through a line of text (at `אשם` in 6:17, and at `יהוה`, the last word
   of 30:26), so they have an `offset`. The last `אחד` of 6:17 is followed on its line by

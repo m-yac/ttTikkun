@@ -133,11 +133,12 @@ def mam_differences(passage, rows):
               f'There is 1 {kind[:-1]} which is divided differently.' \
               if len(differing) == 1 else \
               f'There are {len(differing)} {kind} which are divided differently.'
-    tags = 'MAM has tags for both the gaps and the ends of rows in its main layout.' \
+    tags = passage.tags or (
+           'MAM has tags for both the gaps and the ends of rows in its main layout.' \
            if has_row_ends else \
            'MAM has tags for the gaps, which are ' \
            f'{"otherwise " if getattr(passage, "late_gaps", []) else ""}the same as ' \
-           'ours, but none for the ends of rows.'
+           'ours, but none for the ends of rows.')
     text = ' '.join(filter(None, [opening, passage.differences, tags,
                                   passage.row_ends]))
     if not differing:
