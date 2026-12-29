@@ -175,13 +175,14 @@ def own_lines(words, specials=()):
     """The pages of lines of a scroll which has no standard layout, given each
     `SpecialLayout` in it, in order. As around the songs of the Torah, a petucha
     next to a row of one of these leaves a whole line empty."""
-    # Along with the lines, the index of any which has to start a new page
-    lines, page_starts, at = [], set(), 0
+    # Along with the lines, the index of any which has to start a new page, and
+    # whether that page is a special layout's own, and so can be any length
+    lines, page_starts, at = [], {}, 0
     for special in specials:
         start, rows = special.find(words)
         lines += text_lines(words[at:start], before_special=True)
-        if special.own_pages:
-            page_starts.add(len(lines))
+        if special.own_page:
+            page_starts[len(lines)] = True
         if start > 0 and words[start-1].gap == PETUCHA:
             lines.append(empty_line())
         at = start
@@ -191,20 +192,22 @@ def own_lines(words, specials=()):
             at += len(line.words)
             if line.words[-1].gap == PETUCHA:
                 lines.append(empty_line())
-        if special.own_pages:
-            page_starts.add(len(lines))
+        if special.own_page:
+            page_starts[len(lines)] = False
     lines += text_lines(words[at:])
 
-    pages, book = [[]], words[0].verse[0]
+    pages, book, any_length = [[]], words[0].verse[0], False
     for i, line in enumerate(lines):
-        if i in page_starts and pages[-1]:
-            pages.append([])
+        if i in page_starts:
+            any_length = page_starts[i]
+            if pages[-1]:
+                pages.append([])
         added = [line]
         if line.words and line.words[0].verse[0] != book:
             book = line.words[0].verse[0]
             added = [ empty_line() for _ in range(LINES_BETWEEN_BOOKS) ] + added
         for line in added:
-            if len(pages[-1]) == LINES_PER_PAGE:
+            if len(pages[-1]) == LINES_PER_PAGE and not any_length:
                 pages.append([])
             pages[-1].append(line)
     return pages

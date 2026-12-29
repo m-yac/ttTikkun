@@ -8,14 +8,14 @@ HTML and wikitext, next to itself.
 
 | Passage | Layout on Wikisource | Source of ours | Status |
 |---|---|---|---|
-| Exodus 15:1–19, Song of the Sea | brick | tikkun.io | layout comes from tikkun.io |
-| Deuteronomy 32:1–43, Ha'azinu | 2 columns | tikkun.io | layout comes from tikkun.io |
-| Esther 9:7–10, Haman's sons | word at each edge | tikkun.io | layout comes from tikkun.io |
+| **Exodus 15:1–19, Song of the Sea** | brick | tikkun.io | **done** (layout comes from tikkun.io) |
+| **Deuteronomy 32:1–43, Ha'azinu** | 2 columns | tikkun.io | **done** (layout comes from tikkun.io) |
+| **Esther 9:7–10, Haman's sons** | word at each edge | tikkun.io | **done** (layout comes from tikkun.io) |
 | **Ecclesiastes 3:2–8, the times** | word(s) at right, one word at left, 28 rows | `special_layouts.py` | **done** |
 | **I Chronicles 16:8–36, Asaph's song** | 2 columns, 31 rows, with an empty row after 16:22 | `special_layouts.py` | **done** (missing from the StackExchange question) |
+| **II Samuel 22, David's song** | 2 columns in all 47 rows, *not* a brick (ours has 57) | `special_layouts.py` | **done** |
 | Joshua 12:9–24, the kings | 4 columns (`מלך X`, `אחד`, twice) | `layout.py` | to do |
 | Judges 5, Deborah's song | brick | `layout.py` | to do |
-| II Samuel 22, David's song | 2 columns in all 47 rows, *not* a brick | `layout.py` | to do |
 | Psalms, Proverbs, most of Job | a new line for each clause, some indented, *not* 2 columns | `layout.py` | to do; needs a decision on which to follow |
 
 The source for the starting list is
@@ -55,14 +55,16 @@ and 30, II Samuel 23, I Kings 4, Lamentations 3, Ezra 2, 8, and 10, Nehemiah 3 a
 
 `special_layouts.py` has, for each scroll, a list of `SpecialLayout`s: the verses a
 passage is in, and a rule which divides their words into rows. To add a passage, add
-it there, with a new rule if none fit. `layout.py` fits the rows into the text around
+it there, with a new rule if none fit. `poetry run combine` then describes it in
+`SPECIAL_LAYOUTS.md`, along with how it differs from MAM. `layout.py` fits the rows into the text around
 them: unless there's a petucha before the first row, the line before it is filled, and
 any words the rule leaves out at the end start a new line. If there is a petucha
 before the first row, or after any row, a whole line is left empty there, as around
 Ha'azinu.
 
 The site sizes each page by itself, so a passage whose rows may be wider than the
-lines around it can be given pages of its own, with `own_pages`. The page before it is
+lines around it can be given a page of its own, with `own_page`. This holds all of it,
+however long, so that its size doesn't change partway through. The page before it is
 then cut short, and pages have their usual number of lines again after it.
 
 A row is a list of columns, each a list of fragments, as in tikkun.io. Two fragments
@@ -73,8 +75,10 @@ anything like the 4 columns of Joshua 12.
 Rules so far:
 - `one_word_after_each_gap`: for Ecclesiastes 3. It'd also suit Esther 9, if that
   weren't from tikkun.io.
-- `two_columns`: for I Chronicles 16. It doesn't yet work for II Samuel 22, where
-  a row ends in 22:2 with no gap in it.
+- `two_columns`: for I Chronicles 16.
+- `narrow_columns`: for II Samuel 22. This takes the columns of `two_columns`, divides
+  any wider than `MAX_COLUMN_WIDTH` at its first accent in `remoteAccents` (or the one
+  closest to the center, if there are several), then lays them all out again in order.
 
 ## Decisions
 
@@ -82,6 +86,11 @@ Rules so far:
   the Aleppo Codex, and not the 14 rows of `עת ... | ועת ...` it also offers.
 - I Chronicles 16 has its rows divided as in Wikisource's main layout, which it says
   is that of the Aleppo Codex.
+- II Samuel 22 starts from the columns of Wikisource's main layout, from 22:1, but has
+  the wide ones divided, inspired by the more tightly laid out Cairo Codex. This gives
+  57 rows, so with an empty line on either side, its page has 59 lines. It isn't an
+  exact copy: e.g. the codex has all of `וידבר ... הזאת` on a line of its own, and also
+  divides `מנגה נגדו | בערו גחלי אש`.
 - Outside the Torah and Esther, two columns are jagged, as in the Aleppo Codex: the
   first is aligned to the start of the line and the second to its end, with at least
   some gap between. This is the rule for `.is-continuous .column.is-two-column` in

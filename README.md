@@ -9,6 +9,8 @@ At its heart, this project is just a very careful combination of the following e
 - The [unfoldingWord Literal Text](https://git.door43.org/unfoldingWord/en_ult.git) for the English translation, here split up and re-aligned to match the Hebrew word-by-word (The original work by unfoldingWord is available from [unfoldingword.org/ult](https://www.unfoldingword.org/ult))
 - [hebcal-leyning](https://github.com/hebcal/hebcal-leyning#readme) and [hebcal-triennial](https://github.com/hebcal/hebcal-triennial#readme) for the weekly and holiday readings
 
+Information about layout decisions which may differ from the sources above can be found in [`SPECIAL_LAYOUTS.md`](SPECIAL_LAYOUTS.md).
+
 ## AI Disclosure
 
 Generative AI was used in the creation of this project.

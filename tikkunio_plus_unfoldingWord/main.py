@@ -1,5 +1,6 @@
 """Combine the text of MAM, the layout of tikkun.io, and the translation of
-unfoldingWord into `src/data`, which is everything the site shows.
+unfoldingWord into `src/data`, which is everything the site shows, and describe its special layouts in
+`SPECIAL_LAYOUTS.md`.
 """
 
 import argparse
@@ -10,6 +11,7 @@ import os
 from pathlib import Path
 
 from . import aliyot, laid_out
+from .describe_layouts import document
 from .layout import page_width
 from .NoIndentEncoder import NoIndentEncoder
 from .scrolls import all_scrolls, other_books
@@ -197,26 +199,31 @@ def save(scroll, built, dst):
 
 
 def build_and_save(scroll, dst):
-    """Do everything for one scroll, returning its translation and anything to
-    note about it. Nothing here depends on any other scroll, so main() runs
+    """Do everything for one scroll, returning its translation, what to say
+    about its special layouts, and anything to note about it. Nothing here depends on any other scroll, so main() runs
     these in parallel."""
     built = laid_out.build(scroll)
     for n, entries in enumerate(built.ult):
         ult_by_verse(entries, built.refs[n], built.frags[n])
     save(scroll, built, dst)
-    return built.ult, built.notes
+    return built.ult, built.layouts, built.notes
 
 
 def main(dst=data_p):
     print(f"Laying out every scroll, translating it, and saving it to {dst}...")
+    layouts = []
     workers = max(1, min(6, (os.cpu_count() or 1) - 2))
     with ProcessPoolExecutor(workers) as pool:
         jobs = { scroll: pool.submit(build_and_save, scroll, dst)
                  for scroll in all_scrolls }
         for scroll, job in jobs.items():
-            ult_data[scroll], notes = job.result()
+            ult_data[scroll], in_scroll, notes = job.result()
+            layouts += in_scroll
             for note in notes:
                 print(f"  {note}")
+    # This is for people to read, not the site, so goes with the README
+    layouts_p = top_level if dst == data_p else dst
+    (layouts_p / 'SPECIAL_LAYOUTS.md').write_text(document(layouts))
 
 
 def cli():

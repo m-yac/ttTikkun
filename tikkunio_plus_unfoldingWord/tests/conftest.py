@@ -1,4 +1,5 @@
-"""NOTE: running the tests rebuilds `data/` in place.
+"""NOTE: running the tests rebuilds `data/` in place, along with
+`SPECIAL_LAYOUTS.md`.
 
 They build it rather than read whatever is sitting in the tree, because the
 build is itself the thing under test: it is the only way to know the pages being

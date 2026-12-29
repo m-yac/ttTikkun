@@ -8,8 +8,10 @@ where any rule may be shared by several passages. To add one, add it to
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import re
 
+from .layout import SPACE, word_width
 from .miqra import PETUCHA, Word
 
 # The words of each fragment of each column of a line, as in `layout.Line`
@@ -17,17 +19,32 @@ Row = list[list[list[Word]]]
 
 
 @dataclass
-class SpecialLayout:
+class Passage:
     # The first and last verses the rows are made from, each as its book, chapter,
     # and verse
     first: tuple[int, int, int]
     last: tuple[int, int, int]
+    # What `SPECIAL_LAYOUTS.md` says about it (see `describe_layouts.py`): its name,
+    # its layout, and anything to say about how that differs from MAM's
+    title: str
+    about: str
+    differences: str | None = field(default=None, kw_only=True)
+    # Where neither MAM nor tikkun.io says where every row ends, how we decided this
+    row_ends: str | None = field(default=None, kw_only=True)
+    # Where MAM doesn't mark the end of every row, the columns of each of its rows which
+    # differ from ours, by the index of that row
+    mam_rows: dict[int, list[str]] | None = field(default=None, kw_only=True)
+
+
+@dataclass
+class SpecialLayout(Passage):
     # Divides the words of these verses into rows. This may leave out some words at
     # the end, which are then laid out as usual, starting on a new line.
     rows: Callable[[list[Word]], list[Row]]
-    # Whether nothing else goes on the same pages, for one whose rows may be wider
-    # than the lines around it, since the site sizes each page by itself
-    own_pages: bool = False
+    # Whether this is all on one page, however long, with nothing else on it. This is
+    # for one whose rows may be wider than the lines around it, since the site sizes
+    # each page by itself.
+    own_page: bool = False
 
     def find(self, words):
         """Where this starts in the words of its scroll, and its rows"""
@@ -72,6 +89,70 @@ def two_columns(words):
     return rows
 
 
+# The widest a column can be before `narrow_columns` divides it, in ems. This is
+# narrow enough to divide ומפלטי לי אלהי צורי אחסה בו (II Samuel 22:2-3), but not
+# בגערת יהוה מנשמת רוח אפו (22:16), as in the Cairo Codex.
+MAX_COLUMN_WIDTH = 13
+
+# The accents which end a clause, in the order of `remoteAccents` in
+# `src/accents.ts`, leaving out those only used in Psalms, Proverbs, and Job
+REMOTE_ACCENTS = [
+    '\u05c3', '\u0591',  # sof passuq, etnahta
+    '\u0592', '\u0593',  # segol, shalshelet
+    '\u0594', '\u0595',  # zaqef qatan, zaqef gadol
+    '\u0597',            # revia
+    '\u05a1', '\u059f', '\u05a0',  # pazer, qarney para, telisha gedola
+    '\u059c', '\u059e',  # geresh, gershayim
+]
+
+
+def remote_rank(word):
+    """The index in `REMOTE_ACCENTS` of the accent of a word, or `None` if it has
+    some other accent, or none at all"""
+    # Along with any sof passuq, only the last accent written on a word counts
+    accents = re.findall('[\u0591-\u05ae]', word.text)[-1:]
+    if '\u05c3' in word.text:
+        accents = ['\u05c3']
+    return REMOTE_ACCENTS.index(accents[0]) \
+           if accents and accents[0] in REMOTE_ACCENTS else None
+
+
+def column_width(words):
+    return sum(map(word_width, words)) - SPACE
+
+
+def divide_column(words):
+    """A column in two, if it's too wide, after whichever of its accents is first in
+    `REMOTE_ACCENTS`, or the one closest to its center if there are several"""
+    if column_width(words) <= MAX_COLUMN_WIDTH:
+        return [words]
+    breaks = [ (rank, abs(column_width(words[:i]) - column_width(words[i:])), i)
+               for i in range(1, len(words))
+               if (rank := remote_rank(words[i-1])) is not None ]
+    if len(breaks) == 0:
+        return [words]
+    _, _, i = min(breaks)
+    return [words[:i], words[i:]]
+
+
+def narrow_columns(words):
+    """The rows of `two_columns`, but with any column which is too wide divided in
+    two. All of the columns are then laid out again in order, two to a row, so what
+    was in the first column of a row may end up in the second, and vice versa.
+
+    This is inspired by the way line breaks appear to work in the more tightly
+    laid out Cairo Codex:
+    https://he.wikisource.org/w/index.php?title=%D7%A7%D7%95%D7%91%D7%A5:Cairo-codex-nevi%27im.pdf&page=163
+    """
+    columns = [ divided for row in two_columns(words) for [column] in row
+                for divided in divide_column(column) ]
+    if len(columns) % 2 != 0:
+        raise Exception(f'the last row, ending in {words[-1].verse}, has only one '
+                        f'column')
+    return [ [[first], [second]]
+             for first, second in zip(columns[::2], columns[1::2]) ]
+
+
 # ==========
 #  Passages
 # ==========
@@ -81,11 +162,26 @@ special_layouts = {
     'ecclesiastes': [
         # "A time to be born...", as in the Aleppo Codex, where the last row ends
         # with the first word of 3:9
-        SpecialLayout((1, 3, 2), (1, 3, 9), one_word_after_each_gap),
+        SpecialLayout((1, 3, 2), (1, 3, 9), 'the times',
+                      'One word at the left edge of the page, and the rest at the right',
+                      one_word_after_each_gap,
+                      differences='MAM\'s main layout has the 28 rows of the Aleppo Codex, as does ours.',
+                      row_ends='Since each gap in the main layout is followed by a single word, we end each row one word after its gap, which gives the same rows.'),
     ],
     'chronicles': [
         # The song of Asaph, with its rows divided as in the Aleppo Codex. From 16:29
         # on, each verse starts in the second column.
-        SpecialLayout((1, 16, 8), (1, 16, 36), two_columns, own_pages=True),
+        SpecialLayout((1, 16, 8), (1, 16, 36), "Asaph's song",
+                      'Two columns (not justified), with an empty line after 16:22',
+                      two_columns, own_page=True,
+                      differences='MAM\'s main layout has the rows of the Aleppo Codex, as does ours.'),
+    ],
+    'samuel': [
+        # The song of David, starting from the introduction in 22:1. This has the
+        # columns of Wikisource's main layout, but with the wide ones divided.
+        SpecialLayout((2, 22, 1), (2, 22, 51), "David's song",
+                      'Two columns (not justified)',
+                      narrow_columns, own_page=True,
+                      differences=f'MAM\'s main layout has 47 rows. Ours starts with the same columns, but any column wider than {MAX_COLUMN_WIDTH}em is divided at its strongest accent, and then all of them are laid out again in order. This is inspired by the more tightly laid out [Cairo Codex](https://he.wikisource.org/w/index.php?title=%D7%A7%D7%95%D7%91%D7%A5:Cairo-codex-nevi%27im.pdf&page=163).'),
     ],
 }

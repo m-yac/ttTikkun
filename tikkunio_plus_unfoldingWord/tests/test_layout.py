@@ -2,13 +2,17 @@
 
 import pytest
 
-from tikkunio_plus_unfoldingWord.layout import (GAP, SPACE, break_lines,
-                                                own_lines, word_width)
+from tikkunio_plus_unfoldingWord.describe_layouts import (differences,
+                                                          highlighted)
+from tikkunio_plus_unfoldingWord.layout import (GAP, LINES_PER_PAGE, SPACE,
+                                                break_lines, own_lines,
+                                                word_width)
 from tikkunio_plus_unfoldingWord.match_words import match
 from tikkunio_plus_unfoldingWord.miqra import (PETUCHA, SETUMA, Word, notation,
                                                read_book, read_verse)
 from tikkunio_plus_unfoldingWord.special_layouts import (
-    one_word_after_each_gap, special_layouts, two_columns)
+    MAX_COLUMN_WIDTH, column_width, divide_column, one_word_after_each_gap,
+    special_layouts, two_columns)
 
 
 def t(name, *args, **kwargs):
@@ -153,6 +157,32 @@ def test_two_columns():
         two_columns(words)
 
 
+def test_a_wide_column_is_divided_at_its_first_remote_accent():
+    zaqef, etnahta, tipeha = 'אבגד\u0594', 'אבגד\u0591', 'אבגד\u0596'
+    def divided(*texts):
+        return [ len(part) for part in divide_column(words_like(*texts)) ]
+    assert divided(zaqef, 'אבגד') == [2]
+    # An etnahta comes before a zaqef, even one closer to the center
+    assert divided(etnahta, *['אבגד'] * 3, zaqef, *['אבגד'] * 5) == [1, 9]
+    # Of several zaqefs, the one closest to the center
+    assert divided(zaqef, *['אבגד'] * 3, zaqef, *['אבגד'] * 5) == [5, 5]
+    # An accent on the last word is no place to divide it, nor is any near one
+    assert divided(*['אבגד'] * 4, tipeha, *['אבגד'] * 4, etnahta) == [10]
+
+
+def test_differences_are_as_small_as_possible():
+    a, b, c, d, e = words_like(*'אבגדה')
+    assert differences([[a, b], [c], [d, e]], [[a], [b], [c], [d, e]]) == \
+           [([[a, b]], [[a], [b]])]
+    assert differences([[a, b], [c, d], [e]], [[a, b, c], [d], [e]]) == \
+           [([[a, b], [c, d]], [[a, b, c], [d]])]
+
+
+def test_what_differs_is_highlighted():
+    assert highlighted(['א ב'], ['א', 'ב']) == ['א ב', 'א **<ins>/</ins>** ב']
+    assert highlighted(['א', 'ב'], ['א', 'ב ג ד']) == ['א / ב', 'א / ב **<ins>ג ד</ins>**']
+
+
 def test_the_end_of_a_row_belongs_to_the_word_before():
     words = read_verse((1, 1, 1), ['א', t('ר3'), 'ב', t('ר1'), 'ג'])
     assert [ (word.text, word.ends_row) for word in words ] == \
@@ -177,6 +207,33 @@ def test_the_song_of_asaph():
                if any(len(line.columns) == 2 for line in page) ]
     assert [ line.columns for line in page if line.words ] == rows
     assert [ i for i, line in enumerate(page) if not line.words ] == [0, 16, 33]
+
+
+def test_the_song_of_david():
+    words = read_book(1, 'I Samuel')[0] + read_book(2, 'II Samuel')[0]
+    [song] = special_layouts['samuel']
+    _, rows = song.find(words)
+    written = [ [ ' '.join(word.ktiv for word in fragment) for [fragment] in row ]
+                for row in rows ]
+    assert len(written) == 57
+    assert written[:4] == [['וידבר דוד ליהוה', 'את דברי השירה הזאת'],
+                           ['ביום הציל יהוה אתו', 'מכף כל איביו ומכף שאול'],
+                           ['ויאמר יהוה סלעי ומצדתי', 'ומפלטי לי'],
+                           ['אלהי צורי אחסה בו', 'מגני וקרן ישעי']]
+    # Just narrow enough not to be divided
+    assert ['יגלו מסדות תבל', 'בגערת יהוה מנשמת רוח אפו'] in written
+    assert written[-1] == ['ועשה חסד למשיחו', 'לדוד ולזרעו עד עולם']
+    assert all(column_width(column) <= MAX_COLUMN_WIDTH
+               for row in rows for [column] in row)
+
+    # It's all on one page, even though that makes it longer than any other, and
+    # nothing else is, with an empty line before and after it
+    pages = own_lines(words, [song])
+    [page] = [ page for page in pages
+               if any(len(line.columns) == 2 for line in page) ]
+    assert [ line.columns for line in page if line.words ] == rows
+    assert [ i for i, line in enumerate(page) if not line.words ] == [0, 58]
+    assert all(len(other) <= LINES_PER_PAGE for other in pages if other is not page)
 
 
 def test_matching_sees_past_differences():
