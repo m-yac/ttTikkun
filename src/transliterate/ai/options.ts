@@ -168,9 +168,10 @@ export function setupOptions(scheme: Transliteration, changed: () => void): void
     document.getElementById('alwaysOptionsPanel') as HTMLDivElement;
   const panel = document.getElementById('optionsPanel') as HTMLDivElement;
 
-  // The cookie is only read as the page loads and only written as it's left, so
-  // that two tabs may have different options without affecting each other
+  // The cookie is only read as the page loads, so that two tabs of this page may
+  // have different options without affecting each other
   let expanded = loadState(options);
+  const save = () => saveState(options, expanded);
   scheme.update();
 
   const updates: (() => boolean)[] = [];
@@ -181,6 +182,8 @@ export function setupOptions(scheme: Transliteration, changed: () => void): void
   };
   const onChange = () => {
     scheme.update();
+    // Saved right away so any open tikkun sees it (see `watchSavedOptions`)
+    save();
     update();
     changed();
   };
@@ -213,9 +216,9 @@ export function setupOptions(scheme: Transliteration, changed: () => void): void
   setExpanded(expanded);
   toggle.addEventListener('click', () => setExpanded(!expanded));
 
+  // Also save as the page is left, so the last of these tabs to be used wins.
   // `pagehide` covers leaving the page, including a refresh; `visibilitychange`
   // is what a mobile browser fires when it discards the page without warning
-  const save = () => saveState(options, expanded);
   window.addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {

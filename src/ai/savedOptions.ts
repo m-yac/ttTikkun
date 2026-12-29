@@ -61,8 +61,32 @@ export function saveState(options: Options, expanded: boolean): void {
   writeCookie(COOKIE_NAME, JSON.stringify({ opts, expanded } satisfies SavedState));
 }
 
-// Apply the saved options to `scheme`, for a page with no options panel
-export function loadSavedOptions(scheme: Transliteration): void {
-  loadState(scheme.opts);
+// Set the options of `scheme` to those saved, for a page with no options panel,
+// and return whether this changed any of them
+export function loadSavedOptions(scheme: Transliteration): boolean {
+  const options: Options = { ...optionDefaults };
+  loadState(options);
+  const keys = Object.keys(optionSpecs) as (keyof Options)[];
+  if (keys.every((key) => options[key] === scheme.opts[key])) { return false; }
+  scheme.opts = options;
   scheme.update();
+  return true;
+}
+
+// Reload the saved options whenever this page is returned to, since they may
+// have been changed in another tab, and call `changed` if they were
+export function watchSavedOptions(scheme: Transliteration,
+                                  changed: () => void): void {
+  const check = () => {
+    if (loadSavedOptions(scheme)) { changed(); }
+  };
+  // `focus` covers switching between windows which are both visible, and
+  // `pageshow` covers going back to a page which was kept in memory
+  window.addEventListener('focus', check);
+  window.addEventListener('pageshow', check);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { check(); }
+  });
+  // In case they changed while the page was still loading
+  check();
 }

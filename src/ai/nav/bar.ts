@@ -58,6 +58,7 @@ export function transliterated(hebrew: string,
 class PageChoice {
   readonly element: HTMLDivElement;
   private readonly inputs = {} as Record<PageType, HTMLInputElement>;
+  private readonly labels = {} as Record<PageType, HTMLLabelElement>;
 
   constructor(side: 'left' | 'right', translit: Transliteration,
               choose: (page: PageType) => void) {
@@ -77,10 +78,18 @@ class PageChoice {
       const label = document.createElement('label');
       label.htmlFor = input.id;
       label.title = PAGE_NAMES[type];
-      label.append(pageSample(type, translit));
 
       this.element.append(input, label);
       this.inputs[type] = input;
+      this.labels[type] = label;
+    }
+    this.updateLabels(translit);
+  }
+
+  /** Update the sample of each page, for when the transliteration changes */
+  updateLabels(translit: Transliteration) {
+    for (const type of pageTypes) {
+      this.labels[type].replaceChildren(pageSample(type, translit));
     }
   }
 
@@ -148,6 +157,13 @@ export class NavBar {
 
     new ResizeObserver(() => this.fit()).observe(this.element);
     void document.fonts.ready.then(() => this.fit(true));
+  }
+
+  /** Update every label, for when the options of `translit` change */
+  updateTransliteration(translit: Transliteration) {
+    this.left.updateLabels(translit);
+    this.right.updateLabels(translit);
+    this.fit(true);
   }
 
   /**

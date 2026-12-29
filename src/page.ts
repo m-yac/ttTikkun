@@ -215,7 +215,7 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     minFontStretch: 100,
     transliterate: null,
     description: 'A [**transliteration**](https://en.wikipedia.org/wiki/Transliteration) of the Hebrew as it should be read aloud, with accents',
-    source: '[Customizable](transliterate), based on [havarotjs](https://github.com/charlesLoder/havarotjs)',
+    source: '[Customizable](transliterate)',
     // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
     onPart: (args, translit) => wordElements(args, true, ({ key, he }, special, isFirstWord) => {
       const { text, after } = plainKri(he);
@@ -369,7 +369,7 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
   private readonly layoutWidth: number | null;
   private readonly fixedWidth: number | null;
   // Each type of page is only built once it's needed
-  private readonly pages: Partial<Record<PageType, Page>> = {};
+  private pages: Partial<Record<PageType, Page>> = {};
 
   private left: PageType = 'ketiv';
   private right: PageType = 'en';
@@ -453,6 +453,17 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
     [this.left, this.right] = [left, right];
     this.ensureNoLineWraps();
     this.updateScale();
+  }
+
+  /**
+   * [THIS FUNCTION GENERATED ENTIRELY BY AI]
+   * Build every page again, for when the options of `translit` change
+   */
+  rebuild() {
+    for (const page of Object.values(this.pages)) { page.element.remove(); }
+    this.pages = {};
+    this.hasNoLineWraps.clear();
+    this.updatePages(this.left, this.right);
   }
 
   updateScale() {

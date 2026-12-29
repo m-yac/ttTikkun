@@ -148,9 +148,12 @@ async function loadVerseText(
            keys, chunks };
 }
 
-/** Highlight the text of a book when it is hovered */
+/**
+ * Highlight the text of a book when it is hovered. This returns a function which
+ * must be called whenever the options of `translit` change.
+ */
 export function highlightBook(book: TikkunBook,
-                              translit: Transliteration): void {
+                              translit: Transliteration): () => void {
   const verses = new Map<string, Promise<HighlightText>>();
   const highlighter = new Highlighter(book.element);
 
@@ -185,4 +188,10 @@ export function highlightBook(book: TikkunBook,
     highlighter.show(text, target, hasAccents && !translit.boldAccents,
                      leftPage !== 'en' && rightPage !== 'en');
   });
+
+  return () => {
+    latest += 1;
+    verses.clear();
+    highlighter.clear();
+  };
 }

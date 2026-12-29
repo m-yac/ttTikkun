@@ -336,6 +336,18 @@ export class TikkunBook {
     this.changed();
   }
 
+  /**
+   * Rebuild every page, for when the options of our transliteration change -
+   * which also never changes the height of a page
+   */
+  updateTransliteration() {
+    // Pages are briefly empty while being rebuilt, which could move us
+    const { scrollTop } = this.element;
+    for (const page of this.rendered) { page.rebuild(); }
+    this.element.scrollTop = scrollTop;
+    this.changed();
+  }
+
   updateLeftPage(left: PageType) { this.updatePages(left, this.right); }
   updateRightPage(right: PageType) { this.updatePages(this.left, right); }
 

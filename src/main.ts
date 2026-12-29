@@ -5,7 +5,8 @@ import { NavBar } from "./ai/nav/bar";
 import { refStart } from "./ai/nav/readings";
 import { verseFromUrl } from "./ai/nav/verse";
 import { fillPageTypesTable, setUpPopup } from "./ai/popup";
-import { loadSavedOptions } from "./ai/savedOptions";
+import { forgetSyllabified } from "./ai/makeWord";
+import { loadSavedOptions, watchSavedOptions } from "./ai/savedOptions";
 import { Transliteration } from "./transliteration";
 import { highlightBook } from "./ai/verseText";
 
@@ -47,9 +48,18 @@ const tikkunBook = await TikkunBook.open(
   verse?.verse);
 
 const navDiv = document.getElementById('nav')!;
-new NavBar(navDiv, tikkunBook, translit, defaultStart);
+const navBar = new NavBar(navDiv, tikkunBook, translit, defaultStart);
 
-highlightBook(tikkunBook, translit);
+const resetHighlighting = highlightBook(tikkunBook, translit);
+
+// Update everything if the options are changed in another tab
+watchSavedOptions(translit, () => {
+  forgetSyllabified(translit);
+  resetHighlighting();
+  fillPageTypesTable(pageTypesTable, translit);
+  tikkunBook.updateTransliteration();
+  navBar.updateTransliteration(translit);
+});
 
 // For now, press 1,2,3,4 to choose the left page and 7,8,9,0 the right page
 const leftKeys = ['1', '2', '3', '4'];

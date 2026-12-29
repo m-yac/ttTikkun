@@ -34,8 +34,14 @@ export function syllabifyText(text: string, translit: Transliteration,
 type TextParts = WordParts & { heSeps: string[] };
 
 // Parsing is by far the slowest part of building a page, and words repeat
-// often. Note that this assumes the options of `translit` won't change!
+// often. Note that `forgetSyllabified` must be called if the options of
+// `translit` ever change!
 const syllabified = new WeakMap<Transliteration, Map<string, TextParts>>();
+
+/** Forget everything cached for `translit`, for when its options change */
+export function forgetSyllabified(translit: Transliteration): void {
+  syllabified.delete(translit);
+}
 
 function syllabifyUncached(text: string, translit: Transliteration,
                            earlySilluq: boolean): TextParts {
