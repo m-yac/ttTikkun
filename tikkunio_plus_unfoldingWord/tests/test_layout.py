@@ -5,13 +5,14 @@ import pytest
 from tikkunio_plus_unfoldingWord.describe_layouts import (
     ENTIRELY, SAME, SOMEWHAT, differences, document, highlighted)
 from tikkunio_plus_unfoldingWord.layout import (GAP, LINES_PER_PAGE, SPACE,
-                                                break_lines, own_lines,
+                                                break_lines, own_lines, page_width,
                                                 word_width)
 from tikkunio_plus_unfoldingWord.match_words import match
 from tikkunio_plus_unfoldingWord.miqra import (PETUCHA, SETUMA, Word, notation,
                                                read_book, read_verse)
 from tikkunio_plus_unfoldingWord.special_layouts import (
-    MAX_COLUMN_WIDTH, brick, column_width, divide_column, last_word_apart,
+    MAX_COLUMN_WIDTH, brick, column_width, divide_column, halves_of_verses,
+    last_word_apart,
     name_then_rest, number_after_each_gap, one_word_after_each_gap, special_layouts, two_columns)
 
 
@@ -402,6 +403,44 @@ def test_the_warriors_of_david():
     assert page[0].words[-1].ktiv == 'החילים'
     assert [ line.columns for line in page[1:-1] ] == in_chronicles.find(chronicles)[1]
     assert not page[-1].words
+
+
+def test_a_verse_is_divided_at_its_main_accent():
+    etnahta, zaqef, tipeha = '\u0591', '\u0594', '\u0596'
+    def lengths(*texts):
+        [[[first], [second]]] = halves_of_verses(words_like(*texts))
+        return len(first), len(second)
+    assert lengths('א' + tipeha, 'ב' + zaqef, 'ג' + etnahta, 'ד') == (3, 1)
+    assert lengths('א' + tipeha, 'ב' + zaqef, 'ג' + zaqef, 'ד') == (2, 2)
+    assert lengths('א' + tipeha, 'ב', 'ג') == (1, 2)
+    # A gap within the verse comes before any accent, but one at its end doesn't count
+    words = words_like('א', 'ב' + etnahta, 'ג')
+    words[0].gap = words[2].gap = SETUMA
+    assert halves_of_verses(words) == [[[words[:1]], [words[1:]]]]
+    with pytest.raises(Exception, match='no accent'):
+        halves_of_verses(words_like('א', 'ב' + tipeha))
+
+
+def test_the_acrostic_of_lamentations():
+    words, _ = read_book(1, 'Lamentations')
+    [acrostic] = special_layouts['lamentations']
+    start, rows = acrostic.find(words)
+    assert words[start].verse == (1, 3, 1)
+    assert len(rows) == 66
+    for verse, [[first], [second]] in enumerate(rows, 1):
+        assert { word.verse for word in first + second } == {(1, 3, verse)}
+        # None of these need a page of their own
+        assert column_width(first) + 2 + column_width(second) <= page_width()
+    written = [ [ ' '.join(word.ktiv for word in column) for [column] in row ]
+                for row in rows ]
+    # Divided at a zaqef, a tipeha, and the only etnahta
+    assert written[0] == ['אני הגבר ראה עני', 'בשבט עברתו']
+    assert written[1] == ['אותי נהג וילך', 'חשך ולא אור']
+    # Divided at a tevir, only in the verses which say so
+    assert written[2] == ['אך בי ישב', 'יהפך ידו כל היום']
+    assert written[30] == ['כי לא יזנח', 'לעולם אדני']
+    assert written[57] == ['רבת אדני ריבי נפשי', 'גאלת חיי']
+    assert written[55] == ['קולי שמעת', 'אל תעלם אזנך לרוחתי לשועתי']
 
 
 def test_the_last_word_of_each_column_is_apart():

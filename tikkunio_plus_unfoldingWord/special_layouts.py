@@ -9,6 +9,7 @@ where any rule may be shared by several passages. To add one, add it to
 
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from itertools import groupby
 import re
 
 from .layout import SPACE, word_width
@@ -64,6 +65,8 @@ class SpecialLayout(Passage):
     late_gaps: list[tuple[int, int, int]] = field(default_factory=list)
     # The verses whose only zaqef is treated as a gap, though there isn't one there
     gaps_at_zaqef: list[tuple[int, int, int]] = field(default_factory=list)
+    # The same, but for the verses whose only tevir is treated as a gap
+    gaps_at_tevir: list[tuple[int, int, int]] = field(default_factory=list)
 
     def find(self, words):
         """Where this starts in the words of its scroll, and its rows"""
@@ -80,10 +83,12 @@ class SpecialLayout(Passage):
             # These are copies, so that this can be called again on the same words
             words[i:i+2] = [ replace(words[i], gap=None),
                              replace(words[i+1], gap=words[i].gap) ]
-        for verse in self.gaps_at_zaqef:
-            [i] = [ i for i, word in enumerate(words) if word.verse == verse and
-                    re.search('[\u0594\u0595]', word.text) ]
-            words[i] = replace(words[i], gap=SETUMA)
+        for verses, accents in [(self.gaps_at_zaqef, '\u0594\u0595'),
+                                (self.gaps_at_tevir, '\u059b')]:
+            for verse in verses:
+                [i] = [ i for i, word in enumerate(words) if word.verse == verse and
+                        re.search(f'[{accents}]', word.text) ]
+                words[i] = replace(words[i], gap=SETUMA)
         return start, self.rows(words)
 
 
@@ -249,6 +254,31 @@ def narrow_columns(words):
              for first, second in zip(columns[::2], columns[1::2]) ]
 
 
+# The accents which can mark the main division of a verse, strongest first: an etnahta,
+# or if there is none, a zaqef (qatan or gadol), or if there is none, a tipeha
+MAIN_DIVISIONS = ['\u0591', '\u0594\u0595', '\u0596']
+
+
+def halves_of_verses(words):
+    """Rows of two columns, one for each verse, divided at the gap within it, or if there
+    is none, at its main accent. This is for short verses with two parts each, which often
+    have no etnahta. If there are several of the strongest accent, the first of them is
+    the main one."""
+    rows = []
+    for verse, group in groupby(words, key=lambda word: word.verse):
+        group = list(group)
+        # The last word can't be followed by a division
+        gaps = [ i for i, word in enumerate(group[:-1], 1) if word.gap is not None ]
+        divisions = gaps + [ i for accents in MAIN_DIVISIONS
+                             for i, word in enumerate(group[:-1], 1)
+                             if re.search(f'[{accents}]', word.text) ]
+        end = next(iter(divisions), None)
+        if end is None:
+            raise Exception(f'{verse} has no accent to divide it at')
+        rows.append([[group[:end]], [group[end:]]])
+    return rows
+
+
 def last_word_apart(words):
     """The rows of `two_columns`, but with the last word of each column pushed to its
     end. If the columns are equally wide, these words then line up from row to row."""
@@ -357,6 +387,17 @@ special_layouts = {
                       brick, own_page=True, late_gaps=[(1, 5, 18)],
                       differences='MAM\'s main layout has the 58 rows of the Aleppo Codex ([p. 46](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=46), [p. 47](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=47), [p. 48](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=48)), as does ours. In 5:18, its table has the gap after למות, while its tag has it before. Ours follows the table, since both the Aleppo Codex and the Leningrad Codex ([139a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_139a.jpg)) have it after.',
                       row_ends='The rows of the main layout alternate between two and three fragments, and always end one word before or after a gap, except for the second to last, which ends at an accent. Ours follow the same rule, which gives the same row ends.'),
+    ],
+    'lamentations': [
+        # The acrostic with three verses for each letter, one verse to a row. In 3:3 and
+        # 3:31, dividing at the tipeha would leave very little in the second column.
+        SpecialLayout((1, 3, 1), (1, 3, 66), '',
+                      'Two columns (not justified), with the first half of each verse in the first, and the second half in the second',
+                      halves_of_verses, not_in_mam=True,
+                      gaps_at_tevir=[(1, 3, 3), (1, 3, 31)],
+                      differences='The Leningrad Codex ([431a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_431a.jpg), [431b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_431b.jpg)) and what we have of Sassoon 1053 also have running text with gaps, and this part of the Aleppo Codex is now lost. Ours has one row for each verse, and is not from any codex.',
+                      tags='MAM has tags for the gaps between verses, each of which ends one of our rows, but none for the gaps within them.',
+                      row_ends='We divide each verse at its etnachta (only 3:56 has one), or if it has none, at its zaqef, or if it has neither, at its tipcha. The exceptions are 3:3 and 3:31, which we divide at the tevir before the tipcha, since the tipcha would leave only כל היום and אדני in the second column. 3:56 is also uneven, but its etnachta is a real break in sense.'),
     ],
     'samuel': [
         # The golden tumors, one city to a row. The last "one" is left out, since in the
