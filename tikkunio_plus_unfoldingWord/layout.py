@@ -167,25 +167,47 @@ def text_lines(words, before_special=False):
     return lines
 
 
+def empty_line():
+    return Line([[[]]], False)
+
+
 def own_lines(words, specials=()):
     """The pages of lines of a scroll which has no standard layout, given each
-    `SpecialLayout` in it, in order"""
-    lines, at = [], 0
+    `SpecialLayout` in it, in order. As around the songs of the Torah, a petucha
+    next to a row of one of these leaves a whole line empty."""
+    # Along with the lines, the index of any which has to start a new page
+    lines, page_starts, at = [], set(), 0
     for special in specials:
         start, rows = special.find(words)
         lines += text_lines(words[at:start], before_special=True)
-        rows = [ Line(row, False) for row in rows ]
-        lines += rows
-        at = start + sum(len(row.words) for row in rows)
+        if special.own_pages:
+            page_starts.add(len(lines))
+        if start > 0 and words[start-1].gap == PETUCHA:
+            lines.append(empty_line())
+        at = start
+        for row in rows:
+            line = Line(row, False)
+            lines.append(line)
+            at += len(line.words)
+            if line.words[-1].gap == PETUCHA:
+                lines.append(empty_line())
+        if special.own_pages:
+            page_starts.add(len(lines))
     lines += text_lines(words[at:])
 
-    laid_out = []
+    pages, book = [[]], words[0].verse[0]
     for i, line in enumerate(lines):
-        if i > 0 and line.words[0].verse[0] != lines[i-1].words[0].verse[0]:
-            laid_out += [ Line([[[]]], False) for _ in range(LINES_BETWEEN_BOOKS) ]
-        laid_out.append(line)
-    return [ laid_out[i:i+LINES_PER_PAGE]
-             for i in range(0, len(laid_out), LINES_PER_PAGE) ]
+        if i in page_starts and pages[-1]:
+            pages.append([])
+        added = [line]
+        if line.words and line.words[0].verse[0] != book:
+            book = line.words[0].verse[0]
+            added = [ empty_line() for _ in range(LINES_BETWEEN_BOOKS) ] + added
+        for line in added:
+            if len(pages[-1]) == LINES_PER_PAGE:
+                pages.append([])
+            pages[-1].append(line)
+    return pages
 
 
 def part_of(words, starts_fragment):

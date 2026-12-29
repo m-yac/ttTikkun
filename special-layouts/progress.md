@@ -12,10 +12,10 @@ HTML and wikitext, next to itself.
 | Deuteronomy 32:1–43, Ha'azinu | 2 columns | tikkun.io | layout comes from tikkun.io |
 | Esther 9:7–10, Haman's sons | word at each edge | tikkun.io | layout comes from tikkun.io |
 | **Ecclesiastes 3:2–8, the times** | word(s) at right, one word at left, 28 rows | `special_layouts.py` | **done** |
+| **I Chronicles 16:8–36, Asaph's song** | 2 columns, 31 rows, with an empty row after 16:22 | `special_layouts.py` | **done** (missing from the StackExchange question) |
 | Joshua 12:9–24, the kings | 4 columns (`מלך X`, `אחד`, twice) | `layout.py` | to do |
 | Judges 5, Deborah's song | brick | `layout.py` | to do |
 | II Samuel 22, David's song | 2 columns in all 47 rows, *not* a brick | `layout.py` | to do |
-| I Chronicles 16:8–36, Asaph's song | 2 columns | `layout.py` | to do (missing from the StackExchange question) |
 | Psalms, Proverbs, most of Job | a new line for each clause, some indented, *not* 2 columns | `layout.py` | to do; needs a decision on which to follow |
 
 The source for the starting list is
@@ -36,7 +36,9 @@ and 30, II Samuel 23, I Kings 4, Lamentations 3, Ezra 2, 8, and 10, Nehemiah 3 a
   is in `MAM-parsed`, so a layout has to be worked out from the tags or copied.
 - `מ:ששש` is a gap *within* a row. It never says where a row ends.
 - `ר3` and `ר4` do end a row in Joshua 12, II Samuel 22, Deuteronomy 32, and
-  I Chronicles 16: `ר4` between verses, `ר3` within one.
+  I Chronicles 16: `ר4` between verses, `ר3` within one. These are read as
+  `Word.ends_row`. A petucha also ends a row, as after I Chronicles 16:22, and has no
+  `ר` tag of its own.
 - In the poetic books `ר1`–`ר4` start a new line, going by Psalms 1: `ר4` before a
   verse and `ר3` within one, both with no indent, `ר1` with an indent of 2em, and
   `ר2` with one of 4em. `ר0` is only a space, going by Proverbs 1.
@@ -55,18 +57,33 @@ and 30, II Samuel 23, I Kings 4, Lamentations 3, Ezra 2, 8, and 10, Nehemiah 3 a
 passage is in, and a rule which divides their words into rows. To add a passage, add
 it there, with a new rule if none fit. `layout.py` fits the rows into the text around
 them: unless there's a petucha before the first row, the line before it is filled, and
-any words the rule leaves out at the end start a new line.
+any words the rule leaves out at the end start a new line. If there is a petucha
+before the first row, or after any row, a whole line is left empty there, as around
+Ha'azinu.
+
+The site sizes each page by itself, so a passage whose rows may be wider than the
+lines around it can be given pages of its own, with `own_pages`. The page before it is
+then cut short, and pages have their usual number of lines again after it.
 
 A row is a list of columns, each a list of fragments, as in tikkun.io. Two fragments
 in one column are pushed to the edges of the page (as for Haman's sons), while two
-columns are lined up from row to row (as for Ha'azinu). The site doesn't yet have
+columns are lined up from row to row for Ha'azinu, and jagged in every other book. The site doesn't yet have
 anything like the 4 columns of Joshua 12.
 
 Rules so far:
 - `one_word_after_each_gap`: for Ecclesiastes 3. It'd also suit Esther 9, if that
   weren't from tikkun.io.
+- `two_columns`: for I Chronicles 16. It doesn't yet work for II Samuel 22, where
+  a row ends in 22:2 with no gap in it.
 
 ## Decisions
 
 - Ecclesiastes 3 follows Wikisource's main layout of 28 rows, which it says is that of
   the Aleppo Codex, and not the 14 rows of `עת ... | ועת ...` it also offers.
+- I Chronicles 16 has its rows divided as in Wikisource's main layout, which it says
+  is that of the Aleppo Codex.
+- Outside the Torah and Esther, two columns are jagged, as in the Aleppo Codex: the
+  first is aligned to the start of the line and the second to its end, with at least
+  some gap between. This is the rule for `.is-continuous .column.is-two-column` in
+  `main.css`. If a row is too long, `page.ts` squeezes both of its columns equally.
+  Only Ha'azinu has its columns aligned from row to row.

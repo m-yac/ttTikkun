@@ -197,7 +197,7 @@ def test_lookup_points_at_the_verse_it_claims(built, scroll):
 @pytest.mark.parametrize('scroll', scrolls)
 def test_books_are_separated_by_empty_lines(built, scroll):
     """Five lines are left empty before each book but the first, and in our own
-    layouts, no others are."""
+    layouts, the only others are next to a row of a song."""
     lines = [ line for page in pages(scroll) for line in page ]
     empty = [ i for i, line in enumerate(lines) if len(parts(line)) == 0 ]
     starts = [ i for i, line in enumerate(lines) for verse in line["verses"]
@@ -207,7 +207,8 @@ def test_books_are_separated_by_empty_lines(built, scroll):
     between = [ i for start in starts[1:] for i in range(start-5, start) ]
     assert set(between) <= set(empty)
     if scroll in other_books:
-        assert empty == between
+        assert all(len(lines[i-1]["text"]) == 2 or len(lines[i+1]["text"]) == 2
+                   for i in set(empty) - set(between))
 
 
 def check_spans_are_in(scroll, listed):
@@ -400,6 +401,9 @@ def test_no_line_is_wider_than_the_page(built, scroll):
     assert book_data(scroll)["pageWidth"] == page_width()
     for page, lines in enumerate(pages(scroll), 1):
         for line_num, line in enumerate(lines):
+            if len(line["text"]) > 1:
+                # The site squeezes any column which is too wide
+                continue
             [column] = line["text"]
             text = ' '.join(''.join(word for part in fragment
                                     for word in part["he"])

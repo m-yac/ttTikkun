@@ -10,7 +10,7 @@ where any rule may be shared by several passages. To add one, add it to
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from .miqra import Word
+from .miqra import PETUCHA, Word
 
 # The words of each fragment of each column of a line, as in `layout.Line`
 Row = list[list[list[Word]]]
@@ -25,6 +25,9 @@ class SpecialLayout:
     # Divides the words of these verses into rows. This may leave out some words at
     # the end, which are then laid out as usual, starting on a new line.
     rows: Callable[[list[Word]], list[Row]]
+    # Whether nothing else goes on the same pages, for one whose rows may be wider
+    # than the lines around it, since the site sizes each page by itself
+    own_pages: bool = False
 
     def find(self, words):
         """Where this starts in the words of its scroll, and its rows"""
@@ -52,6 +55,23 @@ def one_word_after_each_gap(words):
     return rows
 
 
+def two_columns(words):
+    """Rows of two columns, divided by the gap in each, where MAM marks the end of
+    every row, unless there's a petucha there"""
+    rows, row = [], [[[]]]
+    for i, word in enumerate(words):
+        row[-1][0].append(word)
+        if word.ends_row or word.gap == PETUCHA or i + 1 == len(words):
+            if len(row) != 2:
+                raise Exception(f'the row ending in {word.verse} has {len(row)} '
+                                f'column(s), not 2')
+            rows.append(row)
+            row = [[[]]]
+        elif word.gap is not None:
+            row.append([[]])
+    return rows
+
+
 # ==========
 #  Passages
 # ==========
@@ -62,5 +82,10 @@ special_layouts = {
         # "A time to be born...", as in the Aleppo Codex, where the last row ends
         # with the first word of 3:9
         SpecialLayout((1, 3, 2), (1, 3, 9), one_word_after_each_gap),
+    ],
+    'chronicles': [
+        # The song of Asaph, with its rows divided as in the Aleppo Codex. From 16:29
+        # on, each verse starts in the second column.
+        SpecialLayout((1, 16, 8), (1, 16, 36), two_columns, own_pages=True),
     ],
 }

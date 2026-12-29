@@ -3,12 +3,12 @@
 import pytest
 
 from tikkunio_plus_unfoldingWord.layout import (GAP, SPACE, break_lines,
-                                                word_width)
+                                                own_lines, word_width)
 from tikkunio_plus_unfoldingWord.match_words import match
 from tikkunio_plus_unfoldingWord.miqra import (PETUCHA, SETUMA, Word, notation,
                                                read_book, read_verse)
 from tikkunio_plus_unfoldingWord.special_layouts import (
-    one_word_after_each_gap, special_layouts)
+    one_word_after_each_gap, special_layouts, two_columns)
 
 
 def t(name, *args, **kwargs):
@@ -140,6 +140,43 @@ def test_the_times_of_ecclesiastes():
                            ['לעקור נטוע', 'עת']]
     assert written[-1] == ['שלום', 'מה']
     assert { left for _, left in written[:-1] } == {'עת', 'ועת'}
+
+
+def test_two_columns():
+    a, b, c, d, e, f = words = words_like(*'אבגדהו')
+    a.gap = d.gap = SETUMA
+    c.ends_row = True
+    f.gap = PETUCHA
+    assert two_columns(words) == [[[[a]], [[b, c]]], [[[d]], [[e, f]]]]
+    c.ends_row = False
+    with pytest.raises(Exception, match='3 column'):
+        two_columns(words)
+
+
+def test_the_end_of_a_row_belongs_to_the_word_before():
+    words = read_verse((1, 1, 1), ['א', t('ר3'), 'ב', t('ר1'), 'ג'])
+    assert [ (word.text, word.ends_row) for word in words ] == \
+           [('א', True), ('ב', False), ('ג', False)]
+
+
+def test_the_song_of_asaph():
+    words, _ = read_book(1, 'I Chronicles')
+    [song] = special_layouts['chronicles']
+    _, rows = song.find(words)
+    written = [ [ ' '.join(word.ktiv for word in fragment) for [fragment] in row ]
+                for row in rows ]
+    assert len(written) == 31
+    assert written[0] == ['הודו ליהוה קראו בשמו', 'הודיעו בעמים עלילתיו']
+    # Where the verses start being in the second column
+    assert written[22] == ['השתחוו ליהוה בהדרת קדש', 'חילו מלפניו כל הארץ']
+    assert written[-1] == ['מן העולם ועד העלם ויאמרו כל העם אמן', 'והלל ליהוה']
+
+    # It's all on one page, and nothing else is, with an empty line before it, after
+    # 16:22, and after it
+    [page] = [ page for page in own_lines(words, [song])
+               if any(len(line.columns) == 2 for line in page) ]
+    assert [ line.columns for line in page if line.words ] == rows
+    assert [ i for i, line in enumerate(page) if not line.words ] == [0, 16, 33]
 
 
 def test_matching_sees_past_differences():

@@ -153,7 +153,6 @@ body {
   gap: 1ch;
   min-width: 18ch; /* HACK: This provides the most gap possible for עשרת בני המן in מגילת אסתר without compromising the layout for האזינו */
 }
-
 .column.is-two-column {
   /*HACK: this rule is a special hack for פרשת האזינו
     to properly display the columns:
@@ -161,6 +160,11 @@ body {
         b) without the column line breaking into two
   */
   width: 12em;
+}
+.is-continuous .column.is-two-column {
+  flex: 0 1 auto; /* don't align everything for two-column layouts in Nach */
+  min-width: auto; /* undo the hack */
+  width: auto;
 }
 
 .fragment {

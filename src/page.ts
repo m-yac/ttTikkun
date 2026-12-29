@@ -34,7 +34,7 @@ function wrapDivineName(nodes: Node[]): Node[] {
 }
 
 /**
- * The superclass for all the classes in this file (`Column`, `Page`, and
+ * The superclass for all the classes in this file (`FittedElement`, `Page`, and
  * `TikkunPage`), consisting of some common abstract methods and an interface
  * that wraps an `HTMLElement`
  */
@@ -68,9 +68,10 @@ abstract class PageElement<T extends HTMLElement = HTMLElement> {
 }
 
 /**
- * A wrapper for a `div` with class `.column`
+ * A wrapper for a `div` containing elements which together must be stretched
+ * to fit their container
  */
-class Column extends PageElement {
+class FittedElement extends PageElement {
   readonly element: HTMLElement;
   private readonly minFontStretch: number;
   private readonly dir: 'ltr' | 'rtl'
@@ -96,7 +97,7 @@ class Column extends PageElement {
     this.fontStretch = this.minFontStretch;
     if (!isOneLine(this.element, '.fragment')) {
       this.style.whiteSpace = 'nowrap';
-      // Get the actual width of the fragments in this column - which is surely
+      // Get the actual width of the fragments in this element - which is surely
       // greater than `this.width`, the width the DOM wants us to occupy (and
       // the width we need to stretch our content into)
       const contentWidth = getContentWidth(this.element, '.fragment');
@@ -259,11 +260,25 @@ class Page extends PageElement<HTMLDivElement> {
     return true;
   }
 
+  /**
+   * [THIS FUNCTION GENERATED ENTIRELY BY AI]
+   * The elements whose text is squeezed all together. In a continuous book, the
+   * width of one of two columns depends on the other's, so fitting them one at a
+   * time would only ever squeeze the first - instead we fit the whole line.
+   */
+  private get fittedElements(): HTMLElement[] {
+    const isContinuous = this.element.closest('.is-continuous') !== null;
+    return this.querySelectorAll('.line').flatMap((line) => {
+      const columns = [...line.querySelectorAll<HTMLElement>('.column')];
+      return isContinuous && columns.length > 1 ? [line] : columns;
+    });
+  }
+
   ensureNoLineWraps(): void {
     const { dir, minFontStretch } = pageAttrs[this.type];
     this.whileTemporarilyVisible(() =>
-      this.querySelectorAll('.column').map((col) =>
-        new Column(col, minFontStretch, dir).ensureNoLineWraps()));
+      this.fittedElements.forEach((element) =>
+        new FittedElement(element, minFontStretch, dir).ensureNoLineWraps()));
   }
 
   set aliyah(aliyah: VerseRange | null) {

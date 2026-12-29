@@ -29,6 +29,7 @@ BIG, SMALL, RAISED = 'big', 'small', 'raised'
 # after a maqaf.
 SETUMA_CHAR, PETUCHA_CHAR, IMPLIED_CHAR = '\ue000', '\ue001', '\ue002'
 LETTER_CHARS = { '\ue003': BIG, '\ue004': SMALL, '\ue005': RAISED }
+ROW_END_CHAR = '\ue006'
 LETTER = f'[{"".join(LETTER_CHARS)}]'
 
 # Marks to leave out: one MAM adds to some shevas, which our fonts don't have, and
@@ -60,6 +61,9 @@ class Word:
     letters: list[tuple[int, str]] = field(default_factory=list)
     # The break after it: `SETUMA`, `PETUCHA`, or `None`
     gap: str | None = None
+    # Whether MAM ends a row of a song after it. In Psalms, Proverbs, and Job, this
+    # only covers some of the places a line ends.
+    ends_row: bool = False
 
     @property
     def ktiv(self):
@@ -110,8 +114,10 @@ TEMPLATES = {
     # other psalm, no petucha is marked before these.
     'מ:רווח לספר בתהלים בפסוק הראשון': lambda p: PETUCHA_CHAR,
     # The divisions of the lines of Psalms, Proverbs, and Job, which we don't
-    # lay out as poetry
-    **{ f'ר{n}': lambda p: ' ' for n in range(5) },
+    # lay out as poetry. The last two also end the rows of some songs elsewhere.
+    **{ f'ר{n}': lambda p: ' ' for n in range(3) },
+    'ר3': lambda p: ROW_END_CHAR,
+    'ר4': lambda p: ROW_END_CHAR,
     # Where there is no break, or only one between books
     'מ:אין פרשה בתחילת פרק': lambda p: ' ',
     'מ:אין פרשה בתחילת פרק בספרי אמ״ת': lambda p: ' ',
@@ -185,8 +191,11 @@ def read_verse(verse, node):
     verse_text = re.sub(rf'(?<=׆)\s*{SETUMA_CHAR}|{SETUMA_CHAR}\s*(?=׆\s*$)', ' ',
                         notation(node))
     words = []
-    for i, part in enumerate(re.split(f'([{SETUMA_CHAR}{PETUCHA_CHAR}])',
-                                      verse_text)):
+    breaks = f'([{SETUMA_CHAR}{PETUCHA_CHAR}{ROW_END_CHAR}])'
+    for i, part in enumerate(re.split(breaks, verse_text)):
+        if part == ROW_END_CHAR:
+            words[-1].ends_row = True
+            continue
         if i % 2 == 1:
             words[-1].gap = SETUMA if part == SETUMA_CHAR else PETUCHA
             continue
@@ -269,10 +278,12 @@ def read_book(number, title):
         for verse, (separator, _, text) in verses.items():
             # What separates this verse from the last, where `__` is a space
             between = notation(separator).replace('__', ' ').strip()
-            if between not in ['', SETUMA_CHAR, PETUCHA_CHAR]:
+            if between not in ['', SETUMA_CHAR, PETUCHA_CHAR, ROW_END_CHAR]:
                 raise Exception(f'{title} {chapter}:{verse} comes after '
                                 f'{separator!r}')
-            if between and words:
+            if between == ROW_END_CHAR:
+                words[-1].ends_row = True
+            elif between and words:
                 words[-1].gap = SETUMA if between == SETUMA_CHAR else PETUCHA
             for c, v, in_verse in renumber(title, chapter, verse,
                                            read_verse(None, text)):
