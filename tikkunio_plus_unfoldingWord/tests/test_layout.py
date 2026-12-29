@@ -12,7 +12,7 @@ from tikkunio_plus_unfoldingWord.miqra import (PETUCHA, SETUMA, Word, notation,
                                                read_book, read_verse)
 from tikkunio_plus_unfoldingWord.special_layouts import (
     MAX_COLUMN_WIDTH, brick, column_width, divide_column, last_word_apart,
-    one_word_after_each_gap, special_layouts, two_columns)
+    number_after_each_gap, one_word_after_each_gap, special_layouts, two_columns)
 
 
 def t(name, *args, **kwargs):
@@ -168,6 +168,14 @@ def test_one_word_goes_after_each_gap():
     assert one_word_after_each_gap(words) == [[[[a, b], [c]]], [[[d], [e]]]]
 
 
+def test_a_number_of_two_words_goes_after_a_gap_together():
+    words = words_like('א', 'ב', 'ג', 'ד', 'עשר', 'ה', 'ו', 'ועשרים', 'ז')
+    words[0].gap = words[2].gap = words[5].gap = words[8].gap = SETUMA
+    a, b, c, d, ten, e, f, twenty, _ = words
+    assert number_after_each_gap(words) == [
+        [[[a], [b]]], [[[c], [d, ten]]], [[[e], [f, twenty]]]]
+
+
 def test_the_times_of_ecclesiastes():
     words, _ = read_book(1, 'Ecclesiastes')
     [times] = special_layouts['ecclesiastes']
@@ -234,7 +242,7 @@ def test_the_end_of_a_row_belongs_to_the_word_before():
 
 def test_the_song_of_asaph():
     words, _ = read_book(1, 'I Chronicles')
-    [song] = special_layouts['chronicles']
+    [song, *_] = special_layouts['chronicles']
     _, rows = song.find(words)
     written = [ [ ' '.join(word.ktiv for word in fragment) for [fragment] in row ]
                 for row in rows ]
@@ -298,6 +306,38 @@ def test_the_lists_of_samuel():
         last = special.find(words)[1][-1]
         [i] = [ i for i, line in enumerate(lines) if line.columns == last ]
         assert lines[i+1].words[0].ktiv == after
+
+
+def test_the_lots_of_chronicles():
+    words, _ = read_book(1, 'I Chronicles')
+    [_, priests, singers] = special_layouts['chronicles']
+    def written(special):
+        return [ [ ' '.join(word.ktiv for word in fragment) for fragment in column ]
+                 for [column] in special.find(words)[1] ]
+    rows = written(priests)
+    assert len(rows) == 23
+    assert rows[:2] == [['ויצא הגורל הראשון ליהויריב', 'לידעיה'], ['השני', 'לחרם']]
+    assert rows[-1] == ['שלשה ועשרים', 'למעזיהו']
+    rows = written(singers)
+    assert len(rows) == 23
+    assert rows[:3] == [['ויצא הגורל הראשון לאסף ליוסף', 'גדליהו'],
+                        ['השני הוא ואחיו ובניו שנים עשר', 'השלשי'],
+                        ['זכור בניו ואחיו שנים עשר', 'הרביעי']]
+    assert rows[9] == ['שמעי בניו ואחיו שנים עשר', 'עשתי עשר']
+    assert rows[-1] == ['למחזיאות בניו ואחיו שנים עשר', 'לארבעה ועשרים']
+    assert all(row[0].endswith(' בניו ואחיו שנים עשר') for row in rows[2:])
+
+    # There's no empty line before either, even though there's a petucha there, and the
+    # text carries on after the last row, starting on a new line
+    lines = [ line for page in own_lines(words, [priests, singers]) for line in page ]
+    for special, after in [(priests, 'ארבעה ועשרים'),
+                           (singers, 'לרוממתי עזר בניו ואחיו שנים עשר')]:
+        rows = special.find(words)[1]
+        [first] = [ i for i, line in enumerate(lines) if line.columns == rows[0] ]
+        assert lines[first-1].words and lines[first-1].is_petucha
+        last = lines[first + len(rows)]
+        assert ' '.join(word.ktiv for word in last.words) == after
+        assert last.is_petucha
 
 
 def test_the_last_word_of_each_column_is_apart():

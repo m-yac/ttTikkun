@@ -47,6 +47,9 @@ class SpecialLayout(Passage):
     # for one whose rows may be wider than the lines around it, since the site sizes
     # each page by itself.
     own_page: bool = False
+    # Whether a petucha before the first row leaves a whole line empty, as for a song.
+    # This is not for a list which is part of the text around it.
+    space_before: bool = True
     # Where the first row starts, if not at the start of the first verse, as a number
     # of words after it, or before it if negative
     offset: int = 0
@@ -85,6 +88,24 @@ def one_word_after_each_gap(words):
         if word.gap is not None and i >= start:
             rows.append([[words[start:i+1], [words[i+1]]]])
             start = i + 2
+    return rows
+
+
+# The second words of the numbers from 11 to 19, and from 21 to 29
+SECOND_OF_NUMBER = {'עשר', 'ועשרים'}
+
+
+def number_after_each_gap(words):
+    """The rows of `one_word_after_each_gap`, but where a number of two words after a
+    gap is kept together"""
+    rows, start = [], 0
+    for i, word in enumerate(words[:-1]):
+        if word.gap is not None and i >= start:
+            end = i + 2
+            if end < len(words) and words[end].ktiv in SECOND_OF_NUMBER:
+                end += 1
+            rows.append([[words[start:i+1], words[i+1:end]]])
+            start = end
     return rows
 
 
@@ -235,6 +256,21 @@ special_layouts = {
                       'Two columns (not justified), with an empty line after 16:22',
                       two_columns, own_page=True,
                       differences='MAM\'s main layout has the rows of the Aleppo Codex ([p. 19](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=19), [p. 20](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=20)), as does ours.'),
+        # The lots of the priests, where each row has the number of one and the name of
+        # the next
+        SpecialLayout((1, 24, 7), (1, 24, 18), '',
+                      'One word (the next name) at the end of each line, and the rest (the number of the name before) at the start',
+                      one_word_after_each_gap, space_before=False, not_in_mam=True,
+                      differences='The Aleppo Codex ([p. 27](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=27)) and the Leningrad Codex ([341a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_341a.jpg)) both have a number at the start of most lines and the next name at the end, but not in every row. Ours follows this pattern throughout, and not the exact rows of either.',
+                      row_ends='We end each row one word after its gap. The last number starts a line of ordinary text.'),
+        # The lots of the singers, where each row has the rest of one entry and the
+        # number of the next. The first two rows differ, since the second lot is the only
+        # one with its name before its number.
+        SpecialLayout((1, 25, 9), (1, 25, 31), '',
+                      'The next number at the end of each line, and the rest (whose lot the number before was) at the start',
+                      number_after_each_gap, space_before=False, not_in_mam=True,
+                      differences='The Aleppo Codex ([p. 28](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=28), [p. 29](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=29)) also has the next number at the end of a line, but with two lines for each entry, where ours has one. The Leningrad Codex ([341b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_341b.jpg)) instead starts a new line for each entry.',
+                      row_ends='We end each row after the number which follows its gap, or in the first row, the name. The last entry, after its number, starts a line of ordinary text.'),
     ],
     'joshua': [
         # The kings Joshua defeated, two to a verse. From MAM's tags, where each verse

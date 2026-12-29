@@ -174,7 +174,8 @@ def empty_line():
 def own_lines(words, specials=()):
     """The pages of lines of a scroll which has no standard layout, given each
     `SpecialLayout` in it, in order. As around the songs of the Torah, a petucha
-    next to a row of one of these leaves a whole line empty."""
+    next to a row of one of these leaves a whole line empty, except before the first
+    row if it has no `space_before`."""
     # Along with the lines, the index of any which has to start a new page, and
     # whether that page is a special layout's own, and so can be any length
     lines, page_starts, at = [], {}, 0
@@ -183,7 +184,7 @@ def own_lines(words, specials=()):
         lines += text_lines(words[at:start], before_special=True)
         if special.own_page:
             page_starts[len(lines)] = True
-        if start > 0 and words[start-1].gap == PETUCHA:
+        if special.space_before and start > 0 and words[start-1].gap == PETUCHA:
             lines.append(empty_line())
         at = start
         for row in rows:

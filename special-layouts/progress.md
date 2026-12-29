@@ -53,8 +53,8 @@ manuscript.
 | Nehemiah 3 | gaps | irregular | lost | [455a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_455a.jpg), [455b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_455b.jpg) | [p. 13](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-24-Ezra.pdf?page=13) (missing about 3:20–35) | nothing to do |
 | Nehemiah 7 | gaps, borderline | in L, some rows of the `בני` list end in `בני`, but not in clean columns | lost | [457b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_457b.jpg), [458a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_458a.jpg) | [p. 17](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-24-Ezra.pdf?page=17) (missing about 7:43–61) | needs a decision on whether to do it |
 | **I Chronicles 11:26–47** | **special** in A, mixed in S, mostly gaps in L | like II Samuel 23, less regular toward the end | [p. 14](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=14), [p. 15](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=15) | [334b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_334b.jpg) | [p. 7](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=7) | to do; needs a decision on which codex to follow |
-| **I Chronicles 24:7–18** | **special** (A, L), mixed in S | number \| `ל` + name | [p. 27](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=27) | [341a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_341a.jpg) | [p. 14](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=14), [p. 15](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=15) | to do |
-| I Chronicles 25:9–31 | gaps, borderline | two lines per entry: in A, a full line, then `עשר` \| next number; in L and most of S, an indented line, then a full one | [p. 28](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=28), [p. 29](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=29) | [341b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_341b.jpg), [342a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_342a.jpg) | [p. 15](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=15) | needs a decision on whether to do it |
+| **I Chronicles 24:7–18** | **special** (A, L), mixed in S | number \| `ל` + name | [p. 27](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=27) | [341a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_341a.jpg) | [p. 14](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=14), [p. 15](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=15) | **done** |
+| **I Chronicles 25:9–31** | gaps, borderline | two lines per entry: in A, a full line, then `עשר` \| next number; in L and most of S, an indented line, then a full one | [p. 28](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=28), [p. 29](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=29) | [341b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_341b.jpg), [342a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_342a.jpg) | [p. 15](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=15) | **done** |
 | I Chronicles 27 | gaps | a new line for most months in vv. 2–15, then irregular | [p. 30](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=30), [p. 31](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=31) | [342b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_342b.jpg), [343a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_343a.jpg) | [p. 16](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-14-Chronicles.pdf?page=16) | nothing to do |
 
 These were judged by eye. "Mixed" means that some rows line up and others don't. The
@@ -98,7 +98,8 @@ it there, with a new rule if none fit. `poetry run combine` then describes it in
 them: unless there's a petucha before the first row, the line before it is filled, and
 any words the rule leaves out at the end start a new line. If there is a petucha
 before the first row, or after any row, a whole line is left empty there, as around
-Ha'azinu.
+Ha'azinu. For a list which is part of the text around it, `space_before=False` leaves
+out the one before the first row.
 
 The site sizes each page by itself, so a passage whose rows may be wider than the
 lines around it can be given a page of its own, with `own_page`. This holds all of it,
@@ -111,8 +112,10 @@ columns are lined up from row to row for Ha'azinu, and jagged in every other boo
 of two columns can also have several fragments, as for Joshua 12.
 
 Rules so far:
-- `one_word_after_each_gap`: for Ecclesiastes 3, and I Samuel 6 and 30. It'd also suit Esther 9, if that
+- `one_word_after_each_gap`: for Ecclesiastes 3, I Samuel 6 and 30, and I Chronicles 24. It'd also suit Esther 9, if that
   weren't from tikkun.io.
+- `number_after_each_gap`: for I Chronicles 25. This is the same, but keeps a number of two words
+  (e.g. `עשתי עשר`) together.
 - `two_columns`: for I Chronicles 16.
 - `last_word_apart`: for Joshua 12.
 - `brick`: for Judges 5.
@@ -225,6 +228,19 @@ these books.
 
 ## Decisions
 
+- Don't reproduce the layout of a codex exactly where it's messy. Instead, find the general
+  principle behind it, and use a rule which follows this throughout, as for the formulaic
+  list of Ecclesiastes 3.
+- I Chronicles 24:7–18 and 25:9–31 are both formulaic, so each has one row per gap:
+  - in 24, a number | the next name, which is what most rows of the Aleppo and Leningrad
+    Codices have;
+  - in 25, a name and `בניו ואחיו שנים עשר` | the next number. Aleppo also ends every other
+    line with the next number, but has two lines per entry. The second lot has its name before
+    its number, so the first row ends with `גדליהו`, as it does in Aleppo.
+  - Neither has an empty line before it, though both follow a petucha (`space_before`). Only
+    Leningrad has one, before 25:9.
+  - All of these rows fit on a page of the usual width, but 25:30 only just does, so its gap
+    is barely wider than a space.
 - I Samuel 6:17 and 30:27–31 have the rows of the Aleppo Codex, checked against the scans.
   Both start partway through a line of text (at `אשם` in 6:17, and at `יהוה`, the last word
   of 30:26), so they have an `offset`. The last `אחד` of 6:17 is followed on its line by
