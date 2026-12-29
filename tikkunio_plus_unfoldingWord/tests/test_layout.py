@@ -340,8 +340,8 @@ def test_the_song_of_deborah():
     assert written[:3] == [['ותשר דבורה וברק בן אבינעם', 'ביום ההוא'],
                            ['לאמר', 'בפרע פרעות בישראל', 'בהתנדב'],
                            ['עם ברכו יהוה', 'שמעו מלכים האזינו']]
-    # Where we follow MAM's tag and not its table
-    assert written[32] == ['עם חרף נפשו', 'למות ונפתלי על מרומי']
+    # Where we follow MAM's table and not its tag
+    assert written[32] == ['עם חרף נפשו למות', 'ונפתלי על מרומי']
     assert written[-2:] == [['רקמתים לצוארי שלל', 'כן יאבדו כל אויביך יהוה'],
                             ['ואהביו כצאת השמש בגברתו', 'ותשקט הארץ ארבעים שנה']]
 

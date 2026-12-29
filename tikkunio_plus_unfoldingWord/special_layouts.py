@@ -8,7 +8,7 @@ where any rule may be shared by several passages. To add one, add it to
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import re
 
 from .layout import SPACE, word_width
@@ -50,6 +50,8 @@ class SpecialLayout(Passage):
     # Where the first row starts, if not at the start of the first verse, as a number
     # of words after it, or before it if negative
     offset: int = 0
+    # The verses where MAM's tag for the only gap within the verse is one word too early
+    late_gaps: list[tuple[int, int, int]] = field(default_factory=list)
 
     def find(self, words):
         """Where this starts in the words of its scroll, and its rows"""
@@ -58,7 +60,15 @@ class SpecialLayout(Passage):
         if len(inside) == 0:
             raise Exception(f'there is nothing from {self.first} to {self.last}')
         start = inside[0] + self.offset
-        return start, self.rows(words[start:inside[-1]+1])
+        words = words[start:inside[-1]+1]
+        for verse in self.late_gaps:
+            # A gap after the last word of the verse isn't within it
+            [i] = [ i for i, (word, after) in enumerate(zip(words, words[1:]))
+                    if word.verse == after.verse == verse and word.gap is not None ]
+            # These are copies, so that this can be called again on the same words
+            words[i:i+2] = [ replace(words[i], gap=None),
+                             replace(words[i+1], gap=words[i].gap) ]
+        return start, self.rows(words)
 
 
 # =======
@@ -236,13 +246,12 @@ special_layouts = {
     ],
     'judges': [
         # The song of Deborah. MAM's table and tags disagree in 5:18, where we follow
-        # the tags.
+        # the table, as the Aleppo and Leningrad Codices both have its gap after למות.
         SpecialLayout((1, 5, 1), (1, 5, 31), "Deborah's song",
                       'Brick ([half-brick over brick](https://judaism.stackexchange.com/questions/25841/layout-of-shiras-hayam-half-brick-over-brick))',
-                      brick, own_page=True,
-                      differences='MAM\'s main layout has the 58 rows of the Aleppo Codex ([p. 46](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=46), [p. 47](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=47), [p. 48](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=48)), as does ours, but in 5:18 its table has the gap after למות, while its tag has it before. Ours follows the tag.',
-                      row_ends='The rows of the main layout alternate between two and three fragments, and always end one word before or after a gap, except for the second to last, which ends at an accent. Ours follow the same rule, which gives the same row ends.',
-                      mam_rows={ 32: ['עם חרף נפשו למות', 'ונפתלי על מרומי'] }),
+                      brick, own_page=True, late_gaps=[(1, 5, 18)],
+                      differences='MAM\'s main layout has the 58 rows of the Aleppo Codex ([p. 46](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=46), [p. 47](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=47), [p. 48](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=48)), as does ours. In 5:18, its table has the gap after למות, while its tag has it before. Ours follows the table, since both the Aleppo Codex and the Leningrad Codex ([139a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_139a.jpg)) have it after.',
+                      row_ends='The rows of the main layout alternate between two and three fragments, and always end one word before or after a gap, except for the second to last, which ends at an accent. Ours follow the same rule, which gives the same row ends.'),
     ],
     'samuel': [
         # The golden tumors, one city to a row. The last "one" is left out, since in the

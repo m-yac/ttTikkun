@@ -138,10 +138,11 @@ Rules so far:
   A word here is one of our `Word`s, so a row can end at a maqaf (`בן־ / ענת`).
 - This gives the same words in 55 of the 58 rows. The other 3 are from two places:
   - 5:18 (1 row): the table has `עם חרף נפשו למות | ונפתלי על מרומי`, but MAM's own gap
-    is before `למות`. So the table and the tags of the same page disagree.
+    is before `למות`. So the table and the tags of the same page disagree. The table is
+    right (see Decisions), so `late_gaps` moves this gap one word later.
   - 5:31 (the last 2 rows): the last segment to be divided is divided after `יהוה`,
     and not before its last word, `בגברתו`. `divide_column` gives exactly this, so
-    using it for that one segment leaves only 5:18 different.
+    using it for that one segment, along with `late_gaps`, gives all 58 rows.
 - It needs `own_page`, but nothing new on the site: it's one column of 2 or 3 fragments,
   as in the Song of the Sea. Without the gaps, its median row is as wide as that song's
   (15.1em). The widest is 5:28, at 26.7em (25.6em there), which Wikisource also gives a
@@ -184,7 +185,9 @@ These are from all 4,465 verses with poetic accents, i.e. without Job 1:1–3:1 
 - MAM has a tag after all 423 oleh veyoreds and 4,211 of 4,216 etnahtas. Below those,
   its choices can't be worked out from the accents: e.g. it has one after 522 of 802
   revias, and 18 after conjunctive accents. So follow the tags, not the accents.
-- `miqra.py` reads `ר0`–`ר2` as spaces, so would need to keep them.
+- `miqra.py` reads `ר0` as a space. It reads `ר1` and `ר2` as `LINE_END_CHAR`, but only
+  uses this to find remote legarmehs, then makes it a space too. Only `ר3` and `ר4` are
+  kept, as `Word.ends_row`. So a layout would need `ר0`–`ר2` to be kept on each `Word`.
 
 ### Proposed layout
 
@@ -230,9 +233,9 @@ these books.
   the Aleppo Codex, and not the 14 rows of `עת ... | ועת ...` it also offers.
 - I Chronicles 16 has its rows divided as in Wikisource's main layout, which it says
   is that of the Aleppo Codex.
-- Judges 5 follows Wikisource's main layout, except in 5:18, where its table and its
-  tag disagree: we follow the tag, with the gap before `למות`. The table, which has it
-  after, is what's said to follow the Aleppo Codex, but we haven't checked the codex.
+- Judges 5 follows Wikisource's main layout. In 5:18 its table and its tag disagree: we
+  follow the table, with the gap after `למות`. Checked against the scans, this is where
+  both the Aleppo Codex (p. 47) and the Leningrad Codex (139a) have it.
 - II Samuel 22 starts from the columns of Wikisource's main layout, from 22:1, but has
   the wide ones divided, inspired by the more tightly laid out Cairo Codex. This gives
   57 rows, so with an empty line on either side, its page has 59 lines. It isn't an
