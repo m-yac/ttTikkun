@@ -6,7 +6,7 @@ At its heart, this project is just a very careful combination of the following e
 - [tikkun.io](https://github.com/akivajgordon/tikkun.io#readme) for the layout of the Torah and Esther
 - [Miqra according to the Masorah](https://en.wikisource.org/wiki/User:Dovi/Miqra_according_to_the_Masorah) from Hebrew Wikisource, via [MAM-basics](https://github.com/bdenckla/MAM-basics/tree/main/MAM-parsed#readme), for the Hebrew text of every book
 - [havarotjs](https://github.com/charlesLoder/havarotjs#readme) for generating the [custom transliteration](https://www.yacavone.net/ttTikkun/transliterate)
-- The [unfoldingWord Literal Text](https://git.door43.org/unfoldingWord/en_ult.git) for the English translation, here split up and re-aligned to match the Hebrew word-by-word (The original work by unfoldingWord is available from [unfoldingword.org/ult](https://www.unfoldingword.org/ult))
+- The [unfoldingWord Literal Text](https://git.door43.org/unfoldingWord/en_ult#readme) for the English translation, here split up and re-aligned to match the Hebrew word-by-word (The original work by unfoldingWord is available from [unfoldingword.org/ult](https://www.unfoldingword.org/ult))
 - [hebcal-leyning](https://github.com/hebcal/hebcal-leyning#readme) and [hebcal-triennial](https://github.com/hebcal/hebcal-triennial#readme) for the weekly and holiday readings
 
 Information about layout decisions which may differ from the sources above can be found in [`SPECIAL_LAYOUTS.md`](SPECIAL_LAYOUTS.md).

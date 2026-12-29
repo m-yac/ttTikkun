@@ -9,6 +9,8 @@ import { getContentWidth, isOneLine } from "./ai/measure";
 import { wordElements } from "./ai/wordElements";
 import { plainKri, wordKey } from "./ai/wordKeys";
 
+export const KRI_HEBREW = 'קְרִ֫י';
+
 // ==============================
 //  Helper functions and classes
 // ==============================
@@ -141,6 +143,11 @@ export interface PageAttrs {
   dir: 'ltr' | 'rtl';
   verseNumbers: VerseNumberType;
   minFontStretch: number;
+  transliterate: string | null;
+  /** This and `source` may have markdown-style links and bold */
+  description: string;
+  /** If `null`, the same as that of the page type before this one */
+  source: string | null;
   // [THIS FUNCTION WAS GENERATED ENTIRELY BY AI]
   // Any callbacks added to `onceSyllabified` are called only once this page is
   // first shown beside another which is divided into syllables
@@ -153,6 +160,9 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     dir: 'rtl',
     verseNumbers: 'none',
     minFontStretch: 100,
+    transliterate: 'כְּתִיב',
+    description: 'The Hebrew as it is **written** in a scroll, i.e. without vowels or accents',
+    source: '[Miqra according to the Masorah](https://en.wikisource.org/wiki/User:Dovi/Miqra_according_to_the_Masorah) via [MAM-basics](https://github.com/bdenckla/MAM-basics/tree/main/MAM-parsed#readme) (same source as [Sefaria](https://www.sefaria.org/texts/Tanakh)), with the layout for the *Torah* and Esther from [tikkun.io](https://github.com/akivajgordon/tikkun.io)',
     // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
     onPart: (args, translit, onceSyllabified) => wordElements(args, true, ({ key, he }, special) => {
       const text = ketiv(he).trim();
@@ -186,6 +196,9 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     dir: 'rtl',
     verseNumbers: 'hebrew',
     minFontStretch: 100,
+    transliterate: KRI_HEBREW,
+    description: 'The Hebrew as it should be **read** aloud, i.e. with vowels and accents',
+    source: null,
     // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
     onPart: (args, translit) => wordElements(args, false, ({ key, he }, special) => {
       const { text, after } = plainKri(he);
@@ -200,6 +213,9 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     dir: 'ltr',
     verseNumbers: 'hindu-arabic',
     minFontStretch: 100,
+    transliterate: null,
+    description: 'A [**transliteration**](https://en.wikipedia.org/wiki/Transliteration) of the Hebrew as it should be read aloud, with accents',
+    source: '[Customizable](transliterate), based on [havarotjs](https://github.com/charlesLoder/havarotjs)',
     // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
     onPart: (args, translit) => wordElements(args, true, ({ key, he }, special, isFirstWord) => {
       const { text, after } = plainKri(he);
@@ -222,6 +238,9 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     dir: 'ltr',
     verseNumbers: 'hindu-arabic',
     minFontStretch: 50,
+    transliterate: null,
+    description: 'A literal **translation** into English, aligned with the Hebrew as much as possible',
+    source: '[unfoldingWord Literal Text](https://git.door43.org/unfoldingWord/en_ult#readme) (ULT), with the [UHB](https://git.door43.org/unfoldingWord/hbo_uhb#readme) for aligning it with the Hebrew',
     // [THIS FUNCTION WAS GENERATED MOSTLY BY AI]
     onPart: ({ data, lineIndex, part, partIndex }) => part.en.flatMap((chunk, i) => {
       const span = makeSpan('chunk');

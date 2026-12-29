@@ -308,7 +308,7 @@ export class BookReadings {
     if (first === undefined) return '';
     const title = BOOK_TITLES[first.book][first.begin.book];
     if (title === undefined) return '';
-    return 'Weekly Readings - ' + title;
+    return 'Weekly Readings • ' + title;
   }
 
   /**

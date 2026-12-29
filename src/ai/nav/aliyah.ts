@@ -206,7 +206,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     this.setReadings();
     this.selects.reading.value = reading;
     this.source.element.hidden = false;
-    this.source.update(sourceUrl(reading, kind), 'Reading source');
+    this.source.update(sourceUrl(reading, kind), 'About this reading');
 
     setOptions(this.selects.aliyah, aliyotOf(aliyot), (n) => ALIYAH_TITLES[n]);
     this.selects.aliyah.value = aliyah;

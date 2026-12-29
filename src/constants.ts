@@ -185,18 +185,18 @@ export const SECTION_BOOK_TITLES:
     torah: { 1: 'Genesis', 2: 'Exodus', 3: 'Leviticus',
              4: 'Numbers', 5: 'Deuteronomy' },
   }],
-  ['Nevi’im – Former Prophets', {
+  ['Nevi’im • Former Prophets', {
     joshua: { 1: 'Joshua' },
     judges: { 1: 'Judges' },
     samuel: { 1: 'I Samuel', 2: "II Samuel" },
     kings: { 1: 'I Kings', 2: "II Kings" },
   }],
-  ['Nevi’im – Major Prophets', {
+  ['Nevi’im • Major Prophets', {
     isaiah: { 1: 'Isaiah' },
     jeremiah: { 1: 'Jeremiah' },
     ezekiel: { 1: 'Ezekiel' },
   }],
-  ['Nevi’im – Minor Prophets', {
+  ['Nevi’im • Minor Prophets', {
     hosea: { 1: 'Hosea' },
     joel: { 1: 'Joel' },
     amos: { 1: 'Amos' },
@@ -210,19 +210,19 @@ export const SECTION_BOOK_TITLES:
     zechariah: { 1: 'Zechariah' },
     malachi: { 1: 'Malachi' },
   }],
-  ['K’tuvim – Poetic Books', {
+  ['K’tuvim • Poetic Books', {
     psalms: { 1: 'Psalms' },
     proverbs: { 1: 'Proverbs' },
     job: { 1: 'Job' },
   }],
-  ['K’tuvim – Megillot', {
+  ['K’tuvim • Megillot', {
     songs: { 1: 'Song of Songs' },
     ruth: { 1: 'Ruth' },
     lamentations: { 1: 'Lamentations' },
     ecclesiastes: { 1: 'Ecclesiastes' },
     esther: { 1: 'Esther' },
   }],
-  ['K’tuvim – Other Writings', {
+  ['K’tuvim • Other Writings', {
     daniel: { 1: 'Daniel' },
     ezra: { 1: 'Ezra' },
     nehemiah: { 1: 'Nehemiah' },
@@ -254,17 +254,6 @@ export const BOOK_SECTIONS: Record<Book, string> =
 export const PAGE_NAMES: Record<PageType, string> = {
   ketiv: 'Ketiv', kri: 'Kri', tl: 'Transliteration', en: 'English',
 };
-
-/** Where the text of each page type comes from */
-export function pageSource(type: PageType): string {
-  switch (type) {
-    case 'ketiv':
-    case 'kri':
-      return 'https://en.wikisource.org/wiki/User:Dovi/Miqra_according_to_the_Masorah';
-    case 'tl': return 'transliterate';
-    case 'en': return 'https://git.door43.org/unfoldingWord/en_ult/#readme';
-  }
-}
 
 /**
  * The hebcal page of any holiday whose page isn't its own name, or `null` if it

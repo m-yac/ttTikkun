@@ -45,7 +45,7 @@ export class SourceLink {
   readonly element = document.createElement('a');
 
   constructor() {
-    this.element.className = 'nav-help';
+    this.element.className = 'about-button';
     this.element.textContent = '?';
     this.element.target = '_blank';
     this.element.rel = 'noopener noreferrer';

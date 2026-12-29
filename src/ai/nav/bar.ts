@@ -2,26 +2,22 @@
 //  The bottom nav bar [GENERATED ENTIRELY BY AI]
 // ===============================================
 
-import { PAGE_NAMES, pageSource } from "../../constants";
+import { PAGE_NAMES } from "../../constants";
 import type { Position, TikkunBook } from "../book";
-import { pageTypes, type PageType, pageAttrs } from "../../page";
+import { KRI_HEBREW, pageTypes, type PageType, pageAttrs } from "../../page";
 import type { Transliteration } from "../../transliteration";
 import { makeWord, syllabifyText } from "../makeWord";
 import { AliyahChoice } from "./aliyah";
-import { SourceLink } from "./refLine";
 import { RefHistory } from "./url";
 import { VerseChoice } from "./verse";
-
-/** Includes an accent so that its transliteration does too */
-const KRI_SAMPLE = 'קְרִ֫י';
 
 /** The label of each page type's button, which is a sample of that page */
 const labels:
     Record<PageType, (translit: Transliteration) => string | Node> = {
   ketiv: () => 'כתיב',
-  kri: () => KRI_SAMPLE,
+  kri: () => KRI_HEBREW,
   tl: (translit) => {
-    const { tlSyls, tlSeps, tlStressed } = syllabifyText(KRI_SAMPLE, translit);
+    const { tlSyls, tlSeps, tlStressed } = syllabifyText(KRI_HEBREW, translit);
     return makeWord('', tlSyls, {
       seps: tlSeps, capitalize: true,
       bold: translit.boldAccents ? tlStressed : [],
@@ -30,21 +26,45 @@ const labels:
   en: () => 'Translation',
 };
 
+/** Wrap `content` in the same style as the given type of page */
+function inPageStyle(type: PageType, translit: Transliteration,
+                     content: string | Node): HTMLSpanElement {
+  const span = document.createElement('span');
+  span.className = type;
+  span.classList.toggle('boldAccents', translit.boldAccents);
+  span.dir = pageAttrs[type].dir;
+  span.append(content);
+  return span;
+}
+
+/** The name of a page type, in the same style as the page itself */
+export function pageSample(type: PageType,
+                           translit: Transliteration): HTMLSpanElement {
+  return inPageStyle(type, translit, labels[type](translit));
+}
+
+/**
+ * The transliteration of some Hebrew without any of its accents, in the style of
+ * that type of page
+ */
+export function transliterated(hebrew: string,
+                               translit: Transliteration): HTMLSpanElement {
+  const unaccented = hebrew.replace(/[\u0591-\u05AF]/g, '');
+  const { tlSyls, tlSeps } = syllabifyText(unaccented, translit);
+  return inPageStyle('tl', translit, makeWord('', tlSyls, { seps: tlSeps }));
+}
+
 /** The buttons for choosing which page to show on one side */
 class PageChoice {
   readonly element: HTMLDivElement;
   private readonly inputs = {} as Record<PageType, HTMLInputElement>;
-  private readonly source = new SourceLink();
 
   constructor(side: 'left' | 'right', translit: Transliteration,
               choose: (page: PageType) => void) {
     this.element = document.createElement('div');
-    this.element.className = 'nav-pages';
-
-    const buttons = document.createElement('div');
-    buttons.className = 'checkboxContainer';
-    buttons.setAttribute('role', 'radiogroup');
-    buttons.setAttribute('aria-label', `${side} page`);
+    this.element.className = 'checkboxContainer';
+    this.element.setAttribute('role', 'radiogroup');
+    this.element.setAttribute('aria-label', `${side} page`);
 
     for (const type of pageTypes) {
       const input = document.createElement('input');
@@ -57,21 +77,11 @@ class PageChoice {
       const label = document.createElement('label');
       label.htmlFor = input.id;
       label.title = PAGE_NAMES[type];
-      // Use the same style as the page itself
-      const sample = document.createElement('span');
-      sample.className = type;
-      sample.classList.toggle('boldAccents', translit.boldAccents);
-      sample.dir = pageAttrs[type].dir;
-      sample.append(labels[type](translit));
-      label.append(sample);
+      label.append(pageSample(type, translit));
 
-      buttons.append(input, label);
+      this.element.append(input, label);
       this.inputs[type] = input;
     }
-
-    const source = this.source.element;
-    this.element.append(
-      ...(side === 'left' ? [source, buttons] : [buttons, source]));
   }
 
   /**
@@ -83,7 +93,6 @@ class PageChoice {
       this.inputs[type].checked = type === shown;
       this.inputs[type].disabled = type === other;
     }
-    this.source.update(pageSource(shown), `${PAGE_NAMES[shown]} source`);
   }
 }
 

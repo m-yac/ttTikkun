@@ -4,6 +4,7 @@ import { pageTypes } from "./page";
 import { NavBar } from "./ai/nav/bar";
 import { refStart } from "./ai/nav/readings";
 import { verseFromUrl } from "./ai/nav/verse";
+import { fillPageTypesTable, setUpPopup } from "./ai/popup";
 import { loadSavedOptions } from "./ai/savedOptions";
 import { Transliteration } from "./transliteration";
 import { highlightBook } from "./ai/verseText";
@@ -13,11 +14,22 @@ import { highlightBook } from "./ai/verseText";
 // if (e !== null) { throw e; }
 // console.log("No errors!")
 
-const books = await loadBooks();
-const verse = verseFromUrl(books);
-
 const translit = new Transliteration();
 loadSavedOptions(translit);
+
+// Load the fonts necessary to show the popup
+for (const font of ['bold 1em "Crimson Text"', 'italic 1em "Crimson Text"']) {
+  document.fonts.load(font).catch(() => {});
+}
+
+const pageTypesTable =
+  document.getElementById('page-types') as HTMLTableElement;
+fillPageTypesTable(pageTypesTable, translit);
+setUpPopup(document.getElementById('popup')!,
+           document.getElementById('popup-button')!);
+
+const books = await loadBooks();
+const verse = verseFromUrl(books);
 
 // The default starting place
 const [book, ref]: [Book, VerseRef] =
