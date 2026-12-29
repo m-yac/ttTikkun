@@ -2,8 +2,8 @@
 
 import pytest
 
-from tikkunio_plus_unfoldingWord.describe_layouts import (differences,
-                                                          highlighted)
+from tikkunio_plus_unfoldingWord.describe_layouts import (
+    ENTIRELY, SAME, SOMEWHAT, differences, document, highlighted)
 from tikkunio_plus_unfoldingWord.layout import (GAP, LINES_PER_PAGE, SPACE,
                                                 break_lines, own_lines,
                                                 word_width)
@@ -183,6 +183,13 @@ def test_what_differs_is_highlighted():
     assert highlighted(['א', 'ב'], ['א', 'ב ג ד']) == ['א / ב', 'א / ב **<ins>ג ד</ins>**']
 
 
+def test_layouts_are_described_by_how_they_differ_then_in_order():
+    text = document([(SAME, (1, 1, 1), 'c'), (SOMEWHAT, (2, 1, 1), 'b'),
+                     (SOMEWHAT, (1, 9, 1), 'a')])
+    assert text.endswith(f'## {SOMEWHAT}\n\na\nb\n## {SAME}\n\nc')
+    assert ENTIRELY not in text
+
+
 def test_the_end_of_a_row_belongs_to_the_word_before():
     words = read_verse((1, 1, 1), ['א', t('ר3'), 'ב', t('ר1'), 'ג'])
     assert [ (word.text, word.ends_row) for word in words ] == \
@@ -211,7 +218,7 @@ def test_the_song_of_asaph():
 
 def test_the_song_of_david():
     words = read_book(1, 'I Samuel')[0] + read_book(2, 'II Samuel')[0]
-    [song] = special_layouts['samuel']
+    [*_, song] = special_layouts['samuel']
     _, rows = song.find(words)
     written = [ [ ' '.join(word.ktiv for word in fragment) for [fragment] in row ]
                 for row in rows ]
@@ -234,6 +241,27 @@ def test_the_song_of_david():
     assert [ line.columns for line in page if line.words ] == rows
     assert [ i for i, line in enumerate(page) if not line.words ] == [0, 58]
     assert all(len(other) <= LINES_PER_PAGE for other in pages if other is not page)
+
+
+def test_the_lists_of_samuel():
+    words, _ = read_book(1, 'I Samuel')
+    [tumors, gifts, _] = special_layouts['samuel']
+    def written(special):
+        return [ [ ' '.join(word.ktiv for word in fragment) for fragment in column ]
+                 for [column] in special.find(words)[1] ]
+    assert written(tumors) == [['אשם ליהוה', 'לאשדוד'], ['אחד', 'לעזה'],
+                               ['אחד', 'לאשקלון'], ['אחד', 'לגת'], ['אחד', 'לעקרון']]
+    rows = written(gifts)
+    assert len(rows) == 13
+    assert rows[:3] == [['יהוה', 'לאשר'], ['בבית אל', 'ולאשר'], ['ברמות נגב', 'ולאשר']]
+    assert rows[-1] == ['בעתך', 'ולאשר']
+
+    # The text carries on after the last row of each, starting on a new line
+    lines = [ line for page in own_lines(words, [tumors, gifts]) for line in page ]
+    for special, after in [(tumors, 'אחד'), (gifts, 'בחברון')]:
+        last = special.find(words)[1][-1]
+        [i] = [ i for i, line in enumerate(lines) if line.columns == last ]
+        assert lines[i+1].words[0].ktiv == after
 
 
 def test_the_last_word_of_each_column_is_apart():

@@ -34,6 +34,8 @@ class Passage:
     # Where MAM doesn't mark the end of every row, the columns of each of its rows which
     # differ from ours, by the index of that row
     mam_rows: dict[int, list[str]] | None = field(default=None, kw_only=True)
+    # Whether MAM has no special layout here at all, only running text with gaps
+    not_in_mam: bool = field(default=False, kw_only=True)
 
 
 @dataclass
@@ -45,6 +47,9 @@ class SpecialLayout(Passage):
     # for one whose rows may be wider than the lines around it, since the site sizes
     # each page by itself.
     own_page: bool = False
+    # Where the first row starts, if not at the start of the first verse, as a number
+    # of words after it, or before it if negative
+    offset: int = 0
 
     def find(self, words):
         """Where this starts in the words of its scroll, and its rows"""
@@ -52,7 +57,8 @@ class SpecialLayout(Passage):
                    if self.first <= word.verse <= self.last ]
         if len(inside) == 0:
             raise Exception(f'there is nothing from {self.first} to {self.last}')
-        return inside[0], self.rows(words[inside[0]:inside[-1]+1])
+        start = inside[0] + self.offset
+        return start, self.rows(words[start:inside[-1]+1])
 
 
 # =======
@@ -62,7 +68,7 @@ class SpecialLayout(Passage):
 def one_word_after_each_gap(words):
     """Rows which each have one gap, with a single word after it. As the words on
     either side of a gap are pushed to the edges of the page, this makes a column of
-    single words down the left. Whatever comes after the last such row is left out."""
+    single words at the ends of the lines. Whatever comes after the last such row is left out."""
     rows, start = [], 0
     # A gap after the very last word has nothing to go on the other side of it
     for i, word in enumerate(words[:-1]):
@@ -207,9 +213,9 @@ special_layouts = {
         # "A time to be born...", as in the Aleppo Codex, where the last row ends
         # with the first word of 3:9
         SpecialLayout((1, 3, 2), (1, 3, 9), '',
-                      'One word at the left edge of the page, and the rest at the right',
+                      'One word at the end of each line, and the rest at the start',
                       one_word_after_each_gap,
-                      differences='MAM\'s main layout has the 28 rows of the Aleppo Codex, as does ours.',
+                      differences='MAM\'s main layout has the 28 rows of the Aleppo Codex (this part is now lost), as does ours. The Leningrad Codex ([426a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_426a.jpg)) has the same rows, but with the first עת at the end of the line before.',
                       row_ends='Since each gap in the main layout is followed by a single word, we end each row one word after its gap, which gives the same rows.'),
     ],
     'chronicles': [
@@ -218,7 +224,7 @@ special_layouts = {
         SpecialLayout((1, 16, 8), (1, 16, 36), "Asaph's song",
                       'Two columns (not justified), with an empty line after 16:22',
                       two_columns, own_page=True,
-                      differences='MAM\'s main layout has the rows of the Aleppo Codex, as does ours.'),
+                      differences='MAM\'s main layout has the rows of the Aleppo Codex ([p. 19](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=19), [p. 20](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim1-Chronicles.pdf?page=20)), as does ours.'),
     ],
     'joshua': [
         # The kings Joshua defeated, two to a verse. From MAM's tags, where each verse
@@ -226,7 +232,7 @@ special_layouts = {
         SpecialLayout((1, 12, 9), (1, 12, 24), '',
                       'Two equal columns, each with its last word (“one”) at its end',
                       last_word_apart, own_page=True,
-                      differences='MAM\'s main layout is that of the Aleppo Codex, as is ours. It has no tag for the space before each “one”, which its table puts in a column of its own.'),
+                      differences='MAM\'s main layout is that of the Aleppo Codex ([p. 15](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim1-Joshua.pdf?page=15)), as is ours. It has no tag for the space before each “one”, which its table puts in a column of its own.'),
     ],
     'judges': [
         # The song of Deborah. MAM's table and tags disagree in 5:18, where we follow
@@ -234,16 +240,30 @@ special_layouts = {
         SpecialLayout((1, 5, 1), (1, 5, 31), "Deborah's song",
                       'Brick ([half-brick over brick](https://judaism.stackexchange.com/questions/25841/layout-of-shiras-hayam-half-brick-over-brick))',
                       brick, own_page=True,
-                      differences='MAM\'s main layout has the 58 rows of the Aleppo Codex, as does ours, but in 5:18 its table has the gap after למות, while its tag has it before. Ours follows the tag.',
+                      differences='MAM\'s main layout has the 58 rows of the Aleppo Codex ([p. 46](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=46), [p. 47](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=47), [p. 48](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=48)), as does ours, but in 5:18 its table has the gap after למות, while its tag has it before. Ours follows the tag.',
                       row_ends='The rows of the main layout alternate between two and three fragments, and always end one word before or after a gap, except for the second to last, which ends at an accent. Ours follow the same rule, which gives the same row ends.',
                       mam_rows={ 32: ['עם חרף נפשו למות', 'ונפתלי על מרומי'] }),
     ],
     'samuel': [
+        # The golden tumors, one city to a row. The last "one" is left out, since in the
+        # Aleppo Codex the text carries on after it, on the same line.
+        SpecialLayout((1, 6, 17), (1, 6, 17), '',
+                      'One word (the next city) at the end of each line, and the rest (“one”, for the last city) at the start',
+                      one_word_after_each_gap, offset=6, not_in_mam=True,
+                      differences='Ours has the rows of the Aleppo Codex ([p. 5](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3a-Samuel1.pdf?page=5)). The Leningrad Codex ([153a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_153a.jpg)) and Sassoon 1053 ([p. 4](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-08-Samuel.pdf?page=4)) are nearly the same.',
+                      row_ends='We end each row one word after its gap, starting from אשם. The last “one” starts a line of ordinary text.'),
+        # The places David sent spoils to, one to a row, where the first row starts with
+        # the last word of 30:26
+        SpecialLayout((1, 30, 27), (1, 30, 31), '',
+                      'One word (“and to those”) at the end of each line, and the rest (the place before) at the start',
+                      one_word_after_each_gap, offset=-1, not_in_mam=True,
+                      differences='Ours has the rows of the Aleppo Codex ([p. 2](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=2)). The Leningrad Codex ([168a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_168a.jpg)) and Sassoon 1053 ([p. 22](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-08-Samuel.pdf?page=22)) are nearly the same.',
+                      row_ends='We end each row one word after its gap, starting from the last word of 30:26. Ordinary text resumes at בחברון.'),
         # The song of David, starting from the introduction in 22:1. This has the
         # columns of Wikisource's main layout, but with the wide ones divided.
         SpecialLayout((2, 22, 1), (2, 22, 51), "David's song",
                       'Two columns (not justified)',
                       narrow_columns, own_page=True,
-                      differences=f'MAM\'s main layout has 47 rows. Ours starts with the same columns, but any column wider than {MAX_COLUMN_WIDTH}em is divided at its strongest accent, and then all of them are laid out again in order. This is inspired by the more tightly laid out [Cairo Codex](https://he.wikisource.org/w/index.php?title=%D7%A7%D7%95%D7%91%D7%A5:Cairo-codex-nevi%27im.pdf&page=163).'),
+                      differences=f'MAM\'s main layout has the 47 rows of the Aleppo Codex ([p. 31](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=31), [p. 32](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=32)). Ours starts with the same columns, but any column wider than {MAX_COLUMN_WIDTH}em is divided at its strongest accent, and then all of them are laid out again in order. This is inspired by the more tightly laid out Cairo Codex ([p. 163](https://he.wikisource.org/w/index.php?title=%D7%A7%D7%95%D7%91%D7%A5:Cairo-codex-nevi%27im.pdf&page=163)).'),
     ],
 }

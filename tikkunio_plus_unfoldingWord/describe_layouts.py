@@ -12,7 +12,7 @@ import inspect
 from pathlib import Path
 
 from . import special_layouts as rules, tikkun_io
-from .scrolls import all_books, tikkun_io_books
+from .scrolls import all_books, mam_files, tikkun_io_books
 from .special_layouts import Passage, special_layouts, two_columns
 from .text import top_level
 
@@ -37,21 +37,26 @@ on Hebrew Wikisource. Any in the Torah or Esther are from
 {rules}.
 """
 
+# The headings the passages are divided into, in order
+ENTIRELY, SOMEWHAT, SAME = HEADINGS = [
+    'Not present in MAM', 'Different in some way from MAM', 'Same as MAM']
+
 # The passages whose layouts are from tikkun.io
 tikkun_io_layouts = {
     'torah': [
         Passage((2, 15, 1), (2, 15, 19), 'Song of the Sea',
                 'Brick ([half-brick over brick](https://judaism.stackexchange.com/questions/25841/layout-of-shiras-hayam-half-brick-over-brick))',
-                differences='MAM\'s main layout has the rows of Yemenite scrolls and the Aleppo Codex. Ours has those of Sephardi and Ashkenazi scrolls, which Wikisource also gives as an [alternative](https://he.wikisource.org/wiki/%D7%A9%D7%99%D7%A8%D7%AA_%D7%94%D7%99%D7%9D/%D7%A6%D7%95%D7%A8%D7%95%D7%AA_%D7%A0%D7%95%D7%A1%D7%A4%D7%95%D7%AA).',
+                differences='MAM\'s main layout has the rows of Yemenite scrolls and the Aleppo Codex (this part is now lost), and its last two are also in the Leningrad Codex ([40b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_040b.jpg)). Ours has those of Sephardi and Ashkenazi scrolls, which Wikisource also gives as an [alternative](https://he.wikisource.org/wiki/%D7%A9%D7%99%D7%A8%D7%AA_%D7%94%D7%99%D7%9D/%D7%A6%D7%95%D7%A8%D7%95%D7%AA_%D7%A0%D7%95%D7%A1%D7%A4%D7%95%D7%AA).',
                 mam_rows={ -2: ['בא סוס פרעה ברכבו ובפרשיו בים', 'וישב יהוה עלהם'],
                            -1: ['את מי הים', 'ובני ישראל הלכו ביבשה בתוך הים'] }),
         Passage((5, 32, 1), (5, 32, 43), "Ha'azinu",
                 'Two columns (justified – [half-brick over half-brick](https://judaism.stackexchange.com/questions/25841/layout-of-shiras-hayam-half-brick-over-brick))',
-                differences='MAM\'s main layout has the 67 rows of Yemenite scrolls and the Aleppo Codex. Ours has the 70 of Sephardi and Ashkenazi scrolls, which Wikisource also gives as an [alternative](https://he.wikisource.org/wiki/%D7%A9%D7%99%D7%A8%D7%AA_%D7%94%D7%90%D7%96%D7%99%D7%A0%D7%95/%D7%A6%D7%95%D7%A8%D7%95%D7%AA_%D7%A0%D7%95%D7%A1%D7%A4%D7%95%D7%AA).'),
+                differences='MAM\'s main layout has the 67 rows of Yemenite scrolls and the Aleppo Codex ([p. 7](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes1-Torah.pdf?page=7), [p. 8](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes1-Torah.pdf?page=8), [p. 9](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes1-Torah.pdf?page=9)). Ours has the 70 of Sephardi and Ashkenazi scrolls, which Wikisource also gives as an [alternative](https://he.wikisource.org/wiki/%D7%A9%D7%99%D7%A8%D7%AA_%D7%94%D7%90%D7%96%D7%99%D7%A0%D7%95/%D7%A6%D7%95%D7%A8%D7%95%D7%AA_%D7%A0%D7%95%D7%A1%D7%A4%D7%95%D7%AA).'),
     ],
     'esther': [
         Passage((1, 9, 7), (1, 9, 10), "Haman's sons",
-                'One word at each edge of the page'),
+                'One word at each edge of the page',
+                differences='The Leningrad Codex ([437a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_437a.jpg)) has the same rows, but with מאות at the start of the first.'),
     ],
 }
 
@@ -101,7 +106,8 @@ def highlighted(theirs, ours):
 
 def mam_differences(passage, rows):
     """How the rows of a passage differ from MAM's, as Markdown: how many places do,
-    then what the passage says about this and what MAM has tags for, then a table"""
+    then what the passage says about this and what MAM has tags for, then a table. Also
+    returns which of `HEADINGS` this puts it under."""
     # The first word of each place, and how it's divided by MAM and by us
     words = [ word for row in rows for word in row.words ]
     has_row_ends = any(word.ends_row for word in words)
@@ -121,7 +127,9 @@ def mam_differences(passage, rows):
     else:
         differing = []
 
-    opening = 'None.' if not differing else \
+    heading = ENTIRELY if passage.not_in_mam else SOMEWHAT if differing else SAME
+    opening = 'MAM has only running text with gaps here.' if passage.not_in_mam else \
+              'None.' if not differing else \
               f'There is 1 {kind[:-1]} which is divided differently.' \
               if len(differing) == 1 else \
               f'There are {len(differing)} {kind} which are divided differently.'
@@ -132,14 +140,15 @@ def mam_differences(passage, rows):
     text = ' '.join(filter(None, [opening, passage.differences, tags,
                                   passage.row_ends]))
     if not differing:
-        return text
+        return heading, text
     table = [ f'| {word.verse[1]}:{word.verse[2]} | '
               f'{" | ".join(highlighted(theirs, ours))} |' for word, theirs, ours in differing ]
-    return '\n'.join([text, '', '| Verse | MAM | Ours |', '|---|---|---|', *table])
+    return heading, '\n'.join([text, '', '| Verse | MAM | Ours |', '|---|---|---|', *table])
 
 
 def describe(scroll, pages):
-    """The section for each special layout of a scroll, given its pages of lines"""
+    """The section for each special layout of a scroll, given its pages of lines, as
+    which of `HEADINGS` it's under, its place in the Tanakh, and its Markdown"""
     from_tikkun_io = scroll in tikkun_io_books
     layouts = tikkun_io_layouts if from_tikkun_io else special_layouts
     sections = []
@@ -147,18 +156,27 @@ def describe(scroll, pages):
         rows = rows_of(passage, pages)
         (book, chapter, first), (_, _, last) = passage.first, passage.last
         _, title = all_books[scroll][book-1]
-        sections.append('\n'.join([
-            f'## {title} {chapter}:{first}–{last}{", " if passage.title else ""}{passage.title}', '',
+        verses = f'{first}–{last}' if first != last else first
+        heading, how = mam_differences(passage, rows)
+        # The books in `mam_files` are in the order of the Tanakh
+        place = ([*mam_files].index(title), chapter, first)
+        sections.append((heading, place, '\n'.join([
+            f'### {title} {chapter}:{verses}{", " if passage.title else ""}{passage.title}', '',
             '- **Source:** ' + (
                 f'tikkun.io'
                 if from_tikkun_io else
                 link(f'`{passage.rows.__name__}`', passage.rows)),
             f'- **Layout:** {passage.about}',
-            f'- **Differences from MAM:** {mam_differences(passage, rows)}', '']))
+            f'- **Differences from MAM:** {how}', ''])))
     return sections
 
 
 def document(sections):
     intro = INTRO.format(rules=link('`special_layouts.py`', rules),
                          time=f'{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC')
-    return '\n'.join([intro, *sections])
+    parts = [intro]
+    for heading in HEADINGS:
+        under = sorted((place, text) for h, place, text in sections if h == heading)
+        if under:
+            parts += [f'## {heading}\n', *(text for _, text in under)]
+    return '\n'.join(parts)
