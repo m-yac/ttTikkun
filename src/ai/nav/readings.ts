@@ -4,7 +4,7 @@
 
 import { SEPARATE_BY_DEFAULT, BOOK_TITLES } from "../../constants";
 import { aliyahOrder, aliyotOf, combineHaftarot, CUSTOMS, divisionIsAlt,
-         divisionPatternName, divisionsOf, divisionYear, lookupVerseRef,
+         divisionPatternName, divisionsOf, divisionYear, loadedVerses, lookupVerseRef,
          splitYearIndices, Aliyah, Custom, Division, FULL_KRIYAH, HAFTARAH,
          inBook, MAFTIR, type Book, type BookData, type Patterns, type VerseRangeInBook, type ReadingInBooks,
          type TriennialPatternMap, type VerseRef } from "../../data";
@@ -30,6 +30,8 @@ export type Portion = { reading: string, day: string, division: string,
                         custom?: Custom, part?: number };
 /** Something being read: a portion and which of its aliyot */
 export type Current = { portion: Portion, aliyah: Aliyah };
+/** A verse to start reading at */
+export type Start = { book: Book, verse: VerseRef };
 type ParashahPortion = Portion & { division: Division };
 
 /** Every way of reading something, by day and then by division/occasion */
@@ -91,7 +93,7 @@ export class BookReadings {
   private readonly pairs = new Map<string, Pair>();
   private readonly days = new Map<string, Days>();
   /** See `passagesIn` */
-  private passages: Map<Book, Passage[]> | null = null;
+  private readonly passages = new Map<Book, Passage[]>();
 
   constructor(books: Record<Book, BookData>) {
     this.books = books;
@@ -242,13 +244,13 @@ export class BookReadings {
                ? division : Object.keys(divisions)[0] };
   }
 
-  /** The first line of a verse */
+  /** The first line of a verse, if the verses of its book have been loaded */
   lineOf(book: Book, verse: VerseRef): Position | undefined {
     return this.linesOf(book, verse)[0];
   }
 
   private linesOf(book: Book, verse: VerseRef): Position[] {
-    const refs = lookupVerseRef(this.books[book].verseLookup, verse) ?? [];
+    const refs = lookupVerseRef(loadedVerses(book) ?? {}, verse) ?? [];
     return refs.map(({ page, line }) => ({ book, page, line }));
   }
 
@@ -313,25 +315,26 @@ export class BookReadings {
 
   /**
    * Everything read from a book without any parashiyot - that is, every part of
-   * every haftarah, and every megillah - in the order the readings are listed
+   * every haftarah, and every megillah - in the order the readings are listed.
+   * The verses of the book must have been loaded.
    */
   private passagesIn(book: Book): Passage[] {
-    this.passages ??= this.findPassages();
-    return this.passages.get(book) ?? [];
+    let passages = this.passages.get(book);
+    if (passages === undefined) {
+      passages = this.hasParashiyot(book) ? [] : this.findPassages(book);
+      this.passages.set(book, passages);
+    }
+    return passages;
   }
 
-  private findPassages(): Map<Book, Passage[]> {
-    const passages = new Map<Book, Passage[]>();
+  private findPassages(book: Book): Passage[] {
+    const passages: Passage[] = [];
     const add = (portion: Portion, aliyah: Aliyah, range: VerseRangeInBook) => {
+      if (range.book !== book) { return; }
       const first = this.startOf(range);
-      const last = this.linesOf(range.book, range.end).at(-1);
-      if (first === undefined || last === undefined ||
-          this.hasParashiyot(range.book)) {
-        return;
-      }
-      const found = passages.get(range.book) ?? [];
-      found.push({ portion, aliyah, first, last });
-      passages.set(range.book, found);
+      const last = this.linesOf(book, range.end).at(-1);
+      if (first === undefined || last === undefined) { return; }
+      passages.push({ portion, aliyah, first, last });
     };
     for (const reading of this.names) {
       for (const [day, divisions] of Object.entries(this.daysOf(reading) ?? {})) {
@@ -389,10 +392,10 @@ export class BookReadings {
   }
 
   /**
-   * The aliyah in the URL and the line it begins on, or `null` if there isn't a
+   * The aliyah in the URL and the verses it's of, or `null` if there isn't a
    * valid one. Anything missing besides the reading is given a default.
    */
-  fromUrl(): { portion: Portion, aliyah: Aliyah, at: Position } | null {
+  fromUrl(): Current & { range: VerseRangeInBook } | null {
     const ref = readRef();
     const { reading } = ref;
     if (reading === undefined || this.daysOf(reading) === undefined) {
@@ -414,15 +417,15 @@ export class BookReadings {
     const asked = Aliyah.safeParse(ref.aliyah);
     const aliyah = aliyahIn(aliyot, asked.success ? asked.data : undefined);
     const range = aliyah === undefined ? undefined : aliyot[aliyah];
-    const at = range === undefined ? undefined : this.startOf(range);
-    return aliyah === undefined || at === undefined
-      ? null : { portion, aliyah, at };
+    return aliyah === undefined || range === undefined
+      ? null : { portion, aliyah, range };
   }
 }
 
-/** The line to open at according to the URL, if it has a valid reading */
-export function refStart(books: Record<Book, BookData>): Position | null {
-  return new BookReadings(books).fromUrl()?.at ?? null;
+/** The verse to open at according to the URL, if it has a valid reading */
+export function refStart(books: Record<Book, BookData>): Start | null {
+  const range = new BookReadings(books).fromUrl()?.range;
+  return range === undefined ? null : { book: range.book, verse: range.begin };
 }
 
 /**

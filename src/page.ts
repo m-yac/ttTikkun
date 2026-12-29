@@ -37,7 +37,7 @@ function wrapDivineName(nodes: Node[]): Node[] {
 }
 
 /**
- * The superclass for all the classes in this file (`FittedElement`, `Page`, and
+ * The superclass for both of the classes in this file (`Page` and
  * `TikkunPage`), consisting of some common abstract methods and an interface
  * that wraps an `HTMLElement`
  */
@@ -71,65 +71,125 @@ abstract class PageElement<T extends HTMLElement = HTMLElement> {
 }
 
 /**
- * A wrapper for a `div` containing elements which together must be stretched
- * to fit their container
+ * [THIS CONSTANT GENERATED ENTIRELY BY AI]
+ * How many percentage points of `font-stretch` it takes to change the width of
+ * some text by its entire width at 100%. This was measured from Amstelvar, the
+ * only font we stretch, and only affects how good our first guess is.
  */
-class FittedElement extends PageElement {
-  readonly element: HTMLElement;
-  private readonly minFontStretch: number;
-  private readonly dir: 'ltr' | 'rtl'
+const STRETCH_PER_WIDTH = 141;
 
-  constructor(element: HTMLElement, minFontStretch: number,
-                                    dir: 'ltr' | 'rtl') {
-    super();
-    this.element = element;
-    this.minFontStretch = minFontStretch;
-    this.dir = dir;
+/**
+ * [THIS FUNCTION GENERATED ENTIRELY BY AI]
+ * Estimate the `font-stretch`, in tenths of a percentage, at which each of
+ * `elements` would exactly fill its line - where each must currently be wrapped,
+ * with a `font-stretch` of 100%. This is usually within a percent or two.
+ */
+function estimateFontStretch(elements: readonly HTMLElement[]): number[] {
+  const available = elements.map((element) =>
+    element.getBoundingClientRect().width);
+  for (const { style } of elements) {
+    style.whiteSpace = 'nowrap';
+    // Otherwise, text which is too short is still as wide as its line
+    style.textAlign = style.textAlignLast = 'start';
   }
-
-  set fontStretch(pct: number) {
-    this.style.fontStretch = `${pct}%`;
-  }
-
-  ensureNoLineWraps() {
-    if (isOneLine(this.element, '.fragment')) { return; }
-
-    // If we wouldn't get everything on one line even with the minimum font
-    // stretch, disable wrapping and use a CSS transform to scale our content
-    // to fit in the required width
-    this.fontStretch = this.minFontStretch;
-    if (!isOneLine(this.element, '.fragment')) {
-      this.style.whiteSpace = 'nowrap';
-      // Get the actual width of the fragments in this element - which is surely
-      // greater than `this.width`, the width the DOM wants us to occupy (and
-      // the width we need to stretch our content into)
-      const contentWidth = getContentWidth(this.element, '.fragment');
-      this.style.transform = `scaleX(${this.width / contentWidth})`;
-      this.style.transformOrigin = this.dir === 'ltr' ? 'left' : 'right';
-      return;
+  const stretches = elements.map(() => 100);
+  let fullWidths: number[] | null = null;
+  // The second round corrects most of the error of the first
+  for (let round = 0; round < 2; round++) {
+    elements.forEach(({ style }, i) => {
+      style.fontStretch = `${stretches[i]}%`;
+    });
+    const widths = elements.map((element) =>
+      getContentWidth(element, '.fragment'));
+    fullWidths ??= widths;
+    for (let i = 0; i < elements.length; i++) {
+      stretches[i] +=
+        (available[i] - widths[i]) / fullWidths[i] * STRETCH_PER_WIDTH;
     }
+  }
+  for (const { style } of elements) {
+    style.whiteSpace = style.textAlign = style.textAlignLast = '';
+  }
+  return stretches.map((stretch) => Math.floor(stretch * 10));
+}
 
-    // Otherwise, binary search for the largest value for `style.fontStretch`
-    // which keeps everything on one line, in tenths of a percentage
-    let loTenths = Math.floor(this.minFontStretch * 10)
-    let hiTenths = 1000;
-    // While our range is more than at least one tenth wide...
-    while (hiTenths - loTenths > 1) {
-      const midTenths = Math.floor((loTenths + hiTenths) / 2);
-      this.fontStretch = midTenths / 10;
-      if (!isOneLine(this.element, '.fragment')) {
-        // We must to go lower, so move our range down by half:
-        // [lo, hi] -> [lo, mid]
-        hiTenths = midTenths;
-      }
+/**
+ * [THIS FUNCTION GENERATED MOSTLY BY AI]
+ * Squeeze the contents of each of `elements` which would otherwise line-wrap.
+ * We start from an estimate of how much, but only ever trust actual line wraps.
+ *
+ * Measuring anything after changing a style makes the browser lay out the whole
+ * page again, which is slow - so instead of fitting one element at a time, every
+ * step below changes all of the elements first and only then measures them all.
+ */
+function ensureEachOnOneLine(elements: readonly HTMLElement[],
+                             minFontStretch: number, dir: 'ltr' | 'rtl') {
+  // Split into those elements which are on one line and those which aren't
+  const measure = (toMeasure: readonly HTMLElement[]) => {
+    const [fits, wraps]: [HTMLElement[], HTMLElement[]] = [[], []];
+    for (const element of toMeasure) {
+      (isOneLine(element, '.fragment') ? fits : wraps).push(element);
+    }
+    return { fits, wraps };
+  };
+  const setFontStretch = (element: HTMLElement, pct: number) => {
+    element.style.fontStretch = `${pct}%`;
+  };
+
+  const { wraps: tooLong } = measure(elements);
+  if (tooLong.length === 0) { return; }
+
+  // Find the largest value for `style.fontStretch` which keeps everything on one
+  // line, in tenths of a percentage. For each element, `lo` is the largest value
+  // known to fit (or if there is none, just below the minimum) and `hi` is the
+  // smallest known not to.
+  const min = Math.floor(minFontStretch * 10);
+  const estimates = min < 1000 ? estimateFontStretch(tooLong) : [];
+  const searches = tooLong.map((element, i) => (
+    { element, lo: min - 1, hi: 1000, next: estimates[i], step: 1 }));
+  for (;;) {
+    // While any range is more than one tenth wide...
+    const unfinished = searches.filter(({ lo, hi }) => hi - lo > 1);
+    if (unfinished.length === 0) { break; }
+    for (const search of unfinished) {
+      const { element, lo, hi } = search;
+      search.next = Math.min(Math.max(search.next, lo + 1), hi - 1);
+      setFontStretch(element, search.next / 10);
+    }
+    const fits = new Set(measure(unfinished.map(({ element }) => element)).fits);
+    for (const search of unfinished) {
+      if (fits.has(search.element)) { search.lo = search.next; }
+      else { search.hi = search.next; }
+      const { lo, hi } = search;
+      // Take larger and larger steps away from the estimate until we've found
+      // both a value which fits and one which doesn't, then binary search
+      if (lo >= min && hi < 1000) { search.next = Math.floor((lo + hi) / 2); }
       else {
-        // We're able to go higher still, so move our range up by half:
-        // [lo, hi] -> [mid, hi]
-        loTenths = midTenths;
+        search.next += lo >= min ? search.step : -search.step;
+        search.step *= 2;
       }
     }
-    this.fontStretch = loTenths / 10;
   }
+  for (const { element, lo } of searches) {
+    setFontStretch(element, Math.max(lo, min) / 10);
+  }
+
+  // If we couldn't get everything on one line even with the minimum font
+  // stretch, disable wrapping and use a CSS transform to scale the content to
+  // fit in the required width
+  const tooWide = searches.filter(({ lo }) => lo < min)
+                          .map(({ element }) => element);
+  for (const element of tooWide) { element.style.whiteSpace = 'nowrap'; }
+  // Get the actual width of the fragments in each element - which is surely
+  // greater than the width the DOM wants it to occupy (and the width we need to
+  // stretch its content into)
+  const scales = tooWide.map((element) =>
+    element.getBoundingClientRect().width /
+    getContentWidth(element, '.fragment'));
+  tooWide.forEach((element, i) => {
+    element.style.transform = `scaleX(${scales[i]})`;
+    element.style.transformOrigin = dir === 'ltr' ? 'left' : 'right';
+  });
 }
 
 
@@ -297,8 +357,8 @@ class Page extends PageElement<HTMLDivElement> {
   /**
    * [THIS FUNCTION GENERATED ENTIRELY BY AI]
    * The elements whose text is squeezed all together. In a continuous book, the
-   * width of one of two columns depends on the other's, so fitting them one at a
-   * time would only ever squeeze the first - instead we fit the whole line. The
+   * width of one of two columns depends on the other's, so fitting each on its
+   * own would never squeeze them evenly - instead we fit the whole line. The
    * exception is if they have setuma breaks, since then they're equally wide
    * (this is a special case for Joshua 12:9-24).
    */
@@ -315,8 +375,7 @@ class Page extends PageElement<HTMLDivElement> {
   ensureNoLineWraps(): void {
     const { dir, minFontStretch } = pageAttrs[this.type];
     this.whileTemporarilyVisible(() =>
-      this.fittedElements.forEach((element) =>
-        new FittedElement(element, minFontStretch, dir).ensureNoLineWraps()));
+      ensureEachOnOneLine(this.fittedElements, minFontStretch, dir));
   }
 
   set aliyah(aliyah: VerseRange | null) {

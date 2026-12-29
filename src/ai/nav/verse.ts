@@ -3,7 +3,7 @@
 // ==========================================================
 
 import { BOOK_SECTIONS, BOOK_TITLES } from "../../constants";
-import { bookNames, type Book, type BookData, type VerseRef } from "../../data";
+import { bookNames, loadedVerses, type Book, type VerseRef } from "../../data";
 import type { Position, TikkunBook } from "../book";
 import { RefLine, setOptions } from "./refLine";
 import { readRef, type RefHistory, type SavedRef,
@@ -28,12 +28,12 @@ type VersePlace = { at: Position, verse: VerseRef };
 
 /**
  * Find a verse of an actual book within a `Book`, or `null` if it doesn't exist,
- * where the chapter and verse are each the first one if not given
+ * where the chapter and verse are each the first one if not given. The book's
+ * verses must have been loaded.
  */
-function findVerse(books: Record<Book, BookData>, book: Book, i: number,
-                   wantedChapter?: number, wantedVerse?: number):
+function findVerse(book: Book, i: number, wantedChapter?: number, wantedVerse?: number):
     VersePlace | null {
-  const chapters = books[book].verseLookup[i];
+  const chapters = loadedVerses(book)?.[i];
   const chapter = wantedChapter ?? keysOf(chapters)[0];
   const verses = chapters?.[chapter];
   const verse = wantedVerse ?? keysOf(verses)[0];
@@ -43,17 +43,26 @@ function findVerse(books: Record<Book, BookData>, book: Book, i: number,
                verse: { book: i, chapter, verse } };
 }
 
-/** The verse in the URL, or `null` if there isn't a valid one */
-export function verseFromUrl(books: Record<Book, BookData>): VersePlace | null {
+/** The book in the URL, or `undefined` if there isn't a valid one */
+export function bookFromUrl(): { book: Book, i: number } | undefined {
   const ref = readRef();
-  const found = [...allBooks.values()].find(({ book, i }) =>
+  return [...allBooks.values()].find(({ book, i }) =>
     BOOK_TITLES[book][i] === ref.book);
+}
+
+/**
+ * The verse in the URL, or `null` if there isn't a valid one - where the verses
+ * of `bookFromUrl` must have been loaded
+ */
+export function verseFromUrl(): VersePlace | null {
+  const ref = readRef();
+  const found = bookFromUrl();
   if (found === undefined) { return null; }
   const { book, i } = found;
   const [chapter, verse] = [ref.chapter, ref.verse].map((n) =>
     n === undefined ? undefined : Number(n));
-  return findVerse(books, book, i, chapter, verse) ??
-         findVerse(books, book, i, chapter) ?? findVerse(books, book, i);
+  return findVerse(book, i, chapter, verse) ??
+         findVerse(book, i, chapter) ?? findVerse(book, i);
 }
 
 function savedVerse(book: Book, verse: VerseRef): SavedRef {
@@ -72,7 +81,7 @@ export class VerseChoice extends RefLine<VersePart> {
   constructor(book: TikkunBook, history: RefHistory) {
     super(['book', 'chapter',
            { text: ':', className: 'nav-ref-colon' }, 'verse'],
-          (which) => this.choose(which));
+          (which) => void this.choose(which));
     this.book = book;
     this.history = history;
   }
@@ -90,7 +99,7 @@ export class VerseChoice extends RefLine<VersePart> {
   }
 
   private show(book: Book, verse: VerseRef) {
-    const { verseLookup } = this.book.books[book];
+    const verseLookup = loadedVerses(book) ?? {};
     const at = (key: string) => allBooks.get(key)!;
 
     setOptions(this.selects.book, [...allBooks.keys()],
@@ -108,16 +117,24 @@ export class VerseChoice extends RefLine<VersePart> {
     this.showSelected();
   }
 
-  private choose(changed: VersePart) {
+  private async choose(changed: VersePart) {
     const chosen = allBooks.get(this.selects.book.value);
     if (chosen === undefined) { return; }
     const { book, i } = chosen;
     // Go to the first chapter/verse of a newly chosen book/chapter
-    const place = findVerse(
-      this.book.books, book, i,
-      changed === 'book' ? undefined : Number(this.selects.chapter.value),
-      changed === 'verse' ? Number(this.selects.verse.value) : undefined);
+    const chapter =
+      changed === 'book' ? undefined : Number(this.selects.chapter.value);
+    const verse =
+      changed === 'verse' ? Number(this.selects.verse.value) : undefined;
+    if (!await this.book.versesReady(book)) {
+      // Go back to showing where we still are
+      this.update(this.book.currentVerse);
+      return;
+    }
+    const place = findVerse(book, i, chapter, verse);
     if (place === null) { return; }
+    // This may have interrupted a `goToUrl`
+    this.history.start();
     this.history.keep();
     this.goTo(place);
   }
@@ -133,9 +150,19 @@ export class VerseChoice extends RefLine<VersePart> {
 
   /** Go to the verse in the URL, returning false if there is none */
   goToUrl(): boolean {
-    const place = verseFromUrl(this.book.books);
-    if (place === null) { return false; }
-    this.history.overwriting(() => this.goTo(place));
+    const found = bookFromUrl();
+    if (found === undefined) { return false; }
+    // Until we get there, leave the URL as it is
+    this.history.pause();
+    const { search } = window.location;
+    void this.book.versesReady(found.book).then((ready) => {
+      const place = ready ? verseFromUrl() : null;
+      if (place !== null) {
+        this.history.overwriting(() => this.goTo(place));
+      }
+      // Unless we've since gone back or forward again
+      else if (window.location.search === search) { this.history.resume(); }
+    });
     return true;
   }
 
@@ -144,7 +171,7 @@ export class VerseChoice extends RefLine<VersePart> {
    * in the URL, and so there's no need to jump
    */
   restore(): boolean {
-    if (verseFromUrl(this.book.books) === null) { return false; }
+    if (bookFromUrl() === undefined) { return false; }
     this.history.kind = 'verse';
     this.history.overwriting(() => this.write());
     return true;

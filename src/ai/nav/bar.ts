@@ -3,11 +3,12 @@
 // ===============================================
 
 import { PAGE_NAMES } from "../../constants";
-import type { Position, TikkunBook } from "../book";
+import type { TikkunBook } from "../book";
 import { KRI_HEBREW, pageTypes, type PageType, pageAttrs } from "../../page";
 import type { Transliteration } from "../../transliteration";
 import { makeWord, syllabifyText } from "../makeWord";
 import { AliyahChoice } from "./aliyah";
+import type { Start } from "./readings";
 import { RefHistory } from "./url";
 import { VerseChoice } from "./verse";
 
@@ -121,7 +122,7 @@ export class NavBar {
   private fitted: number | null = null;
 
   constructor(element: HTMLElement, book: TikkunBook,
-              translit: Transliteration, start: Position) {
+              translit: Transliteration, start: Start) {
     this.element = element;
     this.book = book;
     this.element.classList.add('nav-bar');

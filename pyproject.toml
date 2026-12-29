@@ -14,10 +14,12 @@ num2words = "^0.5.14"
 [tool.poetry.scripts]
 combine = "tikkunio_plus_unfoldingWord.main:cli"
 validate-ult = "tikkunio_plus_unfoldingWord.usfm:main"
+web-fonts = "tikkunio_plus_unfoldingWord.web_fonts:main"
 
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.1.1"
+brotli = "^1.2.1"
 
 [build-system]
 requires = ["poetry-core"]

@@ -189,7 +189,7 @@ def ult_by_verse(entries, refs, frags):
 
 
 def save(scroll, built, dst):
-    """Write the pages and book file of a scroll"""
+    """Write the pages and verses of a scroll, returning its entry in `books.json`"""
     pages_p = dst / 'pages' / scroll
     pages_p.mkdir(parents=True, exist_ok=True)
     for i, lines in enumerate(built.pages, 1):
@@ -201,45 +201,51 @@ def save(scroll, built, dst):
         if page.stem.isdigit() and int(page.stem) > len(built.pages):
             page.unlink()
 
-    books_p = dst / 'books'
-    books_p.mkdir(parents=True, exist_ok=True)
+    verses_p = dst / 'verses'
+    verses_p.mkdir(parents=True, exist_ok=True)
+    with (verses_p / f'{scroll}.json').open('w') as f:
+        json.dump(built.lookup, f,
+                  ensure_ascii=False, indent=2, cls=NoIndentEncoder)
+
     standard, variants = num_lines(built.pages)
-    with (books_p / f'{scroll}.json').open('w') as f:
-        json.dump({ "pageCount": len(built.pages),
-                    "standardNumLines": standard,
-                    "variantNumLines": variants,
-                    "pageWidth": page_width() if scroll in other_books else None,
-                    **({ "fixedWidthPages": [ NoIndent(pages) for pages in
-                                              built.fixed_widths ] }
-                       if built.fixed_widths else {}),
-                    "verseLookup": built.lookup,
-                    **aliyot.lookups(scroll) },
-                  f, ensure_ascii=False, indent=2, cls=NoIndentEncoder)
+    book = { "pageCount": len(built.pages),
+             "standardNumLines": standard,
+             "variantNumLines": variants,
+             "pageWidth": page_width() if scroll in other_books else None,
+             **({ "fixedWidthPages": [ NoIndent(pages) for pages in
+                                       built.fixed_widths ] }
+                if built.fixed_widths else {}),
+             **aliyot.lookups(scroll) }
+    return book
 
 
 def build_and_save(scroll, dst):
-    """Do everything for one scroll, returning its translation, what to say
-    about its special layouts, and anything to note about it. Nothing here depends on any other scroll, so main() runs
+    """Do everything for one scroll, returning its translation, its entry in
+    `books.json`, what to say about its special layouts, and anything to note about it. Nothing here depends on any other scroll, so main() runs
     these in parallel."""
     built = laid_out.build(scroll)
     for n, entries in enumerate(built.ult):
         ult_by_verse(entries, built.refs[n], built.frags[n])
-    save(scroll, built, dst)
-    return built.ult, built.layouts, built.notes
+    book = save(scroll, built, dst)
+    return built.ult, book, built.layouts, built.notes
 
 
 def main(dst=data_p):
     print(f"Laying out every scroll, translating it, and saving it to {dst}...")
-    layouts = []
+    books, layouts = {}, []
     workers = max(1, min(6, (os.cpu_count() or 1) - 2))
     with ProcessPoolExecutor(workers) as pool:
         jobs = { scroll: pool.submit(build_and_save, scroll, dst)
                  for scroll in all_scrolls }
         for scroll, job in jobs.items():
-            ult_data[scroll], in_scroll, notes = job.result()
+            ult_data[scroll], books[scroll], in_scroll, notes = job.result()
             layouts += in_scroll
             for note in notes:
                 print(f"  {note}")
+    # Everything the site needs about every book at once, so the verses, which
+    # are far bigger, are separate
+    with (dst / 'books.json').open('w') as f:
+        json.dump(books, f, ensure_ascii=False, indent=2, cls=NoIndentEncoder)
     # This is for people to read, not the site, so goes with the README
     layouts_p = top_level if dst == data_p else dst
     (layouts_p / 'SPECIAL_LAYOUTS.md').write_text(document(layouts))

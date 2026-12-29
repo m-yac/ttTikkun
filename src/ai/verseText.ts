@@ -5,7 +5,7 @@
 import { Text as HavarotjsText, type SylOpts } from 'havarotjs';
 import type { Word } from 'havarotjs/word';
 import { groupingOf, type PaseqType } from '../accents';
-import { loadPage, lookupVerseRef, type Book, type BookData, type DecTrope,
+import { loadPage, loadVerses, lookupVerseRef, type Book, type BookData, type DecTrope,
          type LineData, type PageData, type Part, type VerseRef } from '../data';
 import { Highlighter, onHover, type HighlightText, type WordPart } from './highlight';
 import { verseKey } from '../tikkun';
@@ -45,8 +45,9 @@ interface VersePart {
 async function partsOfVerse(data: BookData,
                             verse: VerseRef): Promise<VersePart[]> {
   const found: VersePart[] = [];
+  const lookup = await loadVerses(data.book);
   for (const { page, line, index } of
-       lookupVerseRef(data.verseLookup, verse) ?? []) {
+       lookupVerseRef(lookup, verse) ?? []) {
     const pageData = await loadPage(data.book, page);
     let wordOffset = 0;
     partsOf(pageData.lines[line]).forEach((part, partIndex) => {

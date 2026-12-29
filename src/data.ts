@@ -375,9 +375,9 @@ export type Custom = z.infer<typeof Custom>;
 export const Custom = z.literal(CUSTOMS);
 
 
-// =====================================
-//  Schema for `src/data/books/*.json`
-// =====================================
+// ======================================
+//  Schema for `src/data/verses/*.json`
+// ======================================
 
 /**
  * An index into `Line.verses` for a particular line on a page
@@ -393,7 +393,7 @@ const LineVersesRef = z.tuple([
  * For each book, chapter, and verse, a `LineVersesRef` for each line it
  * appears in
  */
-export type VerseLookup = z.infer<typeof VerseLookup>;
+export type Verses = z.infer<typeof VerseLookup>;
 const VerseLookup =
   z.partialRecord(z.int().positive(), // book
     z.partialRecord(z.int().positive(), // chapter
@@ -404,10 +404,15 @@ const VerseLookup =
  * Look up a `VerseRef` in a `VerseLookup`
  */
 export function lookupVerseRef(
-  lookup: VerseLookup, { book, chapter, verse }: VerseRef
+  lookup: Verses, { book, chapter, verse }: VerseRef
 ): LineVersesRef[] | undefined {
   return lookup[book]?.[chapter]?.[verse];
 }
+
+
+// ==================================
+//  Schema for `src/data/books.json`
+// ==================================
 
 /**
  * The range of verses (inclusive) that define a reading
@@ -524,7 +529,6 @@ const HolidayHaftarahLookup =
  * calculated
  * - Any runs of pages which instead all have some fixed width (in em), where any
  * wider line is squeezed to fit
- * - A mapping from verses to their lines on pages
  * - A mapping from aliyot of parashiyot to their readings
  * - A mapping of triennial pattern names to their patterns
  * - A mapping of `hebcal-leyning` holiday names to their readings
@@ -543,7 +547,6 @@ const BookData = z.object({
     last: z.int().positive(),
     width: z.number().positive(),
   })).default([]),
-  verseLookup: VerseLookup,
   aliyahLookup: AliyahLookup,
   patterns: Patterns,
   holidayLookup: HolidayLookup,
@@ -553,9 +556,9 @@ const BookData = z.object({
 });
 
 
-// ====================
-//  Loading data files
-// ====================
+// ==============================
+//  Types for loading data files
+// ==============================
 
 /**
  * All available books
@@ -590,6 +593,12 @@ export type Haftarot = Partial<Record<Custom, VerseRangeInBook[]>>;
 export interface ReadingInBooks
   extends Partial<Record<Aliyah, VerseRangeInBook>> { haftarot?: Haftarot }
 
+
+// =======================================
+//  Loading data files
+//  [THIS SECTION GENERATED MOSTLY BY AI]
+// =======================================
+
 /**
  * Convert a `Reading` from the given `Book` to a `ReadingInBooks`
  */
@@ -602,7 +611,6 @@ export function inBook(book: Book, reading: Reading): ReadingInBooks {
 }
 
 /**
- * [THIS FUNCTION GENERATED ENTIRELY BY AI]
  * Combine the parts of a haftarah listed in each `Book` into a single
  * `Haftarot`, or `undefined` if there are none
  */
@@ -622,20 +630,46 @@ export function combineHaftarot(
 }
 
 /**
- * Load the `BookData` for a `Book`
- */
-export async function loadBook(book: Book): Promise<BookData> {
-  const module = await import(`./data/books/${book}.json`);
-  return { ...BookData.parse(module.default), book };
-}
-
-/**
  * Load the `BookData` for all available books
  */
 export async function loadBooks(): Promise<Record<Book, BookData>> {
-  const books = await Promise.all(bookNames.map(loadBook));
-  return Object.fromEntries(books.map((data) => [data.book, data])) as
+  const module = await import('./data/books.json');
+  const books: Record<string, unknown> = module.default;
+  return Object.fromEntries(bookNames.map((book) =>
+    [book, { ...BookData.parse(books[book]), book }])) as
     Record<Book, BookData>;
+}
+
+/**
+ * Download the verses of a `Book` without doing anything else with them, so that
+ * `loadVerses` is quick if they're ever needed
+ */
+export async function downloadVerses(book: Book): Promise<unknown> {
+  return (await import(`./data/verses/${book}.json`)).default;
+}
+
+const verseLookups = new Map<Book, Verses>();
+
+/**
+ * Load the `VerseLookup` for a `Book`
+ */
+export async function loadVerses(book: Book): Promise<Verses> {
+  let lookup = verseLookups.get(book);
+  if (lookup === undefined) {
+    const verses = await downloadVerses(book);
+    // We may have been called again in the meantime
+    lookup = verseLookups.get(book) ?? VerseLookup.parse(verses);
+    verseLookups.set(book, lookup);
+  }
+  return lookup;
+}
+
+/**
+ * The `VerseLookup` for a `Book`, or `undefined` if `loadVerses` hasn't finished
+ * loading it. This is always loaded for any book which is being shown.
+ */
+export function loadedVerses(book: Book): Verses | undefined {
+  return verseLookups.get(book);
 }
 
 /**
@@ -658,7 +692,6 @@ export function fixedPageWidth(data: BookData, index: number): number | null {
 const loadedPages = new Map<string, Promise<PageData>>();
 
 /**
- * [THIS FUNCTION GENERATED MOSTLY BY AI]
  * Load the `PageData` for given page (indexed from 1) from a `Book`
  */
 export function loadPage(book: Book, index: number): Promise<PageData> {
@@ -679,10 +712,17 @@ export function loadPage(book: Book, index: number): Promise<PageData> {
  * Returns the error thrown if any of the data does not match this scheme
  */
 export async function validateData(): Promise<Error | null> {
+  let books: Record<Book, BookData>;
+  try {
+    books = await loadBooks();
+  }
+  catch (e) {
+    return e instanceof Error ? e : new Error(`Failed to load books:\n ${e}`);
+  }
   for (const book of bookNames) {
-    let data: BookData;
+    const data = books[book];
     try {
-      data = await loadBook(book);
+      await loadVerses(book);
     }
     catch (e) {
       if (e instanceof Error) {

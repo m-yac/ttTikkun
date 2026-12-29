@@ -13,7 +13,7 @@ import { NONE } from "../holidays";
 import type { Position, TikkunBook } from "../book";
 import { aliyahIn, BookReadings, customsOf, ReadingTracker,
          type Current, type Kind,
-         type Portion } from "./readings";
+         type Portion, type Start } from "./readings";
 import { RefLine, setOptions, SourceLink } from "./refLine";
 import type { AliyahPart, RefHistory } from "./url";
 
@@ -67,7 +67,7 @@ const QUALIFIERS = ['division', 'custom', 'part'] as const;
 export class AliyahChoice extends RefLine<AliyahPart> {
   private readonly book: TikkunBook;
   /** Where the book opens if there's no reading in the URL */
-  private readonly start: Position;
+  private readonly start: Start;
   private readonly readings: BookReadings;
   private readonly tracker: ReadingTracker;
   private readonly history: RefHistory;
@@ -88,7 +88,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
   /** The reading whose years are listed in the day and division dropdowns */
   private dated: string | null = null;
 
-  constructor(book: TikkunBook, start: Position, history: RefHistory) {
+  constructor(book: TikkunBook, start: Start, history: RefHistory) {
     super(['reading', 'day',
            { text: ', ', className: 'nav-ref-comma',
              when: (shown) => shown('aliyah') },
@@ -295,6 +295,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
       part: changed === 'part' ? this.selects.part.value : undefined,
     });
     const aliyah = Aliyah.safeParse(this.selects.aliyah.value);
+    this.history.start();
     this.history.keep();
     this.goTo(portion, changed === 'reading' ? undefined : aliyah.data);
   }
@@ -304,20 +305,34 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     const aliyot = this.readings.aliyotIn(portion);
     const aliyah = aliyahIn(aliyot, wanted);
     const range = aliyah === undefined ? undefined : aliyot[aliyah];
-    const to = range === undefined ? undefined
-                                   : this.readings.startOf(range);
-    if (aliyah === undefined || to === undefined) { return; }
+    if (aliyah === undefined || range === undefined) { return; }
 
     // Show the new aliyah immediately, since jumping to it takes a moment
     this.ask(portion, aliyah);
     this.jumping = true;
     const jumpedTo: typeof this.jumpedTo = { portion, aliyah, settledAt: null };
     this.jumpedTo = jumpedTo;
-    void this.book.goTo(to, range?.begin).finally(() => {
+    void this.jump({ book: range.book, verse: range.begin }).then((arrived) => {
+      // Unless another aliyah was jumped to in the meantime
+      if (this.jumpedTo !== jumpedTo) { return; }
       this.jumping = false;
-      jumpedTo.settledAt = this.book.currentLine;
+      if (arrived) { jumpedTo.settledAt = this.book.currentLine; }
+      else { this.jumpedTo = null; }
       this.update(this.book.currentLine);
     });
+  }
+
+  /** Go to a verse, returning false if we didn't (see `versesReady`) */
+  private async jump({ book, verse }: Start): Promise<boolean> {
+    if (!await this.book.versesReady(book)) { return false; }
+    const at = this.readings.lineOf(book, verse);
+    if (at === undefined) { return false; }
+    try { await this.book.goTo(at, verse); }
+    catch (e) {
+      console.error(e);
+      return false;
+    }
+    return true;
   }
 
   /** Show an aliyah which was asked for, which the URL then refers to */
@@ -346,6 +361,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
       // Don't jump if we're already there
       if (line !== null && this.readings.withinAliyah(portion, aliyah, line)) {
         this.ask(portion, aliyah);
+        this.jumping = false;
       }
       else { this.goTo(portion, aliyah); }
     });
@@ -363,9 +379,11 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     this.history.kind = 'aliyah';
     this.history.pause();
     this.jumping = true;
-    void this.book.goTo(this.start).finally(() => {
-      this.jumping = false;
+    void this.jump(this.start).then(() => {
       this.history.resume();
+      // Unless an aliyah was jumped to in the meantime
+      if (this.jumpedTo !== null) { return; }
+      this.jumping = false;
       this.update(this.book.currentLine);
     });
   }

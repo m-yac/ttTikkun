@@ -3,8 +3,9 @@
 // ============================================================
 
 import { readCookie, writeCookie } from "./cookies";
-import { fixedPageWidth, loadPage, numLines, type Book, type BookData,
-         type LineVersesRef, type VerseRange, type VerseRef } from "../data";
+import { bookNames, downloadVerses, fixedPageWidth, loadedVerses, loadPage,
+         loadVerses, numLines, type Book, type BookData, type LineVersesRef,
+         type Verses, type VerseRange, type VerseRef } from "../data";
 import { pageTypes, TikkunPage, type PageType } from "../page";
 import { Transliteration } from "../transliteration";
 
@@ -22,36 +23,80 @@ function loadPages(): { left: PageType, right: PageType } {
 }
 
 /**
- * The font of each type of page (and of some special text within one), as the
- * CSS variable which names it, along with some text it's used for - since a
+ * The fonts of each type of page (and of some special text within one), as the
+ * CSS variable which names each, along with some text it's used for - since a
  * font may be split into several files by `unicode-range`, only those needed
  * for the text given to `document.fonts.load` are loaded
  */
-const fonts: { variable: string, text: string, weight?: number }[] = [
-  { variable: '--ketiv-font', text: 'א' },
-  { variable: '--kri-font', text: 'א' },
-  { variable: '--tl-font', text: 'a' },
-  { variable: '--tl-bold-font', text: 'aḥ’', weight: 600 },
-  { variable: '--en-font', text: 'a' },
-  { variable: '--divine-name-font', text: 'יהוה' },
-];
+type Font = { variable: string, text: string, weight?: number };
+const fonts: Record<PageType, Font[]> = {
+  ketiv: [{ variable: '--ketiv-font', text: 'א' }],
+  kri: [{ variable: '--kri-font', text: 'א' }],
+  tl: [{ variable: '--tl-font', text: 'a' },
+       { variable: '--tl-bold-font', text: 'aḥ’', weight: 600 }],
+  en: [{ variable: '--en-font', text: 'a' },
+       { variable: '--divine-name-font', text: 'יהוה' }],
+};
+
+/** Wait for every stylesheet, as `document.fonts` only has the fonts of those */
+async function stylesheetsLoaded(): Promise<void> {
+  const links =
+    document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]');
+  if (document.readyState === 'complete' ||
+      [...links].every((link) => link.sheet !== null)) { return; }
+  await new Promise((resolve) =>
+    window.addEventListener('load', resolve, { once: true }));
+}
+
+/** The types of pages whose fonts have been loaded, or at least tried to be */
+const typesWithFonts = new Set<PageType>();
 
 /**
- * Load every font in `fonts` - which must be done before any page is laid out,
- * since that involves measuring its text
+ * Load the fonts of the given types of pages - which must be done before any of
+ * them is laid out, since that involves measuring its text
  */
-async function loadPageFonts(book: HTMLElement): Promise<void> {
-  // `document.fonts` only includes fonts from stylesheets which have loaded
-  if (document.readyState !== 'complete') {
-    await new Promise((resolve) =>
-      window.addEventListener('load', resolve, { once: true }));
+async function loadFonts(types: readonly PageType[]): Promise<void> {
+  await stylesheetsLoaded();
+  const style = getComputedStyle(document.body);
+  await Promise.all(types.map(async (type) => {
+    await Promise.all(fonts[type].map(({ variable, text, weight = 400 }) =>
+      document.fonts.load(
+        `${weight} 1em ${style.getPropertyValue(variable)}`, text)
+        // Without it, the page can still be shown in another font
+        .catch(() => {})));
+    typesWithFonts.add(type);
+  }));
+}
+
+/**
+ * Load the fonts needed to show the pages the reader last chose. This can be
+ * called early, before there's a book to show, so that they're ready sooner.
+ */
+export function loadShownFonts(): Promise<void> {
+  const { left, right } = loadPages();
+  // The width of every page is that of its ketiv, even if that isn't shown
+  return loadFonts(['ketiv', left, right]);
+}
+
+/**
+ * Download the verses of every book, so that jumping to one is quick. To stay out
+ * of the way, this is only one at a time, and only while the browser is idle.
+ */
+export async function downloadAllVerses(): Promise<void> {
+  for (const book of bookNames) {
+    await idle();
+    // If this fails, it's tried again once the book is needed
+    await downloadVerses(book).catch(() => {});
   }
-  const style = getComputedStyle(book);
-  await Promise.all(fonts.map(({ variable, text, weight = 400 }) =>
-    document.fonts.load(`${weight} 1em ${style.getPropertyValue(variable)}`,
-                        text)));
-  // In case anything was missed above
-  await document.fonts.ready;
+}
+
+/** Start loading the text of a page and those next to it, for `loadPage` later */
+function preloadPages({ pageCount }: BookData, { book, page }: Position) {
+  for (const index of [page, page + 1, page - 1]) {
+    if (index < 1 || index > pageCount) { continue; }
+    // If this fails, it's tried again once the page is needed
+    loadPage(book, index).catch(() => {});
+  }
 }
 
 /**
@@ -131,10 +176,10 @@ export type Position = { book: Book } & Pick<LineVersesRef, 'page' | 'line'>;
 /** A line, along with one of the verses on it */
 type VerseLine = LineVersesRef & { verse: VerseRef };
 
-/** The inverse of `data.verseLookup`, in reading order */
-function verseLines(data: BookData): VerseLine[] {
+/** The inverse of a `VerseLookup`, in reading order */
+function verseLines(lookup: Verses): VerseLine[] {
   const lines: VerseLine[] = [];
-  for (const [book, chapters] of Object.entries(data.verseLookup)) {
+  for (const [book, chapters] of Object.entries(lookup)) {
     for (const [chapter, verses] of Object.entries(chapters ?? {})) {
       for (const [verse, refs] of Object.entries(verses ?? {})) {
         const at: VerseRef = { book: Number(book), chapter: Number(chapter),
@@ -192,6 +237,8 @@ export class TikkunBook {
   /** Which page type is shown on each side */
   private left: PageType;
   private right: PageType;
+  /** The page types to show once their fonts have loaded, if any */
+  private awaited: { left: PageType, right: PageType } | null = null;
 
   /** See `onChange` */
   private readonly listeners: (() => void)[] = [];
@@ -251,7 +298,8 @@ export class TikkunBook {
     this.shown = data;
     // Only a standard layout has any page divisions to show
     this.element.classList.toggle('is-continuous', data.pageWidth !== null);
-    this.verseLines = verseLines(data);
+    // Nothing could have asked for a line of this book without its verses
+    this.verseLines = verseLines(loadedVerses(data.book)!);
     this.slots = [];
     for (let pageIndex = 1; pageIndex <= data.pageCount; pageIndex++) {
       this.slots.push(new Slot(pageIndex, numLines(data, pageIndex)));
@@ -270,9 +318,30 @@ export class TikkunBook {
                     at: Position,
                     verse: VerseRef | null = null): Promise<TikkunBook> {
     const tikkunBook = new TikkunBook(element, books, translit, at.book);
-    await loadPageFonts(element);
+    preloadPages(books[at.book], at);
+    await loadShownFonts();
     await tikkunBook.goTo(at, verse);
+    // Now that there's something to read, get ready to show any other page
+    void loadFonts(pageTypes);
     return tikkunBook;
+  }
+
+  /** How many times `versesReady` has been called */
+  private jumps = 0;
+
+  /**
+   * Load the verses of `book`, which must be done before jumping to any of them
+   * with `goTo`. This returns false if they couldn't be loaded, or if this was
+   * called again in the meantime, i.e. for a jump to somewhere else.
+   */
+  async versesReady(book: Book): Promise<boolean> {
+    const jump = ++this.jumps;
+    try { await loadVerses(book); }
+    catch (e) {
+      console.error(e);
+      return false;
+    }
+    return jump === this.jumps;
   }
 
   /**
@@ -325,10 +394,20 @@ export class TikkunBook {
   }
 
   /**
-   * Change which page types are shown - which never changes the height of a page
+   * Change which page types are shown, as soon as their fonts have loaded -
+   * which never changes the height of a page
    */
   updatePages(left: PageType, right: PageType) {
     if (left === right) { return; }
+    this.awaited = null;
+    if (!typesWithFonts.has(left) || !typesWithFonts.has(right)) {
+      const awaited = this.awaited = { left, right };
+      void loadFonts([left, right]).then(() => {
+        // Unless something else was chosen in the meantime
+        if (this.awaited === awaited) { this.updatePages(left, right); }
+      });
+      return;
+    }
     this.left = left;
     this.right = right;
     writeCookie(PAGES_COOKIE, `${left},${right}`);
@@ -348,8 +427,12 @@ export class TikkunBook {
     this.changed();
   }
 
-  updateLeftPage(left: PageType) { this.updatePages(left, this.right); }
-  updateRightPage(right: PageType) { this.updatePages(this.left, right); }
+  updateLeftPage(left: PageType) {
+    this.updatePages(left, this.awaited?.right ?? this.right);
+  }
+  updateRightPage(right: PageType) {
+    this.updatePages(this.awaited?.left ?? this.left, right);
+  }
 
   get leftPage(): PageType { return this.left; }
   get rightPage(): PageType { return this.right; }
@@ -664,6 +747,17 @@ export class TikkunBook {
 function lineCenter(line: HTMLElement): number {
   const box = line.getBoundingClientRect();
   return box.top + box.height / 2;
+}
+
+/** Wait until the browser has nothing better to do */
+function idle(): Promise<void> {
+  return new Promise((resolve) => {
+    // Not every version of Safari has this
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(() => resolve());
+    }
+    else { setTimeout(resolve, 200); }
+  });
 }
 
 function nextFrame(): Promise<void> {

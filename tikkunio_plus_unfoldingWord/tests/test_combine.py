@@ -13,6 +13,7 @@ from tikkunio_plus_unfoldingWord.scrolls import all_scrolls
 def test_combine_builds_the_data(build):
     if build is not None:
         raise build
+    assert (data_p / 'books.json').exists()
     for scroll in all_scrolls:
         assert (data_p / 'pages' / scroll / '1.json').exists()
-        assert (data_p / 'books' / f'{scroll}.json').exists()
+        assert (data_p / 'verses' / f'{scroll}.json').exists()

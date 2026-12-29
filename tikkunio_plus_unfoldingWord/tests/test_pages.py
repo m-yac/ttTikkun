@@ -27,10 +27,19 @@ scrolls = all_scrolls
 
 # Only read once each, as nothing here changes them
 @cache
+def books_data():
+    with (data_p / 'books.json').open() as f:
+        return json.load(f)
+
 def book_data(scroll):
     """What the build wrote about the scroll itself: its page count, its line
-    counts, and its lookups."""
-    with (data_p / 'books' / f'{scroll}.json').open() as f:
+    counts, and its readings."""
+    return books_data()[scroll]
+
+@cache
+def verse_lookup(scroll):
+    """Which lines the build wrote that each verse is on."""
+    with (data_p / 'verses' / f'{scroll}.json').open() as f:
         return json.load(f)
 
 @cache
@@ -269,7 +278,7 @@ def test_book_counts_the_pages_and_their_lines(built, scroll):
 
 @pytest.mark.parametrize('scroll', scrolls)
 def test_lookup_points_at_the_verse_it_claims(built, scroll):
-    lookup = book_data(scroll)["verseLookup"]
+    lookup = verse_lookup(scroll)
     all_pages = pages(scroll)
     for book, chapters in lookup.items():
         for chapter, verses in chapters.items():
@@ -310,7 +319,7 @@ def test_books_are_separated_by_empty_lines(built, scroll):
 
 def check_spans_are_in(scroll, listed):
     """Each aliyah runs forwards between two verses of the scroll."""
-    lookup = book_data(scroll)["verseLookup"]
+    lookup = verse_lookup(scroll)
     for key, (book, begin, end) in listed.items():
         assert begin <= end, key
         for chapter, verse in [begin, end]:
