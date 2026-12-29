@@ -8,6 +8,7 @@ import { fillPageTypesTable, setUpPopup } from "./ai/popup";
 import { forgetSyllabified } from "./ai/makeWord";
 import { loadSavedOptions, watchSavedOptions } from "./ai/savedOptions";
 import { Transliteration } from "./transliteration";
+import { markWhenStill, openOnClick } from "./ai/strongs";
 import { highlightBook } from "./ai/verseText";
 
 // import { validateData } from "./data";
@@ -51,6 +52,8 @@ const navDiv = document.getElementById('nav')!;
 const navBar = new NavBar(navDiv, tikkunBook, translit, defaultStart);
 
 const resetHighlighting = highlightBook(tikkunBook, translit);
+openOnClick(tikkunBook.element);
+markWhenStill(tikkunBook.element);
 
 // Update everything if the options are changed in another tab
 watchSavedOptions(translit, () => {

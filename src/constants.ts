@@ -246,6 +246,90 @@ export const BOOK_SECTIONS: Record<Book, string> =
     Object.fromEntries(Object.keys(books).map((book) => [book, section]))));
 
 
+// ==================
+//  Morphology codes
+// ==================
+
+/**
+ * Based on: https://hb.openscriptures.org/parsing/HebrewMorphologyCodes.html
+ */
+export const MORPHOLOGY_NAMES = {
+  partsOfSpeech: {
+    A: 'adj.', Aa: 'adj.',
+               Ac: 'cardinal number',
+               Ag: 'adj. (gentilic)',
+               Ao: 'ordinal number',
+    C: 'conj.',
+    D: 'adv.',
+    N: 'noun', Nc: 'noun',
+               Ng: 'noun (gentilic)',
+               Np: 'proper noun',
+    P: 'pronoun', Pd: 'demonstrative pronoun',
+                  Pf: 'indefinite pronoun',
+                  Pi: 'interrogative pronoun',
+                  Pp: 'personal pronoun',
+                  Pr: 'relative pronoun',
+    R: 'preposition', Rd: 'preposition with definite article',
+    S: 'suffix', Sd: 'directional he suffix',
+                 Sh: 'paragogic he suffix',
+                 Sn: 'paragogic nun suffix',
+                 Sp: 'pronominal suffix',
+    T: 'particle', Ta: 'affirmation particle',
+                   Td: 'definite article',
+                   Te: 'exhortation particle',
+                   Ti: 'interrogative particle',
+                   Tj: 'interjection',
+                   Tm: 'demonstrative particle',
+                   Tn: 'negative particle',
+                   To: 'direct object marker',
+                   Tr: 'relative particle',
+    V: 'verb',
+  },
+  hebrewStems: {
+    q: 'qal', N: 'niphal', p: 'piel', P: 'pual', h: 'hiphil', H: 'hophal',
+    t: 'hithpael', o: 'polel', O: 'polal', r: 'hithpolel', m: 'poel',
+    M: 'poal', k: 'palel', K: 'pulal', Q: 'qal passive', l: 'pilpel',
+    L: 'polpal', f: 'hithpalpel', D: 'nithpael', j: 'pealal', i: 'pilel',
+    u: 'hothpaal', c: 'tiphil', v: 'hishtaphel', w: 'nithpalel',
+    y: 'nithpoel', z: 'hithpoel',
+  },
+  aramaicStems: {
+    q: 'peal', Q: 'peil', u: 'hithpeel', p: 'pael', P: 'ithpaal',
+    M: 'hithpaal', a: 'aphel', h: 'haphel', s: 'saphel', e: 'shaphel',
+    H: 'hophal', i: 'ithpeel', t: 'hishtaphel', v: 'ishtaphel',
+    w: 'hithaphel', o: 'polel', z: 'ithpoel', r: 'hithpolel',
+    f: 'hithpalpel', b: 'hephal', c: 'tiphel', m: 'poel', l: 'palpel',
+    L: 'ithpalpel', O: 'ithpolel', G: 'ittaphal',
+  },
+  conjugations: {
+    p: ' · perf. · ',
+    q: ' · seq. perf. · ',
+    i: ' · impf. · ',
+    w: ' · seq. impf. · ',
+    h: ' · cohort. · ',
+    j: ' · juss. · ',
+    v: ' · imperative · ',
+    r: ' · active participle · ',
+    s: ' · passive participle · ',
+    a: ' · inf. absolute · ',
+    c: ' · inf. construct · ',
+  },
+  persons: { 1: '1p.',
+             2: '2p.',
+             3: '3p.' },
+  genders: { b: 'm./f.',
+             c: 'm./f.',
+             f: 'f.',
+             m: 'm.' },
+  numbers: { d: 'dual',
+             p: 'pl.',
+             s: 'sing.' },
+  states: { a: '',
+            c: 'construct',
+            d: 'determined' },
+} as const;
+
+
 // ====================================
 //  Nav bar [GENERATED ENTIRELY BY AI]
 // ====================================

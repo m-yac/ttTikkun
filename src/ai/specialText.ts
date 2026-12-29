@@ -15,6 +15,8 @@ export interface SpecialText {
    * (see `LineData.segments`)
    */
   segments: readonly number[];
+  /** What to say about each of its segments (see `Part.uhb`) */
+  codes: readonly string[];
   /** Its big, small, and raised letters */
   letters: readonly SpecialLetter[];
   /** Whether the maqaf at its end is only implied */
@@ -26,7 +28,7 @@ export interface SpecialText {
 }
 
 export const NOT_SPECIAL: SpecialText =
-  { segments: [], letters: [], impliedMaqaf: false, paseq: false, earlySilluq: false };
+  { segments: [], codes: [], letters: [], impliedMaqaf: false, paseq: false, earlySilluq: false };
 
 // A Hebrew letter together with any marks (niqqud, taamim, ...) attached to it
 // - note that this excludes the Hebrew punctuation in the same unicode block
@@ -72,14 +74,15 @@ export function joinSegments(pieces: readonly SegmentText[]): SegmentText[] {
   return joined;
 }
 
-/** What is special about a word, given its index in its line */
-export function specialText(data: PageData, lineIndex: number,
-                            word: number): SpecialText {
+/** What is special about a word, given its index in its line, and its codes */
+export function specialText(data: PageData, lineIndex: number, word: number,
+                            codes: readonly string[]): SpecialText {
   const { segments, specialLetters, specialMarks } = data.lines[lineIndex];
   const hasMark = (type: string) => specialMarks.some(
     (entry) => entry.word === word && entry.type === type);
   return {
     segments: segments.find((entry) => entry.word === word)?.starts ?? [],
+    codes,
     letters: specialLetters.filter((entry) => entry.word === word),
     impliedMaqaf: hasMark('implied-maqaf'),
     paseq: hasMark('paseq'),

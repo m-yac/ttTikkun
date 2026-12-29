@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from . import miqra
 from .affixes import affixes_of, divide
+from .codes import codes_of
 from .describe_layouts import describe
 from .layout import Line, fixed_width_pages, own_lines, write_pages
 from .match_words import match
@@ -14,7 +15,7 @@ from .special_layouts import special_layouts
 from .text import clean_english, ktiv
 from .tikkun_io import read_lines
 from .unfolding_word import read_uhb, read_ult
-from .usfm import parse_uhb, uhb_word_and_morph
+from .usfm import parse_uhb, uhb_strong_and_morph, uhb_word_and_morph
 
 
 @dataclass
@@ -47,8 +48,8 @@ def translate(fnm, words, omitted):
     """The translation of a book, given its Hebrew: for each verse, its entries
     and the indices into `words` of the words it translates, where the "he" of
     each entry is some of those indices. Any of `words` whose prefixes or suffix have
-    English of their own are divided into segments (see `affixes.py`). Also returns
-    anything to note."""
+    English of their own are divided into segments (see `affixes.py`), and each
+    is given the codes of its segments (see `codes.py`). Also returns anything to note."""
     verses, notes = read_ult(fnm)
     uhb = parse_uhb(read_uhb(fnm))
 
@@ -85,9 +86,16 @@ def translate(fnm, words, omitted):
     morphs = parse_uhb(read_uhb(fnm), uhb_word_and_morph)
     affixes = affixes_of([ morphs[verse][i] for verse, i, _ in uhb_words ],
                          matched, words)
+    divided = {}
     for entries, _ in translated:
-        for i, starts in divide(entries, affixes).items():
-            words[i].segments = starts
+        divided.update(divide(entries, affixes))
+    for i, starts in divided.items():
+        words[i].segments = starts
+
+    codes = parse_uhb(read_uhb(fnm), uhb_strong_and_morph)
+    for i, in_word in codes_of([ codes[verse][i] for verse, i, _ in uhb_words ],
+                               matched, affixes, divided).items():
+        words[i].codes = in_word
     return translated, notes
 
 

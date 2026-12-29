@@ -6,6 +6,7 @@ import { Text as HavarotjsText } from 'havarotjs';
 import type { Word } from 'havarotjs/word';
 import type { Transliteration } from '../transliteration';
 import { matchWords, syllabifyAndTransliterate, type WordParts } from '../words';
+import { describe } from './strongs';
 import { countConsonants, divideHebrew, joinSegments, NOT_SPECIAL, segmentOf,
          withSpecialLetters, type SegmentText, type SpecialText } from './specialText';
 
@@ -172,6 +173,7 @@ export function makeWord(key: string, syllables: readonly string[],
   const wordSpan = makeSpan('word');
   if (special.paseq) { wordSpan.classList.add('paseq'); }
   wordSpan.dataset.word = key;
+  if (special.segments.length === 0) { describe(wordSpan, special.codes); }
   const box = outsideBox === undefined ? wordSpan : makeSpan('ketiv-kri');
   if (box !== wordSpan) { wordSpan.append(box); }
 
@@ -202,7 +204,7 @@ export function makeWord(key: string, syllables: readonly string[],
   const segmentSpan = (parent: HTMLElement, index: number): HTMLElement => {
     if (special.segments.length === 0) { return parent; }
     if (open?.parent !== parent || open.index !== index) {
-      open = { span: makeSegment(index), parent, index };
+      open = { span: makeSegment(index, special.codes), parent, index };
       parent.append(open.span);
     }
     return open.span;
@@ -250,10 +252,15 @@ function segmentsOfSyllable(syllable: string, starts: readonly number[],
        : [{ text: syllable, segment: segmentOf(before, starts) }];
 }
 
-/** Build the `span.seg` for a segment of a word (see `highlight.ts`) */
-export function makeSegment(index: number): HTMLSpanElement {
+/**
+ * Build the `span.seg` for a segment of a word (see `highlight.ts`), given the
+ * codes of all of them
+ */
+export function makeSegment(index: number,
+                            codes: readonly string[]): HTMLSpanElement {
   const span = makeSpan('seg');
   span.dataset.seg = String(index);
+  describe(span, codes.slice(index, index + 1));
   return span;
 }
 

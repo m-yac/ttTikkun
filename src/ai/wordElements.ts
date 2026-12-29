@@ -25,7 +25,7 @@ export function wordElements(
   part.he.forEach((both, i) => {
     const he = decTrope === undefined ? both : inDecTrope(
       both, data.lines[lineIndex], wordOffset + i, decTrope);
-    const special = specialText(data, lineIndex, wordOffset + i);
+    const special = specialText(data, lineIndex, wordOffset + i, part.uhb[i]);
     const key = wordKey(data.index, lineIndex, partIndex, i);
     for (const piece of piecesOf(he, key)) {
       const isWord = piece.key === key;

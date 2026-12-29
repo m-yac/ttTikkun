@@ -87,6 +87,9 @@ class Word:
     # If its prefixes or suffix have English of their own (see `affixes.py`), the index of
     # the consonant which each segment of it but the first starts at
     segments: list[int] = field(default_factory=list)
+    # The Strong's number and morphology of each of its segments (see `codes.py`), or
+    # nothing if the UHB doesn't have it
+    codes: list[str] = field(default_factory=list)
     # If it has two sets of accents, the word with only each, by the keys of
     # `DEC_TROPES`
     decTropes: dict[str, 'Word'] = field(default_factory=dict)

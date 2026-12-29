@@ -5,6 +5,7 @@ import { Transliteration } from "./transliteration";
 import { countConsonants, divideHebrew, withSpecialLetters } from "./ai/specialText";
 import { makeGap, makeSegment, makeSpan, makeWord, syllabifyKetiv,
          syllabifyText } from "./ai/makeWord";
+import { describe } from "./ai/strongs";
 import { getContentWidth, isOneLine } from "./ai/measure";
 import { wordElements } from "./ai/wordElements";
 import { plainKri, wordKey } from "./ai/wordKeys";
@@ -170,12 +171,13 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
       const word = makeSpan('word');
       word.dataset.word = key;
       if (special.segments.length === 0) {
+        describe(word, special.codes);
         word.append(...withSpecialLetters(text, special.letters));
       }
       else {
         let before = 0;
         for (const { text: part, segment } of divideHebrew(text, special.segments)) {
-          const span = makeSegment(segment);
+          const span = makeSegment(segment, special.codes);
           span.append(...withSpecialLetters(part, special.letters, before));
           word.append(span);
           before += countConsonants(part);

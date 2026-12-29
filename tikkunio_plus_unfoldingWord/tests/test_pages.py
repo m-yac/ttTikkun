@@ -136,6 +136,39 @@ def test_refs_point_at_hebrew_that_exists(built, scroll):
                     assert 0 <= word[3] < len(other["he"]), (ref, text, word)
 
 
+@pytest.mark.parametrize('scroll', scrolls)
+def test_every_segment_has_its_codes(built, scroll):
+    """Only the few words which the UHB doesn't have, e.g. ones which are read but not
+    written, have none"""
+    missing = 0
+    for page, lines in enumerate(pages(scroll), 1):
+        for line_num, line in enumerate(lines):
+            starts = { entry["word"]: entry["starts"]
+                       for entry in line.get("segments", []) }
+            for sub in parts(line):
+                assert len(sub["uhb"]) == len(sub["he"]), (page, line_num)
+            codes = [ code for sub in parts(line) for code in sub["uhb"] ]
+            for i, code in enumerate(codes):
+                if code == '' and i not in starts:
+                    missing += 1
+                    continue
+                segments = code.split('|')
+                assert len(segments) == len(starts.get(i, [])) + 1, (page, line_num, i)
+                for text in segments:
+                    assert re.fullmatch(CODES, text) or text in TYPOS, \
+                           (page, line_num, i, text)
+                # At most one segment of a word has a number
+                assert sum(text[0] == 'H' for text in segments) <= 1
+    assert missing <= 3
+
+
+# A Strong's number, if any, and a morphology code, for each word of the UHB
+CODE = r'(H[1-9][0-9]*[a-z]? )?(Ar,)?[A-Z][A-Za-z0-9]*(:[A-Z][A-Za-z0-9]*)*'
+CODES = rf'{CODE}( \+ {CODE})*'
+# Mistakes in the UHB, at Deuteronomy 8:2 and 22:15
+TYPOS = ['H4687 Ncfסc', 'H5291 Ncf sa']
+
+
 # Every way a suffix with some English is written
 SUFFIXES = ['י', 'ני', 'נני', 'נו', 'נא', 'ך', 'כה', 'כי', 'נך', 'וך', 'יך', 'כם', 'כון', 'כן',
             'כנה', 'ו', 'הו', 'הי', 'והי', 'נהו', 'ה', 'נה', 'הא', 'יה', 'ם', 'הם', 'מו', 'הון',

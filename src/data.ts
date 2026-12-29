@@ -49,13 +49,21 @@ const EnChunk =
    }));
 
 /**
- * A run of Hebrew words and linked English words, along with the index of the
- * `VersesEntry` in `Line.verses` that it is a part of
+ * A sequence where each is a strong's number and/or UHB morphology code
+ */
+export type Morph = z.infer<typeof Morph>;
+const Morph = z.string().transform((codes) => codes.split('|'));
+
+/**
+ * A run of Hebrew words and linked English words, along with:
+ * - The `Morph` for each segment of each Hebrew word (see `LineData.segments`)
+ * - The index of the `VersesEntry` in `Line.verses` that it is a part of
  */
 export type Part = z.infer<typeof Part>;
 const Part = z.object({
   he: z.array(z.string()),
   en: z.array(EnChunk),
+  uhb: z.array(Morph),
   verseIndex: z.int().nonnegative(),
 });
 

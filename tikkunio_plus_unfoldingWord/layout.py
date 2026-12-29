@@ -301,6 +301,8 @@ def write_pages(pages):
                                   .value.append([page, line_num, len(verses) - 1])
                         part = { "he": NoIndent(part_of(group, len(fragment) == 0)),
                                  "en": NoIndent([]),
+                                 "uhb": NoIndent([ '|'.join(word.codes)
+                                                   for word in group ]),
                                  "verseIndex": verses.index(verse) }
                         places += [ (part, [page, line_num, part_num, j])
                                     for j in range(len(group)) ]

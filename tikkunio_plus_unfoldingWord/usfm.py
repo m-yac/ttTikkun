@@ -86,6 +86,9 @@ class Problem(Exception):
 # A word of the UHB, and the same along with its morphology
 uhb_word = r'\\w ([^\\|]+)'
 uhb_word_and_morph = uhb_word + r'(?:\|[^\\]*?x-morph="([^"]*)")?'
+# Its Strong's number and its morphology
+uhb_strong_and_morph = \
+    r'\\w [^\\|]+(?:\|[^\\]*?strong="([^"]*)"[^\\]*?x-morph="([^"]*)")?'
 
 
 def parse_uhb(s, word=uhb_word):

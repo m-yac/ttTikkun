@@ -9,6 +9,7 @@ import { loadPage, lookupVerseRef, type Book, type BookData, type DecTrope,
          type LineData, type PageData, type Part, type VerseRef } from '../data';
 import { Highlighter, onHover, type HighlightText, type WordPart } from './highlight';
 import { verseKey } from '../tikkun';
+import { describe } from './strongs';
 import { inDecTrope, lineType } from './specialText';
 import { piecesOf, plainKri, wordKey } from './wordKeys';
 import type { TikkunBook } from './book';
@@ -84,18 +85,48 @@ async function versesWith(data: BookData, verse: VerseRef,
   return verses;
 }
 
+/** The text of a verse, and what `Part.uhb` says about each word, by its key */
+interface VerseText extends HighlightText {
+  chunks: ReadonlyMap<string, readonly WordPart[]>;
+  codes: ReadonlyMap<string, readonly string[]>;
+}
+
+/**
+ * Describe every chunk of English of a verse by the words it translates, or
+ * by just the segments of them that it does, in the order of the Hebrew. If there
+ * are several, clicking opens the last, as that is what the chunk is highlighted
+ * with (and as an object marker comes before its object).
+ */
+function describeChunks(root: HTMLElement,
+                        { keys, chunks, codes }: VerseText): void {
+  for (const el of root.querySelectorAll<HTMLElement>('.chunk')) {
+    const parts = chunks.get(el.dataset.chunk!);
+    if (parts === undefined) { continue; }
+    const order = ({ key, segment = 0 }: WordPart) =>
+      keys.lastIndexOf(key) + segment / 10;
+    const texts = [...parts].sort((a, b) => order(a) - order(b))
+      .flatMap(({ key, segment }) => {
+        const ofWord = codes.get(key) ?? [];
+        return segment === undefined ? ofWord
+                                     : ofWord.slice(segment, segment + 1);
+      });
+    describe(el, texts, 'last');
+  }
+}
+
 /**
  * Collect the words, accents, and English of some whole consecutive verses,
  * using the given set of accents if they have two
  */
 async function loadVerseText(
   data: BookData, verses: VerseRef[], opts: SylOpts, decTrope: DecTrope
-): Promise<HighlightText> {
+): Promise<VerseText> {
   const words: Word[] = [];
   const keys: string[] = [];
   // The type of each vertical line in `words`
   const lineTypes = new Map<number, PaseqType>();
   const chunks = new Map<string, readonly WordPart[]>();
+  const codes = new Map<string, readonly string[]>();
   // The words of the last chunk seen, if it continues into the next part
   let continued: WordPart[] | null = null;
 
@@ -104,6 +135,7 @@ async function loadVerseText(
   for (const { part, pageData, page, line, partIndex, wordOffset } of parts) {
     part.he.forEach((he, i) => {
       const key = wordKey(page, line, partIndex, i);
+      codes.set(key, part.uhb[i]);
       const chosen = piecesOf(inDecTrope(
         he, pageData.lines[line], wordOffset + i, decTrope), key);
       for (const piece of piecesOf(he, key)) {
@@ -145,7 +177,7 @@ async function loadVerseText(
     });
   }
   return { grouping: groupingOf(words, isPoetic(data.book, verses[0]), lineTypes),
-           keys, chunks };
+           keys, chunks, codes };
 }
 
 /**
@@ -154,10 +186,10 @@ async function loadVerseText(
  */
 export function highlightBook(book: TikkunBook,
                               translit: Transliteration): () => void {
-  const verses = new Map<string, Promise<HighlightText>>();
+  const verses = new Map<string, Promise<VerseText>>();
   const highlighter = new Highlighter(book.element);
 
-  const textAt = async (key: string): Promise<HighlightText> => {
+  const textAt = async (key: string): Promise<VerseText> => {
     const { data } = book;
     const [page, lineIndex, partIndex] = key.split('.').map(Number);
     const line = (await loadPage(data.book, page)).lines[lineIndex];
@@ -180,6 +212,7 @@ export function highlightBook(book: TikkunBook,
     if (target === null) { highlighter.clear(); return; }
     const current = latest;
     const text = await textAt(target.key);
+    describeChunks(book.element, text);
     if (current !== latest) { return; }
     const { leftPage, rightPage } = book;
     // Only the kri and its transliteration have accents
