@@ -15,7 +15,7 @@ from tikkunio_plus_unfoldingWord.aliyot import (holiday_haftarot,
 from tikkunio_plus_unfoldingWord.main import data_p as data_p, ult_data
 from tikkunio_plus_unfoldingWord.miqra import read_book
 from tikkunio_plus_unfoldingWord.layout import page_width
-from tikkunio_plus_unfoldingWord.scrolls import (all_books, all_scrolls,
+from tikkunio_plus_unfoldingWord.scrolls import (all_books, all_scrolls, mam_files,
                                                  other_books)
 from tikkunio_plus_unfoldingWord.special_layouts import special_layouts
 from tikkunio_plus_unfoldingWord.text import heFont, ktiv, text_width
@@ -429,6 +429,8 @@ def test_special_letters_and_marks_are_on_the_right_words(built, scroll):
              for word in mam_words(scroll) for consonant, how in word.letters ]
     want_marks = [ (word.verse, word.text, how) for word in mam_words(scroll)
                    for how, is_so in [("paseq", word.paseq),
+                                      ("remote-legarmeh", word.remote_legarmeh),
+                                      ("early-silluq", word.early_silluq),
                                       ("implied-maqaf", word.implied_maqaf)]
                    if is_so ]
     got, got_marks = [], []
@@ -448,6 +450,51 @@ def test_special_letters_and_marks_are_on_the_right_words(built, scroll):
                            for mark in line.get("specialMarks", []) ]
     assert got == want
     assert got_marks == want_marks
+
+
+def test_decTropes_differ_only_in_their_marks(built):
+    """And are only where there are two of them. The Decalogue is numbered like
+    the lower one, so every other verse has a sof pasuq in it."""
+    letters = lambda he: re.sub(r'[^א-ת]', '', he)
+    verses, without_end = set(), { 'lower': set(), 'upper': set() }
+    for scroll in scrolls:
+        ends = { name: {} for name in without_end }
+        for lines in pages(scroll):
+            for line in lines:
+                words = [ ((verse["book"], verse["chapter"], verse["verse"]), word)
+                          for part in parts(line)
+                          for verse in [line["verses"][part["verseIndex"]]]
+                          for word in part["he"] ]
+                entries = { e["word"]: e for e in line.get("decTrope", []) }
+                for i, (verse, both) in enumerate(words):
+                    if i in entries:
+                        verses.add((scroll, *verse))
+                    for name in ends:
+                        only = entries.get(i, {}).get(name, both)
+                        assert letters(only) == letters(both)
+                        assert only.count('׀') <= both.count('׀')
+                        ends[name][verse] = ends[name].get(verse) or '׃' in only
+        for name in ends:
+            without_end[name] |= { (scroll, *v) for v, end in ends[name].items()
+                                   if not end }
+    assert verses == { ('torah', 1, 35, 22),
+        *[ ('torah', 2, 20, v) for v in [2, 3, 4, 5, 6, 8, 9, 10, 13] ],
+        *[ ('torah', 5, 5, v) for v in [6, 7, 8, 9, 10, 12, 13, 14, 15, 17] ] }
+    assert without_end['lower'] == { ('torah', 2, 20, 2), ('torah', 5, 5, 6) }
+
+
+def test_remote_legarmehs_are_those_wickes_lists():
+    """On p. 34, besides Proverbs 1:10, which has a pazer in MAM"""
+    found = { (title, word.verse[1:]) for title in mam_files
+              for word in read_book(1, title)[0] if word.remote_legarmeh }
+    assert found == { ('Psalms', (45, 13)) } | { ('Psalms', (psalm, 1)) for psalm in
+        [26, 27, 35, 37, 72, 103, 106, 111, 112, 113, 135, 138, 144, 147, 148, 149, 150] }
+
+
+def test_early_silluqs():
+    found = [ (title, word.verse[1:]) for title in mam_files
+              for word in read_book(1, title)[0] if word.early_silluq ]
+    assert sorted(found) == [('I Kings', (7, 37)), ('Job', (4, 12))]
 
 
 def test_some_well_known_special_letters():

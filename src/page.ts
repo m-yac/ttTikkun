@@ -193,7 +193,8 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     onPart: (args, translit) => wordElements(args, true, ({ key, he }, special, isFirstWord) => {
       const { text, after } = plainKri(he);
       if (text.trim() === '') { return null; }
-      const { tlSyls, tlSeps, tlStressed } = syllabifyText(text, translit);
+      const { tlSyls, tlSeps, tlStressed } =
+        syllabifyText(text, translit, special.earlySilluq);
       if (tlSyls.join('') === '') { return null; }
       return makeWord(key, tlSyls, {
         seps: tlSeps,
@@ -203,7 +204,7 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
         // The letters are only special in Hebrew
         special: { ...special, letters: [] },
       });
-    }),
+    }, translit.decTrope),
   },
   en: {
     dir: 'ltr',

@@ -2,7 +2,9 @@
 //  Letters and marks written specially [GENERATED ENTIRELY BY AI]
 // =================================================================
 
-import type { LineData, PageData } from '../data';
+import type { DecTrope, LineData, PageData } from '../data';
+import type { PaseqType } from '../accents';
+import type { Piece } from './wordKeys';
 
 type SpecialLetter = LineData['specialLetters'][number];
 
@@ -14,10 +16,12 @@ export interface SpecialText {
   impliedMaqaf: boolean;
   /** Whether the vertical line after it is a paseq, not part of a legarmeh */
   paseq: boolean;
+  /** Whether its silluq, and so its stress, is the first of its two metegs */
+  earlySilluq: boolean;
 }
 
 export const NOT_SPECIAL: SpecialText =
-  { letters: [], impliedMaqaf: false, paseq: false };
+  { letters: [], impliedMaqaf: false, paseq: false, earlySilluq: false };
 
 // A Hebrew letter together with any marks (niqqud, taamim, ...) attached to it
 // - note that this excludes the Hebrew punctuation in the same unicode block
@@ -39,7 +43,36 @@ export function specialText(data: PageData, lineIndex: number,
     letters: specialLetters.filter((entry) => entry.word === word),
     impliedMaqaf: hasMark('implied-maqaf'),
     paseq: hasMark('paseq'),
+    earlySilluq: hasMark('early-silluq'),
   };
+}
+
+/**
+ * A string of `Part.he` with only the given set of accents, if it has two, given
+ * its index in its line
+ */
+export function inDecTrope(he: string, line: LineData, word: number,
+                           decTrope: DecTrope): string {
+  return line.decTrope.find((entry) => entry.word === word)
+           ?.[decTrope] ?? he;
+}
+
+/**
+ * If a piece of a word is a vertical line, which type it is, given the word's
+ * index in its line - one before the word is listed as being after the previous
+ * one, and one which isn't listed is part of a (usual) legarmeh
+ */
+export function lineType(piece: Piece, data: PageData, lineIndex: number,
+                         word: number): PaseqType | undefined {
+  if (piece.he !== '׀') { return undefined; }
+  const index = piece.key.endsWith('.before') ? word - 1 : word;
+  for (const mark of data.lines[lineIndex].specialMarks) {
+    if (mark.word === index &&
+        (mark.type === 'paseq' || mark.type === 'remote-legarmeh')) {
+      return mark.type;
+    }
+  }
+  return 'legarmeh';
 }
 
 /**

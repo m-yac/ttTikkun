@@ -3,6 +3,7 @@ import type { Syllable, SyllableMap } from 'havarotjs/syllable';
 import type { Consonant, HebrewMark, NonHebrew, SyllablePart, SyllablePartMap, SyllablePartMatcher, Vowel } from 'havarotjs/syllablePart';
 import { adonaiOrElohim } from 'havarotjs/utils/divineName';
 import { punctuation, taamim } from 'havarotjs/utils/regularExpressions';
+import type { DecTrope } from './data';
 
 // ===================================
 //  Types for transliteration options
@@ -144,6 +145,9 @@ export class Transliteration implements SyllablePartMap<string>,
   // you must call `update` in order for it to be reflected in the
   // transliteration!
   opts: Options = { ...optionDefaults };
+
+  // The option for which decalogue trope to use (currently not implemented)
+  decTrope: DecTrope = 'lower';
 
   // --------------------------------------------
   //  SyllablePartMap and SyllableMap properties

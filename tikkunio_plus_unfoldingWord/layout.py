@@ -15,7 +15,7 @@ from functools import cache
 from itertools import groupby
 from statistics import median
 
-from .miqra import PETUCHA, SETUMA, Word
+from .miqra import DEC_TROPES, PETUCHA, SETUMA, Word
 from .NoIndentEncoder import NoIndent
 from .text import heFont, ktiv, text_width
 from .tikkun_io import raw_pages
@@ -236,9 +236,34 @@ def special_marks(words):
                 for consonant, how in word.letters ]
     marks = [ { "word": i, "type": how } for i, word in enumerate(words)
               for how, is_so in [("paseq", word.paseq),
+                                 ("remote-legarmeh", word.remote_legarmeh),
+                                 ("early-silluq", word.early_silluq),
                                  ("implied-maqaf", word.implied_maqaf)] if is_so ]
     return { **({ "specialLetters": NoIndent(letters) } if letters else {}),
              **({ "specialMarks": NoIndent(marks) } if marks else {}) }
+
+
+def decTrope(line):
+    """Each word of a line which has two sets of accents, with only each set, as
+    the key to add to the line. A line or space before a word depends on the word
+    before it, so this may include a word with only one set of accents."""
+    entries, at = [], 0
+    for column in line.columns:
+        for words in column:
+            groups = [ list(group) for _, group in
+                       groupby(words, key=lambda word: word.verse) ]
+            for i, group in enumerate(groups):
+                both = part_of(group, i == 0)
+                only = { name: part_of([ word.decTropes.get(name, word)
+                                         for word in group ], i == 0)
+                         for name in DEC_TROPES }
+                entries += [ { "word": at + j,
+                               **{ name: he[j] for name, he in only.items() } }
+                             for j in range(len(group))
+                             if any(he[j] != both[j] for he in only.values()) ]
+                at += len(group)
+    return { "decTrope": [ NoIndent(entry) for entry in entries ] } \
+           if entries else {}
 
 
 def write_pages(pages):
@@ -279,6 +304,7 @@ def write_pages(pages):
                             for book, chapter, num in verses ],
                 "isPetucha": line.is_petucha,
                 **special_marks(line.words),
+                **decTrope(line),
             })
             for word in line.words:
                 seen[word.verse] = seen.get(word.verse, 0) + 1

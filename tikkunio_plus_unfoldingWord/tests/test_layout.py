@@ -60,6 +60,42 @@ def test_breaks_and_marks_belong_to_the_word_before():
             ('ג', None, True, False), ('ד', PETUCHA, False, False)]
 
 
+def test_a_legarmeh_is_remote_only_if_a_line_or_title_ends_after_the_first_word():
+    def remote(*text):
+        return [ word.remote_legarmeh for word in read_verse((1, 1, 1), list(text)) ]
+    title = 'אין פרשה לאחר הכותרת'
+    assert remote('אב', t('מ:מקף אפור'), 'ג', LEGARMEH, t('ר3'), 'ד') == \
+           [False, True, False]
+    assert remote('א', LEGARMEH, t('נוסח', t('ר1'), 'ב'), 'ג') == [True, False]
+    assert remote(t('נוסח', ['א', LEGARMEH], title), ' ב') == [True, False]
+    assert remote(t('נוסח', ['א', LEGARMEH], 'ב'), ' ג') == [False, False]
+    assert remote('א', LEGARMEH, t('ר0'), 'ב') == [False, False]
+    assert remote('א', PASEQ, t('ר1'), 'ב') == [False, False]
+    assert remote('א ב', LEGARMEH, t('ר1'), 'ג') == [False, False, False]
+
+
+def test_each_of_two_decTropes_is_kept():
+    [a, b, c] = read_verse((1, 1, 1), [
+        t('מ:כפול', **{ 'כפול': ['אַ֣֖־', 'ב֣֖', LEGARMEH], 'א': 'אַ֖־ב֖',
+                        'ב': ['אַ֣ ב֣', LEGARMEH] }), ' ג'])
+    assert [ (word.text, word.line) for word in [a, b, c] ] == \
+           [('אַ֣֖־', False), ('ב֣֖', True), ('ג', False)]
+    assert [ (word.decTropes['lower'].text, word.decTropes['lower'].line)
+             for word in [a, b, c] ] == [('אַ֖־', False), ('ב֖', False), ('ג', False)]
+    assert [ (word.decTropes['upper'].text, word.decTropes['upper'].line)
+             for word in [a, b, c] ] == [('אַ֣', False), ('ב֣', True), ('ג', False)]
+
+
+def test_a_dehi_or_tsinnor_is_repeated_on_the_stressed_syllable():
+    assert notation(t('מ:דחי', 'שָׁ֭מֶיךָ', 'שָׁ֭מֶ֭יךָ')) == 'שָׁ֭מֶ֭יךָ'
+    assert notation(t('מ:צינור', 'בָטַחְתִּי֮', 'בָטַ֮חְתִּי֮')) == 'בָטַ֮חְתִּי֮'
+
+
+def test_an_early_silluq_is_noted():
+    [a, b] = read_verse((1, 1, 1), ['א ', t('מ:סילוק לפני געיה', 'מֶֽנְהֽוּ', 'מֽנהו'), '׃'])
+    assert (a.early_silluq, b.early_silluq, b.text) == (False, True, 'מֶֽנְהֽוּ׃')
+
+
 def test_an_implied_maqaf_is_still_a_maqaf():
     words = read_verse((1, 1, 1), ['אב', t('מ:מקף אפור'), 'גד־הו'])
     assert [ (word.text, word.implied_maqaf) for word in words ] == \

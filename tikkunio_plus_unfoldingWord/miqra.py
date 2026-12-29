@@ -30,6 +30,11 @@ BIG, SMALL, RAISED = 'big', 'small', 'raised'
 SETUMA_CHAR, PETUCHA_CHAR, IMPLIED_CHAR = '\ue000', '\ue001', '\ue002'
 LETTER_CHARS = { '\ue003': BIG, '\ue004': SMALL, '\ue005': RAISED }
 ROW_END_CHAR = '\ue006'
+# For the end of a line of a psalm, and of its superscription, if MAM has a note
+# saying that no gap comes after it
+LINE_END_CHAR, TITLE_END_CHAR = '\ue007', '\ue008'
+# Put after a word whose silluq is before another meteg, as opposed to after it
+EARLY_SILLUQ_CHAR = '\ue009'
 LETTER = f'[{"".join(LETTER_CHARS)}]'
 
 # Marks to leave out: one MAM adds to some shevas, which our fonts don't have, and
@@ -43,6 +48,22 @@ UNSHOWN = '\ufb1e|\u034f(?=[\u05b4\u05b0])'
 LEGARMEH, PASEQ = '׀', '׀׀'
 
 
+# In Psalms, Proverbs, and Job, a legarmeh usually marks a small division, but on
+# the first word of a verse it can stand in for an oleh veyored, which can't go
+# there, and so mark the main one (Wickes, p. 34, see `accents.ts`). These are the
+# ones MAM ends a line after, or notes are the end of a superscription. In the
+# note, this word is `כותרת`.
+REMOTE_LEGARMEH = re.compile(
+    rf'\S+ {LEGARMEH} \s*[{ROW_END_CHAR}{LINE_END_CHAR}{TITLE_END_CHAR}]')
+
+
+# Text with two sets of accents, i.e. both versions of the Decalogue and Genesis
+# 35:22, which MAM gives with both at once, and with each by itself: the lower
+# (טעם תחתון) and the upper (טעם עליון)
+BOTH, LOWER, UPPER = 'כפול', 'א', 'ב'
+DEC_TROPES = { 'lower': LOWER, 'upper': UPPER }
+
+
 @dataclass
 class Word:
     text: str
@@ -52,6 +73,11 @@ class Word:
     # paseq as opposed to part of a legarmeh
     line: bool = False
     paseq: bool = False
+    # Whether that line is part of a legarmeh standing in for an oleh veyored
+    # (see `REMOTE_LEGARMEH`)
+    remote_legarmeh: bool = False
+    # Whether the first of its two metegs is the silluq, instead of the last
+    early_silluq: bool = False
     # Whether the maqaf at its end is only implied by the manuscripts
     implied_maqaf: bool = False
     # Whether a nun hafucha comes before it
@@ -59,6 +85,9 @@ class Word:
     # Its special letters, as the index of the consonant, and `BIG`, `SMALL`, or
     # `RAISED`
     letters: list[tuple[int, str]] = field(default_factory=list)
+    # If it has two sets of accents, the word with only each, by the keys of
+    # `DEC_TROPES`
+    decTropes: dict[str, 'Word'] = field(default_factory=dict)
     # The break after it: `SETUMA`, `PETUCHA`, or `None`
     gap: str | None = None
     # Whether MAM ends a row of a song after it. In Psalms, Proverbs, and Job, this
@@ -100,7 +129,7 @@ def pair_up(ketiv, kri):
 # versions of the text has to choose one of them.
 TEMPLATES = {
     # A word which has a note on its text
-    'נוסח': lambda p: p['1'],
+    'נוסח': lambda p: p['1'] + (TITLE_END_CHAR if p.is_title_note() else ''),
     'מ:הערה-2': lambda p: p['1'],
 
     # Breaks, including ones which aren't setumot but are written like one, e.g.
@@ -115,7 +144,9 @@ TEMPLATES = {
     'מ:רווח לספר בתהלים בפסוק הראשון': lambda p: PETUCHA_CHAR,
     # The divisions of the lines of Psalms, Proverbs, and Job, which we don't
     # lay out as poetry. The last two also end the rows of some songs elsewhere.
-    **{ f'ר{n}': lambda p: ' ' for n in range(3) },
+    'ר0': lambda p: ' ',
+    'ר1': lambda p: LINE_END_CHAR,
+    'ר2': lambda p: LINE_END_CHAR,
     'ר3': lambda p: ROW_END_CHAR,
     'ר4': lambda p: ROW_END_CHAR,
     # Where there is no break, or only one between books
@@ -153,43 +184,62 @@ TEMPLATES = {
     # tradition
     'מ:קמץ': lambda p: p['ד'],
     # An accent which isn't on the stressed syllable, where the second parameter
-    # repeats it there
-    'מ:דחי': lambda p: p['1'],
-    'מ:צינור': lambda p: p['1'],
-    'מ:סילוק לפני געיה': lambda p: p['1'],
-    # Text with two sets of accents, i.e. the Decalogue and Genesis 35:22, where
-    # this has both sets at once
-    'מ:כפול': lambda p: p['כפול'],
+    # repeats it there, as in the other 21 books MAM itself does for accents like
+    # these (e.g. a pashta)
+    'מ:דחי': lambda p: p['2'],
+    'מ:צינור': lambda p: p['2'],
+    'מ:סילוק לפני געיה': lambda p: p['1'] + EARLY_SILLUQ_CHAR,
+    'מ:כפול': lambda p: p[p.decTrope],
 }
 
 
 class Params:
     """The parameters of a template in our notation. Each is only converted when
     it's used, since many aren't text, e.g. those which are notes."""
-    def __init__(self, params):
+    def __init__(self, params, decTrope):
         self.params = params
+        self.decTrope = decTrope
 
     def __getitem__(self, name):
-        return notation(self.params[name])
+        return notation(self.params[name], self.decTrope)
+
+    def is_title_note(self):
+        """Whether this is a note that no gap comes after a superscription"""
+        note = self.params.get('2')
+        return isinstance(note, str) and note.startswith('אין') and 'הכותרת' in note
 
 
-def notation(node):
-    """Some of MAM in tikkun.io's notation, along with the stand-ins above"""
+def notation(node, decTrope=BOTH):
+    """Some of MAM in tikkun.io's notation, along with the stand-ins above, where
+    any text with two sets of accents has those given by `decTrope`"""
     if isinstance(node, str):
         return re.sub(UNSHOWN, '', node)
     if isinstance(node, list):
-        return ''.join(map(notation, node))
+        return ''.join(notation(child, decTrope) for child in node)
     name = node['tmpl_name']
     if name not in TEMPLATES:
         raise Exception(f'unhandled template {name!r}')
-    return TEMPLATES[name](Params(node.get('tmpl_params', {})))
+    return TEMPLATES[name](Params(node.get('tmpl_params', {}), decTrope))
 
 
 def read_verse(verse, node):
+    words = read_words(verse, node, BOTH)
+    if notation(node, LOWER) == notation(node, UPPER):
+        return words
+    for name, decTrope in DEC_TROPES.items():
+        for word, only in zip(words, read_words(verse, node, decTrope),
+                              strict=True):
+            word.decTropes[name] = only
+    return words
+
+
+def read_words(verse, node, decTrope):
     # In Numbers there's also a gap between a nun hafucha and its verse, but as it
     # isn't a word of its own to us, there is nowhere to put one
     verse_text = re.sub(rf'(?<=׆)\s*{SETUMA_CHAR}|{SETUMA_CHAR}\s*(?=׆\s*$)', ' ',
-                        notation(node))
+                        notation(node, decTrope))
+    has_remote_legarmeh = REMOTE_LEGARMEH.match(verse_text) is not None
+    verse_text = re.sub(f'[{LINE_END_CHAR}{TITLE_END_CHAR}]', ' ', verse_text)
     words = []
     breaks = f'([{SETUMA_CHAR}{PETUCHA_CHAR}{ROW_END_CHAR}])'
     for i, part in enumerate(re.split(breaks, verse_text)):
@@ -211,10 +261,14 @@ def read_verse(verse, node):
                               re.sub(r'#\[.*', '', text))
             letters = [ (m.start() - i, LETTER_CHARS[m[0]])
                         for i, m in enumerate(re.finditer(LETTER, in_ketiv)) ]
-            text = re.sub(f'{LETTER}|{IMPLIED_CHAR}', '', text)
+            early_silluq = EARLY_SILLUQ_CHAR in text
+            text = re.sub(f'{LETTER}|{IMPLIED_CHAR}|{EARLY_SILLUQ_CHAR}', '', text)
             words.append(Word(text.replace(PASEQ, LEGARMEH), verse,
                               line=LEGARMEH in after, paseq=PASEQ in after,
+                              early_silluq=early_silluq,
                               nun='׆' in before, letters=letters))
+    if has_remote_legarmeh:
+        next(word for word in words if word.line).remote_legarmeh = True
     return words
 
 
@@ -277,7 +331,8 @@ def read_book(number, title):
     for chapter, verses in load_chapters(title).items():
         for verse, (separator, _, text) in verses.items():
             # What separates this verse from the last, where `__` is a space
-            between = notation(separator).replace('__', ' ').strip()
+            between = re.sub(f'__|{LINE_END_CHAR}', ' ',
+                             notation(separator)).strip()
             if between not in ['', SETUMA_CHAR, PETUCHA_CHAR, ROW_END_CHAR]:
                 raise Exception(f'{title} {chapter}:{verse} comes after '
                                 f'{separator!r}')

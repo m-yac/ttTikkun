@@ -198,19 +198,27 @@ These are from all 4,465 verses with poetic accents, i.e. without Job 1:1–3:1 
 - To decide: where the odd stich of three goes. Suggested: last, on a row of its own, so
   that every verse starts in the first column.
 
-### Problems in `accents.ts`
+### Accents in `accents.ts`
 
-- U+0596 is a conjunctive accent in these books, but is always read as `TIPEHA`, a near
-  disjunctive. This adds 1,106 false phrase breaks, in 1,102 verses.
-  - Wickes's [treatise](https://archive.org/details/treatiseonacpoet00wickuoft) on the
-    accents of these books lists it among the conjunctives, as "Tarcha". But tarha is also
-    another name for the usual tipeha, so to avoid confusion, call it something like
-    `TARHA_POETIC` in the code.
-- 9 paseqs are read as part of a legarmeh, since `accents.ts` isn't told which is which,
-  though `specialMarks` in the data does say.
-- The transliterate page never sets `poetic`, so always uses the prose accents.
-- Debatable: `MAHAPAKH_LEGARMEH` and `AZLA_LEGARMEH` are remote, but only 16 of 581 have
-  one of `ר1`–`ר3` after them, so near may be a better fit.
+The page numbers are those of Wickes's
+[treatise](https://archive.org/details/treatiseonacpoet00wickuoft) on the accents of
+these books.
+
+- U+0596 is a conjunctive accent in these books (pp. 12, 19–20), so is read as
+  `TARHA_POETIC`, and not as `TIPEHA`. This removed 1,106 false phrase breaks, in 1,102
+  verses.
+- Paseqs are told apart from legarmehs using `specialMarks`. This fixed 9 verses in these
+  books, and Isaiah 42:5.
+- `MAHAPAKH_LEGARMEH` and `AZLA_LEGARMEH` are near, since they mark the smallest division
+  of a greater accent's clause (p. 91).
+  - The exception is where an azla legarmeh on a verse's first word stands in for an oleh
+    veyored, which can't go there (p. 34). Our text has 18 of these: Psalms 45:13, and the
+    first verses of Psalms 26, 27, 35, 37, 72, 103, 106, 111–113, 135, 138, 144, and
+    147–150. These are read as `AZLA_LEGARMEH_REMOTE`, using `specialMarks`.
+  - `miqra.py` finds these 18 from MAM: in 13 a line ends after the legarmeh (`ר1` or
+    `ר3`), and in the other 5 a note says there's no gap after the superscription.
+  - MAM agrees: only 16 of 581 legarmehs have one of `ר1`–`ר3` after them, and 13 of those
+    are among these 18. The others are Proverbs 3:28 and Job 32:2 and 37:12.
 
 ## Decisions
 

@@ -109,6 +109,11 @@ const VersesEntry = z.object({
 });
 
 /**
+ * Trope option for the decalogue 
+ */
+export type DecTrope = 'lower' | 'upper';
+
+/**
  * A line, consisting of:
  * - Text broken into columns, setuma breaks, and fragments
  * - The list of `VersesEntry`s that this line includes
@@ -116,7 +121,9 @@ const VersesEntry = z.object({
  * - Any letters with a special appearance, as the index of their word in the
  *   line and of their consonant in that word
  * - Any marks with a special attribute, namely a paseq (as opposed to a
- *   legarmeh) or an implied maqaf
+ *   legarmeh), a paseq character representing a remote legarmeh, a silluq
+ *   which comes before another meteg in its word, or an implied maqaf
+ * - For the decalogue, how to replace words with just lower or upper trope
  */
 export type LineData = z.infer<typeof LineData>;
 const LineData = z.object({
@@ -130,7 +137,13 @@ const LineData = z.object({
   })).default([]),
   specialMarks: z.array(z.object({
     word: z.int().nonnegative(),
-    type: z.enum(['paseq', 'implied-maqaf']),
+    type: z.enum(['paseq', 'remote-legarmeh', 'early-silluq',
+                  'implied-maqaf']),
+  })).default([]),
+  decTrope: z.array(z.object({
+    word: z.int().nonnegative(),
+    lower: z.string(),
+    upper: z.string(),
   })).default([]),
 });
 

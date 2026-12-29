@@ -8,6 +8,15 @@ import type { TaamimName } from 'havarotjs/utils/charMap';
 // NOTE: There are two systems of accents, one used in only in Psalms,
 // Proverbs, and the poetic sections of Job, and another used in the other 21
 // books. Except where specified, we are referring to the latter system.
+//
+// When used below, 'Wickes' refers to:
+// 'A Treatise on the Accentuation of the Three So-Called Poetical Books of the
+// Old Testament' by William Wickes (1881)
+// https://archive.org/details/treatiseonacpoet00wickuoft
+// while 'Wickes (prose)' refers to:
+// 'A Treatise on the Accentuation of the Twenty-One So-Called Prose Books of the
+// Old Testament' by William Wickes (1887)
+// https://archive.org/details/treatiseonaccent00wickuoft
 
 // Most accents are marked by taamim, but some are special combinations of
 // taamim and/or punctuation marks (see `specialAccents`)
@@ -15,15 +24,26 @@ type Accent = TaamimName | SpecialAccent;
 type SpecialAccent = 'MAQAF' | 'SOF_PASSUQ' | 'LEGARMEH'
                    // From the system only used in Psalms, Proverbs, and Job
                    | 'MAHAPAKH_LEGARMEH' | 'AZLA_LEGARMEH'
+                   | 'AZLA_LEGARMEH_REMOTE'
                    | 'SHALSHELET_GEDOLAH' | 'SHALSHELET_KETANAH'
                    | 'REVIA_MUGRASH' | 'REVIA_KATAN'
-                   | 'OLE_VEYORED';
+                   | 'OLE_VEYORED' | 'TARHA_POETIC';
+
+// A paseq character (vertical line) can either be: 
+// - Part of a legarmeh (or 'SHALSHELET' or 'SHALSHELET_GEDOLAH') accent
+// - Part of an 'AZLA_LEGARMEH_REMOTE' accent (see `specialAccents`)
+// - A paseq (i.e. not an accent)
+export type PaseqType = 'legarmeh' | 'remote-legarmeh' | 'paseq';
+// The type of each paseq character in an array of words, by its index, where
+// if an index is not given it is assumed to be a 'legarmeh'
+type PaseqTypes = ReadonlyMap<number, PaseqType>;
 
 // Note: An empty object for an `Accent` which is a `TaamimName`
 type AccentInfo = {
   readonly taam?: TaamimName;
   readonly afterTaam?: TaamimName[];
   readonly beforePunct?: string;
+  readonly beforePaseqType?: PaseqType;
   readonly beforePhrase?: Accent;
   readonly onlyPoetic?: boolean
 };
@@ -38,22 +58,35 @@ const specialAccents: { [A in SpecialAccent]: AccentInfo } = {
   'SOF_PASSUQ': {
     beforePunct: '׃'
   },
-  // A 'LEGARMEH' is a 'MUNAH' before a paseq marking as well as before a
-  // phrase ending in a 'REVIA'
+  // A 'LEGARMEH' is a 'MUNAH' before a paseq character, usually also before a
+  // phrase ending in a 'REVIA' (Wickes (prose), pp. 119-120) - so if we aren't
+  // given the type of the paseq character, we only check for a 'REVIA'
   'LEGARMEH': {
-    taam: 'MUNAH', beforePunct: '׀', beforePhrase: 'REVIA'
+    taam: 'MUNAH', beforePunct: '׀', beforePaseqType: 'legarmeh',
+    beforePhrase: 'REVIA'
   },
   // A 'MAHAPAKH_LEGARMEH', 'AZLA_LEGARMEH', or 'SHALSHELET_GEDOLAH' is a
   // 'MAHAPAKH', 'QADMA', or 'SHALSHELET', respectively, before a paseq
-  // marking - in Psalms, Proverbs, and Job only
+  // character - in Psalms, Proverbs, and Job only (Wickes, pp. 12, 18-19)
+  //
+  // An 'AZLA_LEGARMEH_REMOTE' must be marked as such by the type of its paseq
+  // character - it stands in for an 'OLE_VEYORED' on the first word of a verse,
+  // which can't exist in that position itself (Wickes, p. 34).
+  'AZLA_LEGARMEH_REMOTE': {
+    taam: 'QADMA', beforePunct: '׀', beforePaseqType: 'remote-legarmeh',
+    onlyPoetic: true
+  },
   'MAHAPAKH_LEGARMEH':  {
-    taam: 'MAHAPAKH', beforePunct: '׀', onlyPoetic: true
+    taam: 'MAHAPAKH', beforePunct: '׀', beforePaseqType: 'legarmeh',
+    onlyPoetic: true
   },
   'AZLA_LEGARMEH':      {
-    taam: 'QADMA', beforePunct: '׀', onlyPoetic: true
+    taam: 'QADMA', beforePunct: '׀', beforePaseqType: 'legarmeh',
+    onlyPoetic: true
   },
   'SHALSHELET_GEDOLAH': {
-    taam: 'SHALSHELET', beforePunct: '׀', onlyPoetic: true
+    taam: 'SHALSHELET', beforePunct: '׀', beforePaseqType: 'legarmeh',
+    onlyPoetic: true
   },
   // A 'SHALSHELET' with no following paseq is a 'SHALSHELET_KETANAH' in
   // Psalms, Proverbs, and Job only
@@ -74,6 +107,11 @@ const specialAccents: { [A in SpecialAccent]: AccentInfo } = {
   // in Psalms, Proverbs, and Job
   'OLE_VEYORED': {
     taam: 'MERKHA', afterTaam: ['OLE'], onlyPoetic: true
+  },
+  // A 'TARHA_POETIC' is a 'TIPEHA' but in Psalms, Proverbs, and Job is instead
+  // a conjunctive accent, as in Wickes (pp. 12, 19-20)
+  'TARHA_POETIC': {
+    taam: 'TIPEHA', onlyPoetic: true
   }
 };
 
@@ -116,6 +154,7 @@ const conjAccents = [
            // zarka actually represents the accent zinorit (zarqa is
            // represented by 'ZINOR', below)
   'GERESH_MUQDAM', 'OLE', 'ATNAH_HAFUKH', 'SHALSHELET_KETANAH', 'ILUY',
+  'TARHA_POETIC',
 ] as const satisfies readonly Accent[];
 
 // Disjunctive accents indicate that the word they’re on is the end of a
@@ -135,9 +174,11 @@ const nearAccents = [
   'PASHTA', 'YETIV', // always precedes a 'ZAQEF_QATAN' or 'ZAQEF_GADOL' phrase
   'TEVIR', // always precedes a 'TIPEHA' phrase
   // V (Counts)
-  'LEGARMEH', // always precedes a 'REVIA' phrase
+  'LEGARMEH', // usually precedes, or is part of a sequence of legarmeh accents
+              // preceding, a 'REVIA' phrase
   // Only used in Psalms, Proverbs, and Job
   'SHALSHELET_GEDOLAH', 'REVIA_MUGRASH', 'REVIA_KATAN', 'DEHI',
+  'MAHAPAKH_LEGARMEH', 'AZLA_LEGARMEH',
 ] as const satisfies readonly Accent[];
 
 // Remote disjunctive accents indicate that the phrase they end is also the
@@ -157,7 +198,7 @@ const remoteAccents = [
   'PAZER', 'QARNEY_PARA', 'TELISHA_GEDOLA',
   'GERESH', 'GERSHAYIM',
   // Only used in Psalms, Proverbs, and Job
-  'OLE_VEYORED', 'MAHAPAKH_LEGARMEH', 'AZLA_LEGARMEH'
+  'OLE_VEYORED', 'AZLA_LEGARMEH_REMOTE',
 ] as const satisfies readonly Accent[];
 
 // A map of each accent to its kind
@@ -230,29 +271,30 @@ function taamOf(word: Word, poetic: boolean): TaamimName | undefined {
   return taamim.length > 0 ? taamim[taamim.length - 1] : undefined;
 }
 
-// Returns true if the word at `i` either includes or is followed immediately
-// by the punctuation mark `punct`, ignoring words made up of non-Hebrew
-// characters
-function hasPunctAfter(words: readonly Word[], i: number,
-                       punct: string): boolean {
+// Returns the index of the word which is or includes the punctuation mark `punct`
+// if the word at `i` either includes it or is followed immediately by it,
+// ignoring words made up of non-Hebrew characters
+function punctAfter(words: readonly Word[], i: number,
+                    punct: string): number | undefined {
   if (words[i].text.includes(punct)) {
-    return true;
+    return i;
   }
   for (let j = i + 1; j < words.length; j++) {
     if (!words[j].isNotHebrew) {
-      return words[j].text === punct;
+      return words[j].text === punct ? j : undefined;
     }
   }
-  return false;
+  return undefined;
 }
 
 // Returns the disjunctive accent which ends the current phrase containing the
 // word at `i+1`, i.e. returns the disjunctive accent which ends the next
 // phrase if the word at `i` ends the current phrase
 function nextDisjunctiveAfter(words: readonly Word[], i: number,
-                              poetic: boolean): Accent | undefined {
+                              poetic: boolean, paseqTypes: PaseqTypes
+                             ): Accent | undefined {
   for (let j = i + 1; j < words.length; j++) {
-    const accent = accentOf(words, j, poetic);
+    const accent = accentOf(words, j, poetic, paseqTypes);
     if (isDisjunctive(kindOf(accent))) {
       return accent;
     }
@@ -298,22 +340,29 @@ function hasTaamBefore(words: readonly Word[], i: number,
 // provided directly if the caller already knows it - otherwise it is computed
 // via `nextDisjunctiveAfter`
 function accentOf(words: readonly Word[], i: number, poetic: boolean,
-                  nextDisjunctive?: Accent
+                  paseqTypes: PaseqTypes, nextDisjunctive?: Accent
                  ): Accent | undefined {
   const wordTaam = taamOf(words[i], poetic);
   // Handle each special accent
   for (const accent of Object.keys(specialAccents) as SpecialAccent[]) {
-    const { taam, afterTaam, beforePunct,
+    const { taam, afterTaam, beforePunct, beforePaseqType: beforePaseqType,
             beforePhrase, onlyPoetic } = specialAccents[accent];
     // Compute `nextDisjunctive` if we don't have it
     if (beforePhrase && !nextDisjunctive) {
-      nextDisjunctive = nextDisjunctiveAfter(words, i, poetic)
+      nextDisjunctive = nextDisjunctiveAfter(words, i, poetic, paseqTypes)
     }
+    const punct = beforePunct ? punctAfter(words, i, beforePunct) : undefined;
+    const paseqType = beforePaseqType && punct !== undefined
+                    ? paseqTypes.get(punct) : undefined;
     if ((!onlyPoetic   || poetic) &&
         (!taam         || wordTaam === taam) &&
         (!afterTaam    || hasTaamBefore(words, i, afterTaam, poetic)) &&
-        (!beforePunct  || hasPunctAfter(words, i, beforePunct)) &&
-        (!beforePhrase || nextDisjunctive === beforePhrase)) {
+        (!beforePunct  || punct !== undefined) &&
+        // If we know the type of a paseq character, then that's all we need to check, and
+        // otherwise assume it's not a remote legarmeh
+        (paseqType     ? paseqType === beforePaseqType
+                       : beforePaseqType !== 'remote-legarmeh' &&
+                         (!beforePhrase || nextDisjunctive === beforePhrase))) {
       return accent;
     }
   }
@@ -383,9 +432,10 @@ export interface Grouping {
 }
 
 // Group a given array of words, including the accents marked as `onlyPoetic`
-// only when `poetic` is set
-export function groupingOf(words: readonly Word[],
-                           poetic: boolean = false): Grouping {
+// only when `poetic` is set, and given the types of the paseq characters in
+// `words`, if they're known
+export function groupingOf(words: readonly Word[], poetic: boolean = false,
+                           paseqTypes: PaseqTypes = new Map()): Grouping {
   const accentedWords: AccentedWord[] = [];
   const groups: Group[] = [];
   const roots: number[] = [];
@@ -400,7 +450,8 @@ export function groupingOf(words: readonly Word[],
     // Otherwise, get the accent of this word
     const accent: Accent | undefined =
         mark !== undefined ? undefined
-                           : accentOf(words, i, poetic, nextDisjunctive);
+                           : accentOf(words, i, poetic, paseqTypes,
+                                      nextDisjunctive);
     // Check whether this accent is formed with a taam written after this
     // word's own (e.g. the 'OLE' of an 'OLE_VEYORED'), in which case the
     // accent is written across every word from that one to this

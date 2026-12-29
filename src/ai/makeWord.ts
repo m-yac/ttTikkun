@@ -12,19 +12,21 @@ import { countConsonants, NOT_SPECIAL, withSpecialLetters,
 /**
  * As `syllabifyAndTransliterate`, but for text which may be several words (as
  * the kri of a single ketiv word can be), with what separates each syllable
- * from the next in both the Hebrew and the transliteration
+ * from the next in both the Hebrew and the transliteration - where the text is
+ * from MAM, and `earlySilluq` is as in `SpecialText`
  */
-export function syllabifyText(text: string,
-                              translit: Transliteration): TextParts {
+export function syllabifyText(text: string, translit: Transliteration,
+                              earlySilluq = false): TextParts {
   let cache = syllabified.get(translit);
   if (cache === undefined) {
     cache = new Map();
     syllabified.set(translit, cache);
   }
-  let parts = cache.get(text);
+  const cacheKey = earlySilluq ? `${text} early` : text;
+  let parts = cache.get(cacheKey);
   if (parts === undefined) {
-    parts = syllabifyUncached(text, translit);
-    cache.set(text, parts);
+    parts = syllabifyUncached(text, translit, earlySilluq);
+    cache.set(cacheKey, parts);
   }
   return parts;
 }
@@ -35,8 +37,8 @@ type TextParts = WordParts & { heSeps: string[] };
 // often. Note that this assumes the options of `translit` won't change!
 const syllabified = new WeakMap<Transliteration, Map<string, TextParts>>();
 
-function syllabifyUncached(text: string,
-                           translit: Transliteration): TextParts {
+function syllabifyUncached(text: string, translit: Transliteration,
+                           earlySilluq: boolean): TextParts {
   let words: Word[];
   try {
     words = new HavarotjsText(text, translit.syllabificationOptions).words
@@ -51,7 +53,8 @@ function syllabifyUncached(text: string,
   const all: TextParts =
     { heSyls: [], heSeps: [], tlSyls: [], tlSeps: [], tlStressed: [] };
   words.forEach((word, i) => {
-    const parts = syllabifyAndTransliterate(word, srcWords[i].text, translit);
+    const parts = syllabifyAndTransliterate(word, srcWords[i].text, translit,
+                                            { repeatsDehi: true, earlySilluq });
     if (i > 0) {
       all.heSeps.push(srcWords[i - 1].wsAfter);
       all.tlSeps.push(' ');
