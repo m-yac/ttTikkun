@@ -13,7 +13,7 @@ from pathlib import Path
 from . import aliyot, laid_out
 from .describe_layouts import document
 from .layout import page_width
-from .NoIndentEncoder import NoIndentEncoder
+from .NoIndentEncoder import NoIndent, NoIndentEncoder
 from .scrolls import all_scrolls, other_books
 from .text import enFont, heFont, ktiv, text_width, top_level
 
@@ -193,6 +193,9 @@ def save(scroll, built, dst):
                     "standardNumLines": standard,
                     "variantNumLines": variants,
                     "pageWidth": page_width() if scroll in other_books else None,
+                    **({ "fixedWidthPages": [ NoIndent(pages) for pages in
+                                              built.fixed_widths ] }
+                       if built.fixed_widths else {}),
                     "verseLookup": built.lookup,
                     **aliyot.lookups(scroll) },
                   f, ensure_ascii=False, indent=2, cls=NoIndentEncoder)

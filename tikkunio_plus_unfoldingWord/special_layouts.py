@@ -37,6 +37,9 @@ class Passage:
     mam_rows: dict[int, list[str]] | None = field(default=None, kw_only=True)
     # Whether MAM has no special layout here at all, only running text with gaps
     not_in_mam: bool = field(default=False, kw_only=True)
+    # Whether every row differs from MAM's, in which case `differences` says how, as
+    # there would be no use in listing them all
+    all_differ: bool = field(default=False, kw_only=True)
     # How the gaps MAM has tags for relate to our rows, if they aren't the gaps within
     # our rows
     tags: str | None = field(default=None, kw_only=True)
@@ -52,6 +55,10 @@ class SpecialLayout(Passage):
     # each page by itself. If the rows start partway through the first verse, the page
     # starts with the line which has the start of that verse.
     own_page: bool = False
+    # The width of its pages in ems, if not the usual one. These can be any number of
+    # pages, with nothing else on them. The site squeezes any row wider than this to
+    # fit, so that they're all equally wide.
+    page_width: float | None = None
     # Whether a petucha before the first row leaves a whole line empty, as for a song.
     # This is not for a list which is part of the text around it. (One after any row
     # always does, as otherwise nothing would show that it's there.)
@@ -67,6 +74,9 @@ class SpecialLayout(Passage):
     gaps_at_zaqef: list[tuple[int, int, int]] = field(default_factory=list)
     # The same, but for the verses whose only tevir is treated as a gap
     gaps_at_tevir: list[tuple[int, int, int]] = field(default_factory=list)
+    # The titles at the start of verses, without niqqud, which end a row though MAM
+    # doesn't end one there
+    titles: dict[tuple[int, int, int], str] = field(default_factory=dict)
 
     def find(self, words):
         """Where this starts in the words of its scroll, and its rows"""
@@ -89,6 +99,12 @@ class SpecialLayout(Passage):
                 [i] = [ i for i, word in enumerate(words) if word.verse == verse and
                         re.search(f'[{accents}]', word.text) ]
                 words[i] = replace(words[i], gap=SETUMA)
+        for verse, title in self.titles.items():
+            i = next(i for i, word in enumerate(words) if word.verse == verse)
+            end = i + len(title.split())
+            if [ word.ktiv for word in words[i:end] ] != title.split():
+                raise Exception(f'{verse} does not start with {title!r}')
+            words[end-1] = replace(words[end-1], ends_stich=True, ends_row=True)
         return start, self.rows(words)
 
 
@@ -279,6 +295,98 @@ def halves_of_verses(words):
     return rows
 
 
+# A triplet is a couplet and a stich on a line of its own, which is either the first or the
+# last. These are how `choose_triplets` says which.
+FIRST_ALONE, LAST_ALONE = 'first alone', 'last alone'
+
+# The width of the gap between two columns, i.e. the `--column-gap` of `main.css`, in ems
+COLUMN_GAP = 2
+
+# The widest the couplet of a triplet can be, in ems, if there's a choice. As a page is
+# `POETIC_PAGE_WIDTH`, this leaves a clear gap between its two columns.
+MAX_COUPLET_WIDTH = 23
+
+# How much narrower the couplet has to be, in ems, for the first stich to be the one alone
+# where nothing else decides it
+MUCH_NARROWER = 2
+
+# How many verses apart two triplets can be to be given the same layout if possible
+CLOSE_VERSES = 3
+
+
+def triplet_rows(triplet, choice):
+    """The first stich of a triplet at the start of a line, then the others as a couplet, or
+    the first two as a couplet, then the last at the end of a line"""
+    first, second, third = triplet
+    if choice == FIRST_ALONE:
+        return [[[first]], [[second], [third]]]
+    # An empty fragment pushes what's after it to the end of the line
+    return [[[first], [second]], [[[], third]]]
+
+
+def triplet_choices(triplet):
+    """Each acceptable choice for a triplet, along with whether it's the better one"""
+    first, second, third = map(column_width, triplet)
+    widths = { LAST_ALONE: first + COLUMN_GAP + second,
+               FIRST_ALONE: second + COLUMN_GAP + third }
+    better = FIRST_ALONE if widths[LAST_ALONE] - widths[FIRST_ALONE] >= MUCH_NARROWER \
+             else LAST_ALONE
+    acceptable = [ choice for choice, width in widths.items()
+                   if width <= MAX_COUPLET_WIDTH ]
+    return { choice: choice == better
+             for choice in acceptable or [min(widths, key=widths.get)] }
+
+
+def are_close(triplet, other):
+    (book, chapter, verse), (*other_chapter, other_verse) = triplet[0][0].verse, other[0][0].verse
+    return [book, chapter] == other_chapter and abs(verse - other_verse) <= CLOSE_VERSES
+
+
+def choose_triplets(triplets):
+    """Which stich of each triplet is alone. Of every way to make only acceptable choices,
+    this is the one where the fewest triplets differ from one close before them, and then
+    the one with the most of the better choices."""
+    # The best way to end in each choice, as ((how many differ, how many are worse), choices)
+    best = { None: ((0, 0), []) }
+    for i, triplet in enumerate(triplets):
+        close = i > 0 and are_close(triplets[i-1], triplet)
+        best = { choice: min(((differ + (close and choice != last), worse + (not is_better)),
+                              [*choices, choice])
+                             for last, ((differ, worse), choices) in best.items())
+                 for choice, is_better in triplet_choices(triplet).items() }
+    return min(best.values())[1]
+
+
+def couplets_and_triplets(words):
+    """Rows for Psalms, Proverbs, and Job, where each verse starts a new row. Each line
+    MAM has is a stich, and every two of these are a row of two columns. If this would
+    leave one over, the last three are instead a triplet, as in `triplet_rows`.
+
+    This starts again after each of MAM's lines which the next isn't indented from, which
+    keeps a psalm's title apart from what follows it. A stich by itself has its own row."""
+    # Every couplet, triplet, or stich by itself, as a list of its stichs
+    groups = []
+    for _, verse in groupby(words, key=lambda word: word.verse):
+        runs = [[[]]]
+        for word in verse:
+            last = runs[-1][-1]
+            if last and last[-1].ends_row:
+                runs.append([[]])
+            elif last and last[-1].ends_stich:
+                runs[-1].append([])
+            runs[-1][-1].append(word)
+        for run in runs:
+            in_pairs = len(run) - 3 if len(run) % 2 == 1 and len(run) > 1 else len(run)
+            groups += [ run[i:i+2] for i in range(0, in_pairs, 2) ]
+            if in_pairs < len(run):
+                groups.append(run[in_pairs:])
+
+    choices = iter(choose_triplets([ group for group in groups if len(group) == 3 ]))
+    return [ row for group in groups
+             for row in (triplet_rows(group, next(choices)) if len(group) == 3 else
+                         [[ [stich] for stich in group ]]) ]
+
+
 def last_word_apart(words):
     """The rows of `two_columns`, but with the last word of each column pushed to its
     end. If the columns are equally wide, these words then line up from row to row."""
@@ -327,8 +435,56 @@ def brick(words):
 #  Passages
 # ==========
 
+# Many rows of Psalms, Proverbs, and Job are wider than a page of the Torah, but very few
+# are wider than this
+POETIC_PAGE_WIDTH = 26
+
+
+def poetic(first, last, **kwargs):
+    """The layout of all of the poetry of Psalms, Proverbs, or Job. What this says about
+    each is the same, so that `SPECIAL_LAYOUTS.md` has a single entry for all three."""
+    return SpecialLayout(
+        first, last, '',
+        'Two columns (not justified) for each couplet, where the odd stich of a triplet is on a line of its own, at the start if it comes before the couplet and at the end if it comes after, and each verse starts a new row',
+        couplets_and_triplets, page_width=POETIC_PAGE_WIDTH, all_differ=True,
+        differences='MAM\'s main layout has only one column, with a new line for each stich, some of them indented. Ours has the same stichs, but pairs them up, and is not from any codex.',
+        tags='MAM has tags for all of the divisions between stichs, which are the same as ours. It also has tags for extra divisions in verses with an odd number of stichs, which its main layout shows as only a space, as does ours.',
+        row_ends='We pair up the stichs of each verse in order, but start again wherever MAM has a new line with no indent, as after the title of a psalm. If there is an odd number, the last three are a couplet and a stich on a line of its own, which is either the first or the third. This is whichever leaves a couplet which is not too wide, or if both do, whichever matches any other triplets nearby. '
+                 f'In Psalms, we also start again after the titles of the {len(TITLES)} psalms where MAM has the title on the same line as what follows it, or has that line indented.',
+        **kwargs)
+
+
+# The titles of psalms which share a verse with the start of the psalm, where MAM doesn't
+# have a new line with no indent after them, as it does after every other such title
+TITLES = {
+    15: 'מזמור לדוד',
+    23: 'מזמור לדוד',
+    25: 'לדוד',
+    26: 'לדוד',
+    27: 'לדוד',
+    28: 'לדוד',
+    29: 'מזמור לדוד',
+    32: 'לדוד משכיל',
+    35: 'לדוד',
+    37: 'לדוד',
+    66: 'למנצח שיר מזמור',
+    72: 'לשלמה',
+    87: 'לבני קרח מזמור שיר',
+    98: 'מזמור',
+    100: 'מזמור לתודה',
+    101: 'לדוד מזמור',
+    103: 'לדוד',
+    138: 'לדוד',
+    144: 'לדוד',
+}
+
 # In order, for each scroll which has any
 special_layouts = {
+    'psalms': [poetic((1, 1, 1), (1, 150, 6),
+                      titles={ (1, psalm, 1): title for psalm, title in TITLES.items() })],
+    'proverbs': [poetic((1, 1, 1), (1, 31, 31))],
+    # All but the prose at its start and end
+    'job': [poetic((1, 3, 2), (1, 42, 6))],
     'ecclesiastes': [
         # "A time to be born...", as in the Aleppo Codex, where the last row ends
         # with the first word of 3:9

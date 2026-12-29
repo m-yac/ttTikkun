@@ -499,6 +499,8 @@ const HolidayHaftarahLookup =
  * - Which pages have a different number of lines
  * - How wide its pages were laid out to be (in em) or `null` if this needs to be
  * calculated
+ * - Any runs of pages which instead all have some fixed width (in em), where any
+ * wider line is squeezed to fit
  * - A mapping from verses to their lines on pages
  * - A mapping from aliyot of parashiyot to their readings
  * - A mapping of triennial pattern names to their patterns
@@ -513,6 +515,11 @@ const BookData = z.object({
   standardNumLines: z.int().positive(),
   variantNumLines: z.record(z.int().positive(), z.int()),
   pageWidth: z.number().positive().nullable(),
+  fixedWidthPages: z.array(z.object({
+    first: z.int().positive(),
+    last: z.int().positive(),
+    width: z.number().positive(),
+  })).default([]),
   verseLookup: VerseLookup,
   aliyahLookup: AliyahLookup,
   patterns: Patterns,
@@ -614,6 +621,15 @@ export async function loadBooks(): Promise<Record<Book, BookData>> {
  */
 export function numLines(data: BookData, index: number): number {
   return data.variantNumLines[index] ?? data.standardNumLines;
+}
+
+/**
+ * The fixed width of the given page in em (where pages are numbered from 1), or
+ * `null` if it doesn't have one
+ */
+export function fixedPageWidth(data: BookData, index: number): number | null {
+  return data.fixedWidthPages.find(({ first, last }) =>
+    first <= index && index <= last)?.width ?? null;
 }
 
 const loadedPages = new Map<string, Promise<PageData>>();

@@ -409,6 +409,9 @@ def test_every_word_of_mam_is_laid_out_once_in_order(built, scroll):
 @pytest.mark.parametrize('scroll', other_books)
 def test_no_line_is_wider_than_the_page(built, scroll):
     assert book_data(scroll)["pageWidth"] == page_width()
+    fixed = { page: pages["width"] for pages in book_data(scroll).get("fixedWidthPages", [])
+              for page in range(pages["first"], pages["last"] + 1) }
+    squeezed = 0
     for page, lines in enumerate(pages(scroll), 1):
         for line_num, line in enumerate(lines):
             special = special_layout_of(scroll, line)
@@ -422,7 +425,13 @@ def test_no_line_is_wider_than_the_page(built, scroll):
             # Between two columns is the `--column-gap` of `main.css`, 2em here
             width = sum(text_width(heFont, ktiv(text).strip(), heFont)
                         for text in texts) + 2 * (len(texts) - 1)
-            assert width <= page_width() + 1e-6, (page, line_num)
+            if page in fixed and len(texts) == 2 and width > fixed[page]:
+                # The site squeezes these to fit, but none should need it by much
+                assert width < 31, (page, line_num)
+                squeezed += 1
+                continue
+            assert width <= fixed.get(page, page_width()) + 1e-6, (page, line_num)
+    assert squeezed <= 40
 
 
 @pytest.mark.parametrize('scroll', scrolls)

@@ -182,22 +182,23 @@ def own_lines(words, specials=()):
     for special in specials:
         start, rows = special.find(words)
         lines += text_lines(words[at:start], before_special=True)
-        if special.own_page:
+        if special.own_page or special.page_width:
             first = len(lines)
             while first > 0 and any(word.verse == special.first
                                     for word in lines[first-1].words):
                 first -= 1
-            page_starts[first] = True
+            page_starts[first] = special.own_page
         if special.space_before and start > 0 and words[start-1].gap == PETUCHA:
             lines.append(empty_line())
         at = start
         for row in rows:
-            line = Line(row, False)
+            # With nothing to push to the end of the line, the rest of it is empty
+            line = Line(row, sum(map(len, row)) == 1)
             lines.append(line)
             at += len(line.words)
             if line.words[-1].gap == PETUCHA:
                 lines.append(empty_line())
-        if special.own_page:
+        if special.own_page or special.page_width:
             page_starts[len(lines)] = False
     lines += text_lines(words[at:])
 
@@ -216,6 +217,20 @@ def own_lines(words, specials=()):
                 pages.append([])
             pages[-1].append(line)
     return pages
+
+
+def fixed_width_pages(pages, specials=()):
+    """The first and last page, and the width, of each `SpecialLayout` with a
+    `page_width`, given the pages from `own_lines`"""
+    found = []
+    for special in specials:
+        if special.page_width:
+            inside = [ i for i, page in enumerate(pages, 1)
+                       if any(special.first <= word.verse <= special.last
+                              for line in page for word in line.words) ]
+            found.append({ "first": inside[0], "last": inside[-1],
+                           "width": special.page_width })
+    return found
 
 
 def part_of(words, starts_fragment):

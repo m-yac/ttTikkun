@@ -3,8 +3,8 @@
 // ============================================================
 
 import { readCookie, writeCookie } from "./cookies";
-import { loadPage, numLines, type Book, type BookData, type LineVersesRef,
-         type VerseRange, type VerseRef } from "../data";
+import { fixedPageWidth, loadPage, numLines, type Book, type BookData,
+         type LineVersesRef, type VerseRange, type VerseRef } from "../data";
 import { pageTypes, TikkunPage, type PageType } from "../page";
 import { Transliteration } from "../transliteration";
 
@@ -501,7 +501,8 @@ export class TikkunBook {
     // `goTo` and `fill` can both be waiting on the same page
     if (slot.page !== null) { return slot.page; }
     const page = new TikkunPage(pageData, this.translit,
-                                this.shown.pageWidth);
+                                this.shown.pageWidth,
+                                fixedPageWidth(this.shown, slot.pageIndex));
     page.aliyah = this.aliyah;
 
     this.changeHeightOf(slot, () => {

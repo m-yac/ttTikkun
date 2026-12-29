@@ -1,19 +1,24 @@
 """Reading, matching, and laying out the words of MAM."""
 
+from dataclasses import replace
+import re
+
 import pytest
 
 from tikkunio_plus_unfoldingWord.describe_layouts import (
     ENTIRELY, SAME, SOMEWHAT, differences, document, highlighted)
-from tikkunio_plus_unfoldingWord.layout import (GAP, LINES_PER_PAGE, SPACE,
+from tikkunio_plus_unfoldingWord.layout import (GAP, LINES_PER_PAGE, SPACE, fixed_width_pages,
                                                 break_lines, own_lines, page_width,
                                                 word_width)
 from tikkunio_plus_unfoldingWord.match_words import match
 from tikkunio_plus_unfoldingWord.miqra import (PETUCHA, SETUMA, Word, notation,
                                                read_book, read_verse)
 from tikkunio_plus_unfoldingWord.special_layouts import (
-    MAX_COLUMN_WIDTH, brick, column_width, divide_column, halves_of_verses,
+    FIRST_ALONE, LAST_ALONE, MAX_COLUMN_WIDTH, MAX_COUPLET_WIDTH, brick,
+    choose_triplets, triplet_rows, column_width, divide_column, halves_of_verses,
     last_word_apart,
-    name_then_rest, number_after_each_gap, one_word_after_each_gap, special_layouts, two_columns)
+    name_then_rest, number_after_each_gap, one_word_after_each_gap, couplets_and_triplets,
+    special_layouts, two_columns)
 
 
 def t(name, *args, **kwargs):
@@ -235,6 +240,12 @@ def test_layouts_are_described_by_how_they_differ_then_in_order():
     assert ENTIRELY not in text
 
 
+def test_layouts_described_the_same_way_are_combined():
+    text = document([(SAME, (i, 1, 1), f'### {title}\n\n{body}\n') for i, (title, body) in
+                     enumerate([('A', 'x'), ('B', 'x'), ('C', 'x'), ('D', 'y'), ('E', 'x')])])
+    assert text.endswith('### A, B, and C\n\nx\n\n### D\n\ny\n\n### E\n\nx\n')
+
+
 def test_the_end_of_a_row_belongs_to_the_word_before():
     words = read_verse((1, 1, 1), ['א', t('ר3'), 'ב', t('ר1'), 'ג'])
     assert [ (word.text, word.ends_row) for word in words ] == \
@@ -441,6 +452,137 @@ def test_the_acrostic_of_lamentations():
     assert written[30] == ['כי לא יזנח', 'לעולם אדני']
     assert written[57] == ['רבת אדני ריבי נפשי', 'גאלת חיי']
     assert written[55] == ['קולי שמעת', 'אל תעלם אזנך לרוחתי לשועתי']
+
+
+def test_every_line_of_a_psalm_ends_a_stich():
+    words = read_verse((1, 1, 1), ['א', t('ר0'), 'ב', t('ר1'), 'ג ד', t('ר2'), 'ה',
+                                   LEGARMEH, t('ר3'), 'ו'])
+    assert [ (word.text, word.ends_stich, word.ends_row, word.line) for word in words ] == \
+           [('א', False, False, False), ('ב', True, False, False),
+            ('ג', False, False, False), ('ד', True, False, False),
+            ('ה', True, True, True), ('ו', False, False, False)]
+
+
+def test_couplets_and_triplets():
+    a, b, c, d, e, f = words = words_like(*'אבגדהו')
+    f.verse = (1, 1, 2)
+    b.ends_stich = d.ends_stich = True
+    assert couplets_and_triplets(words) == [*triplet_rows([[a, b], [c, d], [e]], LAST_ALONE), [[[f]]]]
+    # An even number are all pairs, and a triplet comes after any pairs
+    a.ends_stich = True
+    assert couplets_and_triplets(words) == [[[[a]], [[b]]], [[[c, d]], [[e]]], [[[f]]]]
+    c.ends_stich = True
+    assert couplets_and_triplets(words) == [[[[a]], [[b]]], *triplet_rows([[c], [d], [e]], LAST_ALONE), [[[f]]]]
+    # Nothing goes with a title
+    a.ends_row = True
+    assert couplets_and_triplets(words) == [[[[a]]], [[[b]], [[c]]], [[[d]], [[e]]], [[[f]]]]
+
+
+def triplet_of(verse, *lengths):
+    stichs = [ words_like(*['אבגד'] * n) for n in lengths ]
+    for stich in stichs:
+        for word in stich:
+            word.verse = (1, 1, verse)
+    return stichs
+
+
+def test_a_triplet_has_its_first_or_last_stich_alone():
+    first, second, third = triplet = triplet_of(1, 1, 1, 1)
+    assert triplet_rows(triplet, FIRST_ALONE) == [[[first]], [[second], [third]]]
+    assert triplet_rows(triplet, LAST_ALONE) == [[[first], [second]], [[[], third]]]
+
+
+def test_a_triplet_matches_those_close_to_it_if_it_can():
+    either, wide_start, wide_end = (1, 1, 1), (9, 1, 1), (1, 1, 9)
+    def chosen(*triplets):
+        return choose_triplets([ triplet_of(verse, *lengths) for verse, lengths in triplets ])
+    assert column_width(triplet_of(1, *wide_start)[0]) > MAX_COUPLET_WIDTH
+    # By itself, the last is alone unless this would be much wider, even if it'd fit
+    assert chosen((1, either)) == [LAST_ALONE]
+    assert chosen((1, (3, 1, 1))) == [FIRST_ALONE]
+    # One which can go either way matches one which can't, before or after it
+    assert chosen((1, wide_start), (2, either), (5, either)) == [FIRST_ALONE] * 3
+    assert chosen((1, either), (4, wide_start)) == [FIRST_ALONE] * 2
+    # But not if it's too far away, or if neither can change
+    assert chosen((1, wide_start), (6, either)) == [FIRST_ALONE, LAST_ALONE]
+    assert chosen((1, wide_start), (2, wide_end)) == [FIRST_ALONE, LAST_ALONE]
+    # If neither fits, the narrower one is chosen
+    assert chosen((1, (9, 9, 8))) == [FIRST_ALONE]
+    assert chosen() == []
+
+
+def poetry(title, scroll):
+    words, _ = read_book(1, title)
+    [layout] = special_layouts[scroll]
+    start, rows = layout.find(words)
+    by_verse = {}
+    for row in rows:
+        [verse] = { word.verse[1:] for column in row for part in column for word in part }
+        by_verse.setdefault(verse, []).append(
+            [ ' '.join(word.ktiv for word in part) for column in row for part in column ])
+    return words, start, rows, by_verse
+
+
+def test_the_stichs_of_psalms():
+    words, _, rows, verses = poetry('Psalms', 'psalms')
+    assert len(verses) == 2527
+    # A pair before a new line with no indent, then a pair after it
+    assert verses[1, 1] == [['אשרי האיש', 'אשר לא הלך בעצת רשעים'],
+                            ['ובדרך חטאים לא עמד', 'ובמושב לצים לא ישב']]
+    # A title which is a whole verse, one which isn't, and an odd number of stichs
+    assert verses[4, 1] == [['למנצח בנגינות מזמור לדוד']]
+    assert verses[16, 1] == [['מכתם לדוד'], ['שמרני אל', 'כי חסיתי בך']]
+    assert verses[146, 8] == [['יהוה פקח עורים', 'יהוה זקף כפופים'],
+                              ['', 'יהוה אהב צדיקים']]
+    assert verses[28, 4] == [['תן להם כפעלם וכרע מעלליהם'],
+                             ['כמעשה ידיהם תן להם', 'השב גמולם להם']]
+
+    # A row with one column isn't spread out over its line, and there's an empty line
+    # between any two psalms but 114 and 115, where MAM has no break
+    lines = [ line for page in own_lines(words, special_layouts['psalms'])
+              for line in page ]
+    assert all(line.is_petucha == (sum(map(len, line.columns)) == 1)
+               for line in lines if line.words)
+    empty = [ i for i, line in enumerate(lines) if not line.words ]
+    before_psalm = { line.words[0].verse[1] for i in empty if i + 1 < len(lines)
+                     for line in [lines[i+1]] if line.words[0].verse[2] == 1 }
+    assert set(range(2, 151)) - before_psalm == {115}
+
+
+def test_the_title_of_every_psalm_ends_a_row():
+    _, _, _, verses = poetry('Psalms', 'psalms')
+    assert verses[15, 1] == [['מזמור לדוד'], ['יהוה מי יגור באהלך', 'מי ישכן בהר קדשך']]
+    assert verses[23, 1] == [['מזמור לדוד'], ['יהוה רעי לא אחסר']]
+    assert verses[28, 1] == [['לדוד'], ['אליך יהוה אקרא', 'צורי אל תחרש ממני'],
+                             ['פן תחשה ממני', 'ונמשלתי עם יורדי בור']]
+    # The only ones which start with "of David" and more on the same row are where that's
+    # also part of the title
+    of_david = [ psalm for psalm in range(1, 151)
+                 for first in [' '.join(verses[psalm, 1][0])]
+                 if re.match('(מזמור )?לדוד ', first) and first != 'לדוד מזמור'
+                 and first != 'לדוד משכיל' ]
+    assert of_david == [3, 34, 38, 63]
+
+
+def test_a_title_has_to_be_at_the_start_of_its_verse():
+    [psalms] = special_layouts['psalms']
+    with pytest.raises(Exception, match='does not start with'):
+        replace(psalms, titles={ (1, 1, 1): 'מזמור' }).find(read_book(1, 'Psalms')[0])
+
+
+def test_job_is_only_poetry_in_the_middle():
+    words, start, rows, verses = poetry('Job', 'job')
+    assert words[start].verse == (1, 3, 2)
+    assert rows[-1][-1][0][-1].verse == (1, 42, 6)
+    # The prose before and after it is on pages of its own, which aren't as wide
+    pages = own_lines(words, special_layouts['job'])
+    [fixed] = fixed_width_pages(pages, special_layouts['job'])
+    first, last = [ { word.verse[1:] for line in pages[i-1] for word in line.words }
+                    for i in (fixed["first"], fixed["last"]) ]
+    assert min(first) == (3, 2) and max(last) == (42, 6)
+    assert 1 < fixed["first"] and fixed["last"] < len(pages)
+    assert all(len(page) <= LINES_PER_PAGE for page in pages)
+    assert verses[3, 3] == [['יאבד יום אולד בו', 'והלילה אמר הרה גבר']]
 
 
 def test_the_last_word_of_each_column_is_apart():

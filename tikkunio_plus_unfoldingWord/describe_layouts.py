@@ -111,7 +111,9 @@ def mam_differences(passage, rows):
     # The first word of each place, and how it's divided by MAM and by us
     words = [ word for row in rows for word in row.words ]
     has_row_ends = any(word.ends_row for word in words)
-    if passage.mam_rows:
+    if passage.all_differ:
+        differing = []
+    elif passage.mam_rows:
         kind = 'rows'
         differing = [ (rows[i].words[0], theirs,
                        [ written(part) for column in rows[i].columns for part in column ])
@@ -127,8 +129,10 @@ def mam_differences(passage, rows):
     else:
         differing = []
 
-    heading = ENTIRELY if passage.not_in_mam else SOMEWHAT if differing else SAME
-    opening = 'MAM has only running text with gaps here.' if passage.not_in_mam else \
+    heading = ENTIRELY if passage.not_in_mam else \
+              SOMEWHAT if differing or passage.all_differ else SAME
+    opening = None if passage.all_differ else \
+              'MAM has only running text with gaps here.' if passage.not_in_mam else \
               'None.' if not differing else \
               f'There is 1 {kind[:-1]} which is divided differently.' \
               if len(differing) == 1 else \
@@ -156,9 +160,10 @@ def describe(scroll, pages):
     sections = []
     for passage in layouts.get(scroll, []):
         rows = rows_of(passage, pages)
-        (book, chapter, first), (_, _, last) = passage.first, passage.last
+        (book, chapter, first), (_, last_chapter, last) = passage.first, passage.last
         _, title = all_books[scroll][book-1]
-        verses = f'{first}–{last}' if first != last else first
+        verses = f'{first}–{last_chapter}:{last}' if chapter != last_chapter else \
+                 f'{first}–{last}' if first != last else first
         heading, how = mam_differences(passage, rows)
         # The books in `mam_files` are in the order of the Tanakh
         place = ([*mam_files].index(title), chapter, first)
@@ -173,6 +178,22 @@ def describe(scroll, pages):
     return sections
 
 
+def combined(texts):
+    """The given sections, but with any in a row which only differ in their headings
+    combined into one, whose heading lists all of theirs"""
+    sections = []
+    for text in texts:
+        title, _, body = text.removeprefix('### ').partition('\n')
+        if sections and body and sections[-1][1] == body:
+            sections[-1][0].append(title)
+        else:
+            sections.append(([title], body, text))
+    return [ text if len(titles) == 1 else
+             f'### {", ".join(titles[:-1])}{"," if len(titles) > 2 else ""} '
+             f'and {titles[-1]}\n{body}'
+             for titles, body, text in sections ]
+
+
 def document(sections):
     intro = INTRO.format(rules=link('`special_layouts.py`', rules),
                          time=f'{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC')
@@ -180,5 +201,5 @@ def document(sections):
     for heading in HEADINGS:
         under = sorted((place, text) for h, place, text in sections if h == heading)
         if under:
-            parts += [f'## {heading}\n', *(text for _, text in under)]
+            parts += [f'## {heading}\n', *combined(text for _, text in under)]
     return '\n'.join(parts)

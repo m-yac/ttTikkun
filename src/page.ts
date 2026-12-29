@@ -336,6 +336,7 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
   readonly data: PageData;
   private readonly translit: Transliteration;
   private readonly layoutWidth: number | null;
+  private readonly fixedWidth: number | null;
   // Each type of page is only built once it's needed
   private readonly pages: Partial<Record<PageType, Page>> = {};
 
@@ -347,11 +348,12 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
   private _aliyah: VerseRange | null = null;
 
   constructor(data: PageData, translit: Transliteration,
-              layoutWidth: number | null) {
+              layoutWidth: number | null, fixedWidth: number | null) {
     super();
     this.data = data;
     this.translit = translit;
     this.layoutWidth = layoutWidth;
+    this.fixedWidth = fixedWidth;
     this.element = document.createElement('div');
     this.element.classList.add('tikkun-page');
     this.element.dataset.index = String(data.index);
@@ -377,9 +379,11 @@ export class TikkunPage extends PageElement<HTMLDivElement> {
 
   ensureNoLineWraps(): void {
     // This never changes, so only ever needs to be computed once
-    this.ketivWidth ??= Math.max(
-      this.page('ketiv').width,
-      (this.layoutWidth ?? 0) * this.page('ketiv').fontSize);
+    this.ketivWidth ??= this.fixedWidth !== null
+      ? this.fixedWidth * this.page('ketiv').fontSize
+      : Math.max(
+          this.page('ketiv').width,
+          (this.layoutWidth ?? 0) * this.page('ketiv').fontSize);
     for (const type of [this.left, this.right]) {
       // The result of calling ensureNoLineWraps never changes, so only ever
       // needs to be called once per page type

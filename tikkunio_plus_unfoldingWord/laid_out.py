@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from . import miqra
 from .describe_layouts import describe
-from .layout import Line, own_lines, write_pages
+from .layout import Line, fixed_width_pages, own_lines, write_pages
 from .match_words import match
 from .scrolls import all_books, tikkun_io_books
 from .special_layouts import special_layouts
@@ -23,6 +23,8 @@ class Built:
     translation"""
     pages: list
     lookup: dict
+    # Any pages with a width of their own, as in `fixed_width_pages`
+    fixed_widths: list
     # The entries of each verse
     ult: list
     # The ref to each word a verse translates, and the fragment holding it
@@ -97,10 +99,11 @@ def build(scroll):
                   for page in read_lines(scroll, words) ]
     else:
         lines = own_lines(words, special_layouts.get(scroll, []))
+    fixed_widths = fixed_width_pages(lines, special_layouts.get(scroll, []))
     pages, lookup, places = write_pages(lines)
     ult = [ entries for entries, _ in translated ]
     refs = { n: { i: places[i][1] for i in indices }
              for n, (_, indices) in enumerate(translated) }
     frags = { n: { i: (places[i][0], places[i][1][:3]) for i in indices }
               for n, (_, indices) in enumerate(translated) }
-    return Built(pages, lookup, ult, refs, frags, describe(scroll, lines), notes)
+    return Built(pages, lookup, fixed_widths, ult, refs, frags, describe(scroll, lines), notes)

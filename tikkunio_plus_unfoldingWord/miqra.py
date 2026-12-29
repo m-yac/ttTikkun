@@ -93,6 +93,9 @@ class Word:
     # Whether MAM ends a row of a song after it. In Psalms, Proverbs, and Job, this
     # only covers some of the places a line ends.
     ends_row: bool = False
+    # Whether a line of Psalms, Proverbs, or Job ends after it in MAM, which includes
+    # everywhere a row ends
+    ends_stich: bool = False
 
     @property
     def ktiv(self):
@@ -142,8 +145,9 @@ TEMPLATES = {
     # The first psalm of each of the books of Psalms. Unlike before nearly every
     # other psalm, no petucha is marked before these.
     'מ:רווח לספר בתהלים בפסוק הראשון': lambda p: PETUCHA_CHAR,
-    # The divisions of the lines of Psalms, Proverbs, and Job, which we don't
-    # lay out as poetry. The last two also end the rows of some songs elsewhere.
+    # The divisions of the lines of Psalms, Proverbs, and Job. The last two also end
+    # the rows of some songs elsewhere. The first is only an extra place to divide a
+    # verse with an odd number of lines, for layouts which need an even number.
     'ר0': lambda p: ' ',
     'ר1': lambda p: LINE_END_CHAR,
     'ר2': lambda p: LINE_END_CHAR,
@@ -239,12 +243,14 @@ def read_words(verse, node, decTrope):
     verse_text = re.sub(rf'(?<=׆)\s*{SETUMA_CHAR}|{SETUMA_CHAR}\s*(?=׆\s*$)', ' ',
                         notation(node, decTrope))
     has_remote_legarmeh = REMOTE_LEGARMEH.match(verse_text) is not None
-    verse_text = re.sub(f'[{LINE_END_CHAR}{TITLE_END_CHAR}]', ' ', verse_text)
+    verse_text = verse_text.replace(TITLE_END_CHAR, ' ')
     words = []
-    breaks = f'([{SETUMA_CHAR}{PETUCHA_CHAR}{ROW_END_CHAR}])'
+    stich_ends = [LINE_END_CHAR, ROW_END_CHAR]
+    breaks = f'([{SETUMA_CHAR}{PETUCHA_CHAR}{"".join(stich_ends)}])'
     for i, part in enumerate(re.split(breaks, verse_text)):
-        if part == ROW_END_CHAR:
-            words[-1].ends_row = True
+        if part in stich_ends:
+            words[-1].ends_stich = True
+            words[-1].ends_row = part == ROW_END_CHAR
             continue
         if i % 2 == 1:
             words[-1].gap = SETUMA if part == SETUMA_CHAR else PETUCHA
@@ -337,7 +343,7 @@ def read_book(number, title):
                 raise Exception(f'{title} {chapter}:{verse} comes after '
                                 f'{separator!r}')
             if between == ROW_END_CHAR:
-                words[-1].ends_row = True
+                words[-1].ends_row = words[-1].ends_stich = True
             elif between and words:
                 words[-1].gap = SETUMA if between == SETUMA_CHAR else PETUCHA
             for c, v, in_verse in renumber(title, chapter, verse,

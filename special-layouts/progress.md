@@ -16,7 +16,7 @@ HTML and wikitext, next to itself.
 | **II Samuel 22, David's song** | 2 columns in all 47 rows, *not* a brick (ours has 57) | `special_layouts.py` | [p. 31](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=31), [p. 32](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim3b-Samuel2.pdf?page=32) | [182a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_182a.jpg), [182b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_182b.jpg) | [p. 35](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-08-Samuel.pdf?page=35), [p. 36](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-08-Samuel.pdf?page=36) | **done** |
 | **Joshua 12:9–24, the kings** | 4 columns (`מלך X`, `אחד`, twice), as 2 columns with a gap in each | `special_layouts.py` | [p. 15](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes2-Neviim1-Joshua.pdf?page=15) | [128b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_128b.jpg) | [p. 9](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-06-Joshua.pdf?page=9) | **done** |
 | **Judges 5, Deborah's song** | brick, 58 rows | `special_layouts.py` | [p. 46](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=46), [p. 47](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=47), [p. 48](https://commons.wikimedia.org/wiki/File:1_Aleppo_Codex_FULL_high-resolution.pdf?page=48) | [138b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_138b.jpg), [139a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_139a.jpg), [139b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_139b.jpg) | [p. 4](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-07-Judges.pdf?page=4) | **done** |
-| Psalms, Proverbs, most of Job | a new line for each clause, some indented, *not* 2 columns | `layout.py` | Psalms 1: [p. 1](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim2-Psalms.pdf?page=1); Proverbs 1: [p. 24](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim3-Job-Proverbs-Ruth-Song.pdf?page=24), [p. 26](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim3-Job-Proverbs-Ruth-Song.pdf?page=26); Job 3: [p. 2](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim3-Job-Proverbs-Ruth-Song.pdf?page=2), [p. 3](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim3-Job-Proverbs-Ruth-Song.pdf?page=3) | Psalms 1: [366a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_366a.jpg); Proverbs 1: [409b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_409b.jpg), [410a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_410a.jpg); Job 3: [397b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_397b.jpg), [398a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_398a.jpg) | Psalms 1: [p. 1](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-15-Psalms.pdf?page=1); Proverbs 1: [p. 1](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-17-Proverbs.pdf?page=1); Job 3: [p. 2](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-16-Job.pdf?page=2) (from about 3:9) | to do; plan is 2 jagged columns from MAM's tags, see below |
+| Psalms, Proverbs, most of Job | a new line for each clause, some indented, *not* 2 columns | `special_layouts.py`, as 2 columns | Psalms 1: [p. 1](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim2-Psalms.pdf?page=1); Proverbs 1: [p. 24](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim3-Job-Proverbs-Ruth-Song.pdf?page=24), [p. 26](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim3-Job-Proverbs-Ruth-Song.pdf?page=26); Job 3: [p. 2](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim3-Job-Proverbs-Ruth-Song.pdf?page=2), [p. 3](https://commons.wikimedia.org/wiki/File:Aleppo-HighRes3-Ketuvim3-Job-Proverbs-Ruth-Song.pdf?page=3) | Psalms 1: [366a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_366a.jpg); Proverbs 1: [409b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_409b.jpg), [410a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_410a.jpg); Job 3: [397b](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_397b.jpg), [398a](https://commons.wikimedia.org/wiki/File:Leningrad_Codex_Folio_398a.jpg) | Psalms 1: [p. 1](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-15-Psalms.pdf?page=1); Proverbs 1: [p. 1](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-17-Proverbs.pdf?page=1); Job 3: [p. 2](https://commons.wikimedia.org/wiki/File:Tanakh-Sassoon1053-16-Job.pdf?page=2) (from about 3:9) | implemented as 2 jagged columns from MAM's tags, to be approved, see below |
 
 The links are to scans of the codices on Wikimedia Commons, as explained in the next
 section. Aleppo's Judges 5 is linked in the scan of the whole codex, since the
@@ -136,6 +136,7 @@ Rules so far:
   accent, or at a gap within it (as from `gaps_at_tevir`).
 - `two_columns`: for I Chronicles 16.
 - `last_word_apart`: for Joshua 12.
+- `couplets_and_triplets`: for Psalms, Proverbs, and Job.
 - `brick`: for Judges 5.
 - `narrow_columns`: for II Samuel 22. This takes the columns of `two_columns`, divides
   any wider than `MAX_COLUMN_WIDTH` at its first accent in `remoteAccents` (or the one
@@ -194,7 +195,8 @@ Rules so far:
 ## Findings for Psalms, Proverbs, and Job
 
 These are from all 4,465 verses with poetic accents, i.e. without Job 1:1–3:1 and
-42:7–17. Nothing here has been implemented yet.
+42:7–17. The layout below is implemented, as `couplets_and_triplets`, but its look is still to
+be approved.
 
 ### Tags
 
@@ -206,21 +208,41 @@ These are from all 4,465 verses with poetic accents, i.e. without Job 1:1–3:1 
 - MAM has a tag after all 423 oleh veyoreds and 4,211 of 4,216 etnahtas. Below those,
   its choices can't be worked out from the accents: e.g. it has one after 522 of 802
   revias, and 18 after conjunctive accents. So follow the tags, not the accents.
-- `miqra.py` reads `ר0` as a space. It reads `ר1` and `ר2` as `LINE_END_CHAR`, but only
-  uses this to find remote legarmehs, then makes it a space too. Only `ר3` and `ר4` are
-  kept, as `Word.ends_row`. So a layout would need `ר0`–`ר2` to be kept on each `Word`.
+- `miqra.py` reads `ר0` as a space, and keeps `ר1`–`ר4` as `Word.ends_stich`, and `ר3` and `ר4` also as
+  `Word.ends_row`.
 
-### Proposed layout
+### Layout
 
-- Start each verse on a new row, split it at every tag, and pair up its stichs in order.
-  A single stich, or a title before `ר3`, gets a row of its own.
-- With a 2em gap, 534 of 5,057 rows (11%) are wider than the page (21.7em). Only 38 are
-  wider than 26em, and the widest is 30.8em (Psalms 43:3).
-- Reflowing these as in II Samuel 22 would move stichs between columns, losing the
-  parallelism, so squeezing them or widening the page seems better. Dividing by accent
-  would also need the poetic accents added to `REMOTE_ACCENTS`.
-- To decide: where the odd stich of three goes. Suggested: last, on a row of its own, so
-  that every verse starts in the first column.
+- Each verse starts on a new row, and is split at `ר1`–`ר4`. Every two stichs are a couplet, i.e.
+  a row of two jagged columns. A single stich, or a title before `ר3`, gets a row of its own.
+- If a verse has an odd number of stichs, the last three are a triplet: a couplet and a stich on
+  a line of its own. There are 592 of these, in 591 verses.
+  - The stich by itself is either the first, at the start of the line before the couplet, or the
+    third, at the end of the line after. So it's always clear which couplet it goes with.
+  - Either is acceptable if its couplet is at most 23em wide (`MAX_COUPLET_WIDTH`). If neither is,
+    the narrower one is used. This leaves no choice for 85 of them, e.g. Psalms 28:4.
+  - For the rest, triplets at most 3 verses apart (`CLOSE_VERSES`) match wherever possible. Of 274
+    such pairs only 2 don't, on either side of Psalms 40:11.
+  - Where this doesn't decide it, the third is by itself, unless having the first by itself makes
+    the couplet at least 2em narrower (`MUCH_NARROWER`).
+  - In all, the first is by itself in 304 and the third in 288.
+  - Also tried: three staggered lines, a couplet with the third stich centered below it, and
+    always having the longer of the first and third by itself.
+- `ר0` is ignored. It only divides a stich of a triplet to make an even number, as in Psalms
+  146:8 (`יהוה | אהב צדיקים`), so would turn nearly all triplets into two couplets.
+- The title of a psalm always ends a row. MAM has a `ר3` after most titles which share a verse
+  with what follows, but not in 19 psalms (15, 23, 25–29, 32, 35, 37, 66, 72, 87, 98, 100, 101,
+  103, 138, and 144), so these are listed in `TITLES`. A title which is a whole verse is divided as
+  MAM has it, so may be a couplet, as in Psalms 39.
+- Pairing starts again after any `ר3`, so nothing goes past the end of one of MAM's own rows.
+- About 10% of couplets are wider than a page of the Torah (21.7em), so the pages of this layout
+  are 26em wide instead (`page_width`). The 38 rows wider than that (at most 30.8em, Psalms 43:3)
+  are squeezed by the site, so that the width doesn't change from page to page. The prose of Job
+  is on pages of its own, with the usual width.
+- Reflowing the wide rows as in II Samuel 22 would move stichs between columns, losing the
+  parallelism.
+- A petucha leaves an empty line, so there's one between any two psalms except 114 and 115,
+  where MAM has no break, and between the sections of Proverbs.
 
 ### Accents in `accents.ts`
 
