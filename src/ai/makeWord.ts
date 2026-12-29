@@ -6,8 +6,8 @@ import { Text as HavarotjsText } from 'havarotjs';
 import type { Word } from 'havarotjs/word';
 import type { Transliteration } from '../transliteration';
 import { matchWords, syllabifyAndTransliterate, type WordParts } from '../words';
-import { countConsonants, NOT_SPECIAL, withSpecialLetters,
-         type SpecialText } from './specialText';
+import { countConsonants, divideHebrew, joinSegments, NOT_SPECIAL, segmentOf,
+         withSpecialLetters, type SegmentText, type SpecialText } from './specialText';
 
 /**
  * As `syllabifyAndTransliterate`, but for text which may be several words (as
@@ -47,11 +47,13 @@ function syllabifyUncached(text: string, translit: Transliteration,
     console.error(`Failed to syllabify: ${text}`);
     console.error(e);
     return { heSyls: [text], heSeps: [], tlSyls: [text], tlSeps: [],
-             tlStressed: [false] };
+             tlStressed: [false], tlParts: [[{ text, consonant: 0 }]] };
   }
   const { srcWords } = matchWords(text, words);
   const all: TextParts =
-    { heSyls: [], heSeps: [], tlSyls: [], tlSeps: [], tlStressed: [] };
+    { heSyls: [], heSeps: [], tlSyls: [], tlSeps: [], tlStressed: [],
+      tlParts: [] };
+  let consonants = 0;
   words.forEach((word, i) => {
     const parts = syllabifyAndTransliterate(word, srcWords[i].text, translit,
                                             { repeatsDehi: true, earlySilluq });
@@ -64,6 +66,9 @@ function syllabifyUncached(text: string, translit: Transliteration,
     all.tlSyls.push(...parts.tlSyls);
     all.tlSeps.push(...parts.tlSeps);
     all.tlStressed.push(...parts.tlStressed);
+    all.tlParts.push(...parts.tlParts.map((syl) => syl.map(
+      ({ text, consonant }) => ({ text, consonant: consonants + consonant }))));
+    consonants += countConsonants(srcWords[i].text);
   });
   return all;
 }
@@ -139,6 +144,8 @@ export interface WordStyle {
   /** Which syllables to make bold */
   bold?: readonly boolean[];
   capitalize?: boolean;
+  /** If its syllables are transliterated, which consonants each is from */
+  tlParts?: WordParts['tlParts'];
   /** Its special letters and marks */
   special?: SpecialText;
   /**
@@ -148,11 +155,14 @@ export interface WordStyle {
   outsideBox?: number;
 }
 
-/** Build the `span.word` with the given key (see `highlight.ts`) */
+/**
+ * Build the `span.word` with the given key (see `highlight.ts`), from either
+ * its Hebrew or its transliterated syllables
+ */
 export function makeWord(key: string, syllables: readonly string[],
                          style: WordStyle = {}): HTMLSpanElement {
   const { seps = [], bold = [], capitalize = false, special = NOT_SPECIAL,
-          outsideBox } = style;
+          tlParts, outsideBox } = style;
   const wordSpan = makeSpan('word');
   if (special.paseq) { wordSpan.classList.add('paseq'); }
   wordSpan.dataset.word = key;
@@ -181,15 +191,64 @@ export function makeWord(key: string, syllables: readonly string[],
     to.append(sylSpan);
   };
 
+  // The segment being added to, if this word is divided into segments
+  let open: { span: HTMLSpanElement, parent: HTMLElement, index: number } | null = null;
+  const segmentSpan = (parent: HTMLElement, index: number): HTMLElement => {
+    if (special.segments.length === 0) { return parent; }
+    if (open?.parent !== parent || open.index !== index) {
+      open = { span: makeSegment(index), parent, index };
+      parent.append(open.span);
+    }
+    return open.span;
+  };
+
+  let before = 0;
   syllables.forEach((syllable, i) => {
-    const text = i === 0 && capitalize ? capitalized(syllable) : syllable;
-    if (i > 0 && seps[i - 1]) { box.append(seps[i - 1]); }
-    const end = text.length -
-                (i === syllables.length - 1 ? outsideBox ?? 0 : 0);
-    addSyllable(box, text.slice(0, end), i);
-    if (end < text.length) { addSyllable(wordSpan, text.slice(end), i); }
+    const pieces = segmentsOfSyllable(syllable, special.segments, before,
+                                      tlParts?.[i]);
+    before += countConsonants(syllable);
+    pieces.forEach(({ text: piece, segment }, j) => {
+      const isFirst = j === 0;
+      const isLast = i === syllables.length - 1 && j === pieces.length - 1;
+      const text = i === 0 && isFirst && capitalize ? capitalized(piece) : piece;
+      if (i > 0 && isFirst && seps[i - 1]) {
+        // What separates two syllables is only in a segment if both of them are
+        (open?.parent === box && open.index === segment ? open.span : box)
+          .append(seps[i - 1]);
+      }
+      const end = Math.max(0, text.length - (isLast ? outsideBox ?? 0 : 0));
+      addSyllable(segmentSpan(box, segment), text.slice(0, end), i);
+      if (end < text.length) {
+        addSyllable(segmentSpan(wordSpan, segment), text.slice(end), i);
+      }
+    });
   });
   return wordSpan;
+}
+
+/**
+ * Divide a syllable into the segments of its word, where `before` consonants
+ * come before it, and `tlParts` is given if it's transliterated. There is always
+ * at least one, even if it's empty.
+ */
+function segmentsOfSyllable(syllable: string, starts: readonly number[],
+                            before: number,
+                            tlParts?: WordParts['tlParts'][number]
+                            ): SegmentText[] {
+  if (starts.length === 0) { return [{ text: syllable, segment: 0 }]; }
+  const pieces = tlParts === undefined
+    ? divideHebrew(syllable, starts, before)
+    : joinSegments(tlParts.map(({ text, consonant }) =>
+        ({ text, segment: segmentOf(consonant, starts) })));
+  return pieces.length > 0 ? pieces
+       : [{ text: syllable, segment: segmentOf(before, starts) }];
+}
+
+/** Build the `span.seg` for a segment of a word (see `highlight.ts`) */
+export function makeSegment(index: number): HTMLSpanElement {
+  const span = makeSpan('seg');
+  span.dataset.seg = String(index);
+  return span;
 }
 
 /**

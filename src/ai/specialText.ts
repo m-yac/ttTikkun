@@ -10,6 +10,11 @@ type SpecialLetter = LineData['specialLetters'][number];
 
 /** Everything about how a word is written which isn't in its text */
 export interface SpecialText {
+  /**
+   * The index of the consonant each of its segments but the first starts at
+   * (see `LineData.segments`)
+   */
+  segments: readonly number[];
   /** Its big, small, and raised letters */
   letters: readonly SpecialLetter[];
   /** Whether the maqaf at its end is only implied */
@@ -21,7 +26,7 @@ export interface SpecialText {
 }
 
 export const NOT_SPECIAL: SpecialText =
-  { letters: [], impliedMaqaf: false, paseq: false, earlySilluq: false };
+  { segments: [], letters: [], impliedMaqaf: false, paseq: false, earlySilluq: false };
 
 // A Hebrew letter together with any marks (niqqud, taamim, ...) attached to it
 // - note that this excludes the Hebrew punctuation in the same unicode block
@@ -33,13 +38,48 @@ export function countConsonants(text: string): number {
   return text.match(/[\u05D0-\u05EA]/g)?.length ?? 0;
 }
 
+/** Part of the text of a word, and the index of the segment it is in */
+export interface SegmentText { text: string; segment: number }
+
+/** The index of the segment which the given consonant of a word is in */
+export function segmentOf(consonant: number, starts: readonly number[]): number {
+  return starts.filter((start) => start <= consonant).length;
+}
+
+/**
+ * Divide some Hebrew text of a word into its segments, where `before`
+ * consonants of the word come before `text`
+ */
+export function divideHebrew(text: string, starts: readonly number[],
+                             before = 0): SegmentText[] {
+  // Since `CONSONANT` is a capture group, every odd element is a consonant.
+  // Anything else is kept with the consonant before it.
+  return joinSegments(text.split(CONSONANT).map((part, i) => ({
+    text: part,
+    segment: segmentOf(Math.max(0, before + Math.ceil(i / 2) - 1), starts),
+  })));
+}
+
+/** Join any consecutive pieces of text which are in the same segment */
+export function joinSegments(pieces: readonly SegmentText[]): SegmentText[] {
+  const joined: SegmentText[] = [];
+  for (const { text, segment } of pieces) {
+    if (text === '') { continue; }
+    const last = joined.at(-1);
+    if (last?.segment === segment) { last.text += text; }
+    else { joined.push({ text, segment }); }
+  }
+  return joined;
+}
+
 /** What is special about a word, given its index in its line */
 export function specialText(data: PageData, lineIndex: number,
                             word: number): SpecialText {
-  const { specialLetters, specialMarks } = data.lines[lineIndex];
+  const { segments, specialLetters, specialMarks } = data.lines[lineIndex];
   const hasMark = (type: string) => specialMarks.some(
     (entry) => entry.word === word && entry.type === type);
   return {
+    segments: segments.find((entry) => entry.word === word)?.starts ?? [],
     letters: specialLetters.filter((entry) => entry.word === word),
     impliedMaqaf: hasMark('implied-maqaf'),
     paseq: hasMark('paseq'),

@@ -8,13 +8,8 @@ can't be used. If so, either `repair_links.py` has to be improved, or `en_ult`
 has to be moved back to an earlier commit.
 """
 
-from pathlib import Path
-
+from .constants import uhb_p, ult_p
 from .usfm import missing_verses, parse_loosely, parse_uhb
-
-sources_p = Path(__file__).parent.parent / 'textSources'
-ult_p = sources_p / 'en_ult'
-uhb_p = sources_p / 'hbo_uhb'
 
 
 def read_uhb(fnm):

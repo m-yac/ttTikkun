@@ -6,7 +6,7 @@
         [
           {
             "he": ["תְּ֭אׇכְלֵ֭הוּ", " אֵ֣שׁ", " לֹא־", "נֻפָּ֑ח"],
-            "en": [["a fire", [1]], ["not", [2]], ["blown", [3]], ["will devour him;", [0]]],
+            "en": [["a fire", [1]], ["not", [2]], ["blown", [3]], ["will devour", [[0, 0]]], ["him;", [[0, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -15,7 +15,7 @@
         [
           {
             "he": ["יֵ֖רַע", " שָׂרִ֣יד", " בְּאׇהֳלֽוֹ׃"],
-            "en": [["it will consume", [0]], ["the remnant", [1]], ["in his tent.", [2]]],
+            "en": [["it will consume", [0]], ["the remnant", [1]], ["in", [[2, 0]]], ["his", [[2, 2]]], ["tent.", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -29,7 +29,8 @@
         "indexOfFirstWord": 4
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [4]}, {"word": 6, "starts": [1, 4]}]
   },
   "1": {
     "text": [
@@ -37,7 +38,7 @@
         [
           {
             "he": ["יְגַלּ֣וּ", " שָׁמַ֣יִם", " עֲוֺנ֑וֹ"],
-            "en": [["The heavens", [1]], ["will reveal", [0]], ["his iniquity,", [2]]],
+            "en": [["The heavens", [1]], ["will reveal", [0]], ["his", [[2, 1]]], ["iniquity,", [[2, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -46,7 +47,7 @@
         [
           {
             "he": ["וְ֝אֶ֗רֶץ", " מִתְקוֹמָ֘מָ֥ה", " לֽוֹ׃"],
-            "en": [["and the earth", [0]], ["will raise itself up", [1]], ["against him.", [2]]],
+            "en": [["and", [[0, 0]]], ["the earth", [[0, 1]]], ["will raise itself up", [1]], ["against", [[2, 0]]], ["him.", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -60,7 +61,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [3]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "2": {
     "text": [
@@ -68,7 +70,7 @@
         [
           {
             "he": ["יִ֭גֶל", " יְב֣וּל", " בֵּית֑וֹ"],
-            "en": [["The wealth", [1]], ["of his house", [2]], ["will depart,", [0]]],
+            "en": [["The wealth", [1]], ["of", [[2, 0]]], ["his", [[2, 1]]], ["house", [[2, 0]]], ["will depart,", [0]]],
             "verseIndex": 0
           }
         ]
@@ -77,7 +79,7 @@
         [
           {
             "he": ["נִ֝גָּר֗וֹת", " בְּי֣וֹם", " אַפּֽוֹ׃"],
-            "en": [["flowing away", [0]], ["on the day of", [1]], ["his nose.", [2]]],
+            "en": [["flowing away", [0]], ["on", [[1, 0]]], ["the day of", [[1, 1]]], ["his", [[2, 1]]], ["nose.", [[2, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -91,7 +93,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [3]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [2]}]
   },
   "3": {
     "text": [
@@ -99,7 +102,7 @@
         [
           {
             "he": ["זֶ֤ה", " ׀ חֵלֶק־", "אָדָ֣ם", " רָ֭שָׁ֭ע", " מֵאֱלֹהִ֑ים"],
-            "en": [["This {is}", [0]], ["the portion of", [1]], ["the", [2]], ["wicked", [3]], ["man", [2]], ["from God,", [4]]],
+            "en": [["This {is}", [0]], ["the portion of", [1]], ["the", [2]], ["wicked", [3]], ["man", [2]], ["from", [[4, 0]]], ["God,", [[4, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -108,7 +111,7 @@
         [
           {
             "he": ["וְנַחֲלַ֖ת", " אִמְר֣וֹ", " מֵאֵֽל׃"],
-            "en": [["and the heritage of", [0]], ["his appointment", [1]], ["from God.”", [2]]],
+            "en": [["and", [[0, 0]]], ["the heritage of", [[0, 1]]], ["his", [[1, 1]]], ["appointment", [[1, 0]]], ["from", [[2, 0]]], ["God.”", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -122,7 +125,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [3]}, {"word": 7, "starts": [1]}]
   },
   "4": {
     "text": [
@@ -139,7 +143,7 @@
         [
           {
             "he": ["וַיַּ֥עַן", " אִיּ֗וֹב", " וַיֹּאמַֽר׃"],
-            "en": [["And", [0]], ["Job", [1]], ["answered", [0]], ["and said,", [2]]],
+            "en": [["And", [[0, 0]]], ["Job", [1]], ["answered", [[0, 1]]], ["and", [[2, 0]]], ["said,", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -153,7 +157,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": true
+    "isPetucha": true,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}]
   },
   "6": {
     "text": [
@@ -161,7 +166,7 @@
         [
           {
             "he": ["שִׁמְע֣וּ", " שָׁ֭מ֭וֹעַ", " מִלָּתִ֑י"],
-            "en": [["“Hearing,", [1]], ["hear", [0]], ["my words,", [2]]],
+            "en": [["“Hearing,", [1]], ["hear", [0]], ["my", [[2, 1]]], ["words,", [[2, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -170,7 +175,7 @@
         [
           {
             "he": ["וּתְהִי־", "זֹ֝֗את", " תַּנְח֥וּמֹֽתֵיכֶֽם׃"],
-            "en": [["and let", [0]], ["this", [1]], ["be", [0]], ["your consolation.", [2]]],
+            "en": [["and", [[0, 0]]], ["let", [[0, 1]]], ["this", [1]], ["be", [[0, 1]]], ["your", [[2, 1]]], ["consolation.", [[2, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -184,7 +189,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [3]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [7]}]
   },
   "7": {
     "text": [
@@ -192,7 +198,7 @@
         [
           {
             "he": ["שָׂ֭א֭וּנִי", " וְאָנֹכִ֣י", " אֲדַבֵּ֑ר"],
-            "en": [["Tolerate me", [0]], ["and I", [1]], ["will speak,", [2]]],
+            "en": [["Tolerate", [[0, 0]]], ["me", [[0, 1]]], ["and", [[1, 0]]], ["I", [[1, 1]]], ["will speak,", [2]]],
             "verseIndex": 0
           }
         ]
@@ -201,7 +207,7 @@
         [
           {
             "he": ["וְאַחַ֖ר", " דַּבְּרִ֣י", " תַלְעִֽיג׃"],
-            "en": [["and after", [0]], ["I have spoken,", [1]], ["you may mock.", [2]]],
+            "en": [["and", [[0, 0]]], ["after", [[0, 1]]], ["I", [[1, 1]]], ["have spoken,", [[1, 0]]], ["you may mock.", [2]]],
             "verseIndex": 0
           }
         ]
@@ -215,7 +221,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [3]}, {"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [3]}]
   },
   "8": {
     "text": [
@@ -223,7 +230,7 @@
         [
           {
             "he": ["הֶ֭אָנֹכִ֭י", " לְאָדָ֣ם", " שִׂיחִ֑י"],
-            "en": [["As for me,", [0]], ["{is} my complaint", [2]], ["to a man?", [1]]],
+            "en": [["As for me,", [0]], ["{is}", [[2, 0]]], ["my", [[2, 1]]], ["complaint", [[2, 0]]], ["to", [[1, 0]]], ["a man?", [[1, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -232,7 +239,7 @@
         [
           {
             "he": ["וְאִם־", "מַ֝דּ֗וּעַ", " לֹֽא־", "תִקְצַ֥ר", " רוּחִֽי׃"],
-            "en": [["And if,", [0]], ["why", [1]], ["may", [3]], ["my breath", [4]], ["not", [2]], ["be short?", [3]]],
+            "en": [["And", [[0, 0]]], ["if,", [[0, 1]]], ["why", [1]], ["may", [3]], ["my", [[4, 1]]], ["breath", [[4, 0]]], ["not", [2]], ["be short?", [3]]],
             "verseIndex": 0
           }
         ]
@@ -246,7 +253,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [3]}, {"word": 3, "starts": [1]}, {"word": 7, "starts": [3]}]
   },
   "9": {
     "text": [
@@ -254,7 +262,7 @@
         [
           {
             "he": ["פְּנוּ־", "אֵלַ֥י", " וְהָשַׁ֑מּוּ"],
-            "en": [["Look", [0]], ["at me", [1]], ["and wonder,", [2]]],
+            "en": [["Look", [0]], ["at", [[1, 0]]], ["me", [[1, 1]]], ["and", [[2, 0]]], ["wonder,", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -263,7 +271,7 @@
         [
           {
             "he": ["וְשִׂ֖ימוּ", " יָ֣ד", " עַל־", "פֶּֽה׃"],
-            "en": [["and lay", [0]], ["the hand", [1]], ["upon", [2]], ["the mouth.", [3]]],
+            "en": [["and", [[0, 0]]], ["lay", [[0, 1]]], ["the hand", [1]], ["upon", [2]], ["the mouth.", [3]]],
             "verseIndex": 0
           }
         ]
@@ -277,7 +285,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [2]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}]
   },
   "10": {
     "text": [
@@ -285,7 +294,7 @@
         [
           {
             "he": ["וְאִם־", "זָכַ֥רְתִּי", " וְנִבְהָ֑לְתִּי"],
-            "en": [["For when", [0]], ["I remember,", [1]], ["then I am terrified,", [2]]],
+            "en": [["For", [[0, 0]]], ["when", [[0, 1]]], ["I remember,", [1]], ["then", [[2, 0]]], ["I am terrified,", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -294,7 +303,7 @@
         [
           {
             "he": ["וְאָחַ֥ז", " בְּ֝שָׂרִ֗י", " פַּלָּצֽוּת׃"],
-            "en": [["and", [0]], ["trembling", [2]], ["seizes", [0]], ["my flesh.", [1]]],
+            "en": [["and", [[0, 0]]], ["trembling", [2]], ["seizes", [[0, 1]]], ["my", [[1, 1]]], ["flesh.", [[1, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -308,7 +317,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [3]}]
   },
   "11": {
     "text": [
@@ -347,7 +357,7 @@
         [
           {
             "he": ["זַרְעָ֤ם", " נָכ֣וֹן", " לִפְנֵיהֶ֣ם", " עִמָּ֑ם"],
-            "en": [["Their seed", [0]], ["is established", [1]], ["with them", [3]], ["to their faces,", [2]]],
+            "en": [["Their", [[0, 1]]], ["seed", [[0, 0]]], ["is established", [1]], ["with", [[3, 0]]], ["them", [[3, 1]]], ["to", [[2, 0]]], ["their", [[2, 2]]], ["faces,", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -356,7 +366,7 @@
         [
           {
             "he": ["וְ֝צֶאֱצָאֵיהֶ֗ם", " לְעֵינֵיהֶֽם׃"],
-            "en": [["and their descendants", [0]], ["to their eyes.", [1]]],
+            "en": [["and", [[0, 0]]], ["their", [[0, 2]]], ["descendants", [[0, 1]]], ["to", [[1, 0]]], ["their", [[1, 2]]], ["eyes.", [[1, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -370,7 +380,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [3]}, {"word": 2, "starts": [1, 4]}, {"word": 3, "starts": [2]}, {"word": 4, "starts": [1, 6]}, {"word": 5, "starts": [1, 5]}]
   },
   "13": {
     "text": [
@@ -378,7 +389,7 @@
         [
           {
             "he": ["בָּתֵּיהֶ֣ם", " שָׁל֣וֹם", " מִפָּ֑חַד"],
-            "en": [["Their houses", [0]], ["{are} peace,", [1]], ["without fear,", [2]]],
+            "en": [["Their", [[0, 1]]], ["houses", [[0, 0]]], ["{are} peace,", [1]], ["without", [[2, 0]]], ["fear,", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -387,7 +398,7 @@
         [
           {
             "he": ["וְלֹ֤א", " שֵׁ֖בֶט", " אֱל֣וֹהַּ", " עֲלֵיהֶֽם׃"],
-            "en": [["and", [0]], ["the rod of", [1]], ["God", [2]], ["{is}", [3]], ["not", [0]], ["upon them.", [3]]],
+            "en": [["and", [[0, 0]]], ["the rod of", [1]], ["God", [2]], ["{is}", [[3, 0]]], ["not", [[0, 1]]], ["upon", [[3, 0]]], ["them.", [[3, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -401,7 +412,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [3]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 6, "starts": [3]}]
   },
   "14": {
     "text": [
@@ -409,7 +421,7 @@
         [
           {
             "he": ["שׁוֹר֣וֹ", " עִ֭בַּ֭ר", " וְלֹ֣א", " יַגְעִ֑ל"],
-            "en": [["His bull", [0]], ["breeds", [1]], ["and", [2]], ["it does", [3]], ["not", [2]], ["fail;", [3]]],
+            "en": [["His", [[0, 1]]], ["bull", [[0, 0]]], ["breeds", [1]], ["and", [[2, 0]]], ["it does", [3]], ["not", [[2, 1]]], ["fail;", [3]]],
             "verseIndex": 0
           }
         ]
@@ -418,7 +430,7 @@
         [
           {
             "he": ["תְּפַלֵּ֥ט", " פָּ֝רָת֗וֹ", " וְלֹ֣א", " תְשַׁכֵּֽל׃"],
-            "en": [["his cow", [1]], ["calves", [0]], ["and", [2]], ["it does", [3]], ["not", [2]], ["miscarry.", [3]]],
+            "en": [["his", [[1, 1]]], ["cow", [[1, 0]]], ["calves", [0]], ["and", [[2, 0]]], ["it does", [3]], ["not", [[2, 1]]], ["miscarry.", [3]]],
             "verseIndex": 0
           }
         ]
@@ -432,7 +444,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [3]}, {"word": 2, "starts": [1]}, {"word": 5, "starts": [3]}, {"word": 6, "starts": [1]}]
   },
   "15": {
     "text": [
@@ -440,7 +453,7 @@
         [
           {
             "he": ["יְשַׁלְּח֣וּ", " כַ֭צֹּ֭אן", " עֲוִילֵיהֶ֑ם"],
-            "en": [["They send out", [0]], ["their babes", [2]], ["like a flock,", [1]]],
+            "en": [["They send out", [0]], ["their", [[2, 1]]], ["babes", [[2, 0]]], ["like", [[1, 0]]], ["a flock,", [[1, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -449,7 +462,7 @@
         [
           {
             "he": ["וְ֝יַלְדֵיהֶ֗ם", " יְרַקֵּדֽוּן׃"],
-            "en": [["and their children", [0]], ["dance.", [1]]],
+            "en": [["and", [[0, 0]]], ["their", [[0, 2]]], ["children", [[0, 1]]], ["dance.", [1]]],
             "verseIndex": 0
           }
         ]
@@ -463,7 +476,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [5]}, {"word": 3, "starts": [1, 5]}]
   },
   "16": {
     "text": [
@@ -471,7 +485,7 @@
         [
           {
             "he": ["יִ֭שְׂא֭וּ", " כְּתֹ֣ף", " וְכִנּ֑וֹר"],
-            "en": [["They lift up", [0]], ["the tambourine", [1]], ["and the harp,", [2]]],
+            "en": [["They lift up", [0]], ["the tambourine", [1]], ["and", [[2, 0]]], ["the harp,", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -480,7 +494,7 @@
         [
           {
             "he": ["וְ֝יִשְׂמְח֗וּ", " לְק֣וֹל", " עוּגָֽב׃"],
-            "en": [["and they rejoice", [0]], ["to the sound of", [1]], ["the flute.", [2]]],
+            "en": [["and", [[0, 0]]], ["they rejoice", [[0, 1]]], ["to", [[1, 0]]], ["the sound of", [[1, 1]]], ["the flute.", [2]]],
             "verseIndex": 0
           }
         ]
@@ -494,7 +508,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "17": {
     "text": [
@@ -502,7 +517,7 @@
         [
           {
             "he": ["יבלו#[יְכַלּ֣וּ]", " בַטּ֣וֹב", " יְמֵיהֶ֑ם"],
-            "en": [["They spend", [0]], ["their days", [2]], ["in prosperity,", [1]]],
+            "en": [["They spend", [0]], ["their", [[2, 1]]], ["days", [[2, 0]]], ["in", [[1, 0]]], ["prosperity,", [[1, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -511,7 +526,7 @@
         [
           {
             "he": ["וּ֝בְרֶ֗גַע", " שְׁא֣וֹל", " יֵחָֽתּוּ׃"],
-            "en": [["and they go down", [2]], ["{to} Sheol", [1]], ["in a moment.", [0]]],
+            "en": [["and they go down", [2]], ["{to} Sheol", [1]], ["in", [[0, 0]]], ["a moment.", [[0, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -525,7 +540,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [3]}, {"word": 3, "starts": [2]}]
   },
   "18": {
     "text": [
@@ -533,7 +549,7 @@
         [
           {
             "he": ["וַיֹּאמְר֣וּ", " לָ֭אֵ֭ל", " ס֣וּר", " מִמֶּ֑נּוּ"],
-            "en": [["They say", [0]], ["to God,", [1]], ["‘Turn away", [2]], ["from us,", [3]]],
+            "en": [["They say", [0]], ["to", [[1, 0]]], ["God,", [[1, 1]]], ["‘Turn away", [2]], ["from", [[3, 0]]], ["us,", [[3, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -542,7 +558,7 @@
         [
           {
             "he": ["וְדַ֥עַת", " דְּ֝רָכֶ֗יךָ", " לֹ֣א", " חָפָֽצְנוּ׃"],
-            "en": [["for", [0]], ["we do", [3]], ["not", [2]], ["desire", [3]], ["knowledge of", [0]], ["your ways.", [1]]],
+            "en": [["for", [[0, 0]]], ["we do", [3]], ["not", [2]], ["desire", [3]], ["knowledge of", [[0, 1]]], ["your", [[1, 1]]], ["ways.", [[1, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -556,7 +572,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 3, "starts": [2]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [4]}]
   },
   "19": {
     "text": [
@@ -573,7 +590,7 @@
         [
           {
             "he": ["וּמַה־", "נּ֝וֹעִ֗יל", " כִּ֣י", " נִפְגַּע־", "בּֽוֹ׃"],
-            "en": [["And how", [0]], ["will we profit,", [1]], ["that", [2]], ["we should pray", [3]], ["to him?’", [4]]],
+            "en": [["And", [[0, 0]]], ["how", [[0, 1]]], ["will we profit,", [1]], ["that", [2]], ["we should pray", [3]], ["to", [[4, 0]]], ["him?’", [[4, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -587,7 +604,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 4, "starts": [1]}, {"word": 8, "starts": [1]}]
   },
   "20": {
     "text": [
@@ -595,7 +613,7 @@
         [
           {
             "he": ["הֵ֤ן", " לֹ֣א", " בְיָדָ֣ם", " טוּבָ֑ם"],
-            "en": [["Behold,", [0]], ["their prosperity", [3]], ["{is} not", [1]], ["in their hand!", [2]]],
+            "en": [["Behold,", [0]], ["their", [[3, 1]]], ["prosperity", [[3, 0]]], ["{is} not", [1]], ["in", [[2, 0]]], ["their", [[2, 2]]], ["hand!", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -604,7 +622,7 @@
         [
           {
             "he": ["עֲצַ֥ת", " רְ֝שָׁעִ֗ים", " רָ֣חֲקָה", " מֶֽנִּי׃"],
-            "en": [["{May}", [2]], ["the counsel of", [0]], ["the wicked", [1]], ["{be} far", [2]], ["from me!", [3]]],
+            "en": [["{May}", [2]], ["the counsel of", [0]], ["the wicked", [1]], ["{be} far", [2]], ["from", [[3, 0]]], ["me!", [[3, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -618,7 +636,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1, 3]}, {"word": 3, "starts": [3]}, {"word": 7, "starts": [1]}]
   },
   "21": {
     "text": [
@@ -626,7 +645,7 @@
         [
           {
             "he": ["כַּמָּ֤ה", " ׀ נֵר־", "רְשָׁ֘עִ֤ים", " יִדְעָ֗ךְ"],
-            "en": [["How often", [0]], ["does", [3]], ["the lamp of", [1]], ["the wicked", [2]], ["go out,", [3]]],
+            "en": [["How", [[0, 0]]], ["often", [[0, 1]]], ["does", [3]], ["the lamp of", [1]], ["the wicked", [2]], ["go out,", [3]]],
             "verseIndex": 0
           }
         ]
@@ -635,7 +654,7 @@
         [
           {
             "he": ["וְיָבֹ֣א", " עָלֵ֣ימוֹ", " אֵידָ֑ם"],
-            "en": [["or does", [0]], ["their calamity", [2]], ["come", [0]], ["upon them?", [1]]],
+            "en": [["or", [[0, 0]]], ["does", [[0, 1]]], ["their", [[2, 1]]], ["calamity", [[2, 0]]], ["come", [[0, 1]]], ["upon", [[1, 0]]], ["them?", [[1, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -649,7 +668,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [3]}, {"word": 6, "starts": [3]}]
   },
   "22": {
     "text": [
@@ -658,7 +678,7 @@
         [
           {
             "he": ["חֲ֝בָלִ֗ים", " יְחַלֵּ֥ק", " בְּאַפּֽוֹ׃"],
-            "en": [["{How often,} in his nose,", [2]], ["does he distribute", [1]], ["pains?", [0]]],
+            "en": [["{How often,}", [[2, 1]]], ["in", [[2, 0]]], ["his", [[2, 2]]], ["nose,", [[2, 1]]], ["does he distribute", [1]], ["pains?", [0]]],
             "verseIndex": 0
           }
         ]
@@ -672,7 +692,8 @@
         "indexOfFirstWord": 7
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1, 3]}]
   },
   "23": {
     "text": [
@@ -680,7 +701,7 @@
         [
           {
             "he": ["יִֽהְי֗וּ", " כְּתֶ֥בֶן", " לִפְנֵי־", "ר֑וּחַ"],
-            "en": [["{How often} are they", [0]], ["like stubble", [1]], ["to the face of", [2]], ["the wind", [3]]],
+            "en": [["{How often} are they", [0]], ["like", [[1, 0]]], ["stubble", [[1, 1]]], ["to", [[2, 0]]], ["the face of", [[2, 1]]], ["the wind", [3]]],
             "verseIndex": 0
           }
         ]
@@ -689,7 +710,7 @@
         [
           {
             "he": ["וּ֝כְמֹ֗ץ", " גְּנָבַ֥תּוּ", " סוּפָֽה׃"],
-            "en": [["or like chaff", [0]], ["that", [1]], ["a storm", [2]], ["carries away?", [1]]],
+            "en": [["or", [[0, 0]]], ["like", [[0, 1]]], ["chaff", [[0, 2]]], ["that", [1]], ["a storm", [2]], ["carries away?", [1]]],
             "verseIndex": 0
           }
         ]
@@ -703,7 +724,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1, 2]}]
   },
   "24": {
     "text": [
@@ -711,7 +733,7 @@
         [
           {
             "he": ["אֱל֗וֹהַּ", " יִצְפֹּן־", "לְבָנָ֥יו", " אוֹנ֑וֹ"],
-            "en": [["‘God", [0]], ["lays up", [1]], ["his guilt", [3]], ["for his sons.’", [2]]],
+            "en": [["‘God", [0]], ["lays up", [1]], ["his", [[3, 1]]], ["guilt", [[3, 0]]], ["for", [[2, 0]]], ["his", [[2, 2]]], ["sons.’", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -720,7 +742,7 @@
         [
           {
             "he": ["יְשַׁלֵּ֖ם", " אֵלָ֣יו", " וְיֵדָֽע׃"],
-            "en": [["Let him repay", [0]], ["to him,", [1]], ["and he will know!", [2]]],
+            "en": [["Let him repay", [0]], ["to", [[1, 0]]], ["him,", [[1, 1]]], ["and", [[2, 0]]], ["he will know!", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -734,7 +756,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1, 4]}, {"word": 3, "starts": [3]}, {"word": 5, "starts": [3]}, {"word": 6, "starts": [1]}]
   },
   "25": {
     "text": [
@@ -742,7 +765,7 @@
         [
           {
             "he": ["יִרְא֣וּ", " עֵינָ֣ו", " כִּיד֑וֹ"],
-            "en": [["Let", [0]], ["his eyes", [1]], ["see", [0]], ["his destruction,", [2]]],
+            "en": [["Let", [0]], ["his", [[1, 1]]], ["eyes", [[1, 0]]], ["see", [0]], ["his", [[2, 1]]], ["destruction,", [[2, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -751,7 +774,7 @@
         [
           {
             "he": ["וּמֵחֲמַ֖ת", " שַׁדַּ֣י", " יִשְׁתֶּֽה׃"],
-            "en": [["and from the wrath of", [0]], ["the Almighty", [1]], ["let him drink.", [2]]],
+            "en": [["and", [[0, 0]]], ["from", [[0, 1]]], ["the wrath of", [[0, 2]]], ["the Almighty", [1]], ["let him drink.", [2]]],
             "verseIndex": 0
           }
         ]
@@ -765,7 +788,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [3]}, {"word": 2, "starts": [3]}, {"word": 3, "starts": [1, 2]}]
   },
   "26": {
     "text": [
@@ -773,7 +797,7 @@
         [
           {
             "he": ["כִּ֤י", " מַה־", "חֶפְצ֣וֹ", " בְּבֵית֣וֹ", " אַחֲרָ֑יו"],
-            "en": [["For", [0]], ["what", [1]], ["{is} his interest", [2]], ["in his house", [3]], ["after him", [4]]],
+            "en": [["For", [0]], ["what", [1]], ["{is}", [[2, 0]]], ["his", [[2, 1]]], ["interest", [[2, 0]]], ["in", [[3, 0]]], ["his", [[3, 2]]], ["house", [[3, 1]]], ["after", [[4, 0]]], ["him", [[4, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -782,7 +806,7 @@
         [
           {
             "he": ["וּמִסְפַּ֖ר", " חֳדָשָׁ֣יו", " חֻצָּֽצוּ׃"],
-            "en": [["when the number of", [0]], ["his months", [1]], ["is cut off?", [2]]],
+            "en": [["when", [[0, 0]]], ["the number of", [[0, 1]]], ["his", [[1, 1]]], ["months", [[1, 0]]], ["is cut off?", [2]]],
             "verseIndex": 0
           }
         ]
@@ -796,7 +820,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [3]}, {"word": 3, "starts": [1, 4]}, {"word": 4, "starts": [4]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [4]}]
   },
   "27": {
     "text": [
@@ -804,7 +829,7 @@
         [
           {
             "he": ["הַלְאֵ֥ל", " יְלַמֶּד־", "דָּ֑עַת"],
-            "en": [["Will one teach", [1]], ["knowledge", [2]], ["to God,", [0]]],
+            "en": [["Will one teach", [1]], ["knowledge", [2]], ["to", [[0, 0]]], ["God,", [[0, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -813,7 +838,7 @@
         [
           {
             "he": ["וְ֝ה֗וּא", " רָמִ֥ים", " יִשְׁפּֽוֹט׃"],
-            "en": [["since he", [0]], ["judges", [2]], ["the ones being high?", [1]]],
+            "en": [["since", [[0, 0]]], ["he", [[0, 1]]], ["judges", [2]], ["the ones being high?", [1]]],
             "verseIndex": 0
           }
         ]
@@ -827,7 +852,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [2]}, {"word": 3, "starts": [1]}]
   },
   "28": {
     "text": [
@@ -835,7 +861,7 @@
         [
           {
             "he": ["זֶ֗ה", " יָ֭מ֭וּת", " בְּעֶ֣צֶם", " תֻּמּ֑וֹ"],
-            "en": [["This one", [0]], ["dies", [1]], ["in the bone of", [2]], ["his perfection;", [3]]],
+            "en": [["This one", [0]], ["dies", [1]], ["in", [[2, 0]]], ["the bone of", [[2, 1]]], ["his", [[3, 1]]], ["perfection;", [[3, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -844,7 +870,7 @@
         [
           {
             "he": ["כֻּ֝לּ֗וֹ", " שַׁלְאֲנַ֥ן", " וְשָׁלֵֽיו׃"],
-            "en": [["all of him {is}", [0]], ["tranquil", [1]], ["and secure.", [2]]],
+            "en": [["all of", [[0, 0]]], ["him", [[0, 1]]], ["{is}", [[0, 0]]], ["tranquil", [1]], ["and", [[2, 0]]], ["secure.", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -858,7 +884,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 3, "starts": [2]}, {"word": 4, "starts": [2]}, {"word": 6, "starts": [1]}]
   },
   "29": {
     "text": [
@@ -866,7 +893,7 @@
         [
           {
             "he": ["עֲ֭טִנָ֭יו", " מָלְא֣וּ", " חָלָ֑ב"],
-            "en": [["His pails", [0]], ["are full", [1]], ["of milk,", [2]]],
+            "en": [["His", [[0, 1]]], ["pails", [[0, 0]]], ["are full", [1]], ["of milk,", [2]]],
             "verseIndex": 0
           }
         ]
@@ -875,7 +902,7 @@
         [
           {
             "he": ["וּמֹ֖חַ", " עַצְמוֹתָ֣יו", " יְשֻׁקֶּֽה׃"],
-            "en": [["and the marrow of", [0]], ["his bones", [1]], ["is moistened.", [2]]],
+            "en": [["and", [[0, 0]]], ["the marrow of", [[0, 1]]], ["his", [[1, 1]]], ["bones", [[1, 0]]], ["is moistened.", [2]]],
             "verseIndex": 0
           }
         ]
@@ -889,7 +916,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [4]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [6]}]
   },
   "30": {
     "text": [
@@ -897,7 +925,7 @@
         [
           {
             "he": ["וְזֶ֗ה", " יָ֭מ֭וּת", " בְּנֶ֣פֶשׁ", " מָרָ֑ה"],
-            "en": [["But that one", [0]], ["dies", [1]], ["in the soul of", [2]], ["bitterness,", [3]]],
+            "en": [["But", [[0, 0]]], ["that one", [[0, 1]]], ["dies", [1]], ["in", [[2, 0]]], ["the soul of", [[2, 1]]], ["bitterness,", [3]]],
             "verseIndex": 0
           }
         ]
@@ -920,7 +948,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}]
   },
   "31": {
     "text": [
@@ -937,7 +966,7 @@
         [
           {
             "he": ["וְ֝רִמָּ֗ה", " תְּכַסֶּ֥ה", " עֲלֵיהֶֽם׃"],
-            "en": [["and the worm", [0]], ["covers", [1]], ["over them.", [2]]],
+            "en": [["and", [[0, 0]]], ["the worm", [[0, 1]]], ["covers", [1]], ["over", [[2, 0]]], ["them.", [[2, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -951,7 +980,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 4, "starts": [1]}, {"word": 6, "starts": [3]}]
   },
   "32": {
     "text": [
@@ -959,7 +989,7 @@
         [
           {
             "he": ["הֵ֣ן", " יָ֭דַ֭עְתִּי", " מַחְשְׁבֽוֹתֵיכֶ֑ם"],
-            "en": [["Behold,", [0]], ["I know", [1]], ["your thoughts", [2]]],
+            "en": [["Behold,", [0]], ["I know", [1]], ["your", [[2, 1]]], ["thoughts", [[2, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -968,7 +998,7 @@
         [
           {
             "he": ["וּ֝מְזִמּ֗וֹת", " עָלַ֥י", " תַּחְמֹֽסוּ׃"],
-            "en": [["and the notions", [0]], ["you wrest", [2]], ["against me.", [1]]],
+            "en": [["and", [[0, 0]]], ["the notions", [[0, 1]]], ["you wrest", [2]], ["against", [[1, 0]]], ["me.", [[1, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -982,7 +1012,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [7]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [2]}]
   },
   "33": {
     "text": [
@@ -1030,7 +1061,7 @@
         [
           {
             "he": ["וְ֝אֹתֹתָ֗ם", " לֹ֣א", " תְנַכֵּֽרוּ׃"],
-            "en": [["Or", [0]], ["do you", [2]], ["not", [1]], ["acknowledge", [2]], ["their signs,", [0]]],
+            "en": [["Or", [[0, 0]]], ["do you", [2]], ["not", [1]], ["acknowledge", [2]], ["their", [[0, 2]]], ["signs,", [[0, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -1044,7 +1075,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 4, "starts": [1, 4]}]
   },
   "35": {
     "text": [
@@ -1052,7 +1084,7 @@
         [
           {
             "he": ["כִּ֤י", " לְי֣וֹם", " אֵ֭יד", " יֵחָ֣שֶׂךְ", " רָ֑ע"],
-            "en": [["that", [0]], ["the wicked", [4]], ["is spared", [3]], ["in the day of", [1]], ["calamity;", [2]]],
+            "en": [["that", [0]], ["the wicked", [4]], ["is spared", [3]], ["in", [[1, 0]]], ["the day of", [[1, 1]]], ["calamity;", [2]]],
             "verseIndex": 0
           }
         ]
@@ -1061,7 +1093,7 @@
         [
           {
             "he": ["לְי֖וֹם", " עֲבָר֣וֹת", " יוּבָֽלוּ׃"],
-            "en": [["in the day of", [0]], ["wrath", [1]], ["they are brought forth?", [2]]],
+            "en": [["in", [[0, 0]]], ["the day of", [[0, 1]]], ["wrath", [1]], ["they are brought forth?", [2]]],
             "verseIndex": 0
           }
         ]
@@ -1075,7 +1107,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "36": {
     "text": [
@@ -1083,7 +1116,7 @@
         [
           {
             "he": ["מִֽי־", "יַגִּ֣יד", " עַל־", "פָּנָ֣יו", " דַּרְכּ֑וֹ"],
-            "en": [["Who", [0]], ["will denounce", [1]], ["his way", [4]], ["to", [2]], ["his face?", [3]]],
+            "en": [["Who", [0]], ["will denounce", [1]], ["his", [[4, 1]]], ["way", [[4, 0]]], ["to", [2]], ["his", [[3, 1]]], ["face?", [[3, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -1092,7 +1125,7 @@
         [
           {
             "he": ["וְהוּא־", "עָ֝שָׂ֗ה", " מִ֣י", " יְשַׁלֶּם־", "לֽוֹ׃"],
-            "en": [["And what", [0]], ["he has done,", [1]], ["who", [2]], ["will repay", [3]], ["to him?", [4]]],
+            "en": [["And", [[0, 0]]], ["what", [[0, 1]]], ["he has done,", [1]], ["who", [2]], ["will repay", [3]], ["to", [[4, 0]]], ["him?", [[4, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -1106,7 +1139,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [3]}, {"word": 4, "starts": [3]}, {"word": 5, "starts": [1]}, {"word": 9, "starts": [1]}]
   },
   "37": {
     "text": [
@@ -1114,7 +1148,7 @@
         [
           {
             "he": ["וְ֭ה֭וּא", " לִקְבָר֣וֹת", " יוּבָ֑ל"],
-            "en": [["Indeed, he", [0]], ["will be brought forth", [2]], ["to the grave,", [1]]],
+            "en": [["Indeed,", [[0, 0]]], ["he", [[0, 1]]], ["will be brought forth", [2]], ["to", [[1, 0]]], ["the grave,", [[1, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -1123,7 +1157,7 @@
         [
           {
             "he": ["וְֽעַל־", "גָּדִ֥ישׁ", " יִשְׁקֽוֹד׃"],
-            "en": [["and", [0]], ["one will watch", [2]], ["over", [0]], ["the burial mound.", [1]]],
+            "en": [["and", [[0, 0]]], ["one will watch", [2]], ["over", [[0, 1]]], ["the burial mound.", [1]]],
             "verseIndex": 0
           }
         ]
@@ -1137,7 +1171,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}]
   },
   "38": {
     "text": [
@@ -1145,7 +1180,7 @@
         [
           {
             "he": ["מָֽתְקוּ־", "ל֗וֹ", " רִגְבֵ֫י־", "נָ֥חַל"],
-            "en": [["The clods of", [2]], ["the torrent", [3]], ["will be sweet", [0]], ["to him,", [1]]],
+            "en": [["The clods of", [2]], ["the torrent", [3]], ["will be sweet", [0]], ["to", [[1, 0]]], ["him,", [[1, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -1154,7 +1189,7 @@
         [
           {
             "he": ["וְ֭אַחֲרָ֭יו", " כׇּל־", "אָדָ֣ם", " יִמְשׁ֑וֹךְ"],
-            "en": [["and", [0]], ["every", [1]], ["man", [2]], ["will extend", [3]], ["after him,", [0]]],
+            "en": [["and", [[0, 0]]], ["every", [1]], ["man", [2]], ["will extend", [3]], ["after", [[0, 1]]], ["him,", [[0, 2]]]],
             "verseIndex": 0
           }
         ]
@@ -1169,6 +1204,7 @@
       }
     ],
     "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 4, "starts": [1, 5]}],
     "specialMarks": [{"word": 2, "type": "implied-maqaf"}]
   },
   "39": {
@@ -1178,7 +1214,7 @@
         [
           {
             "he": ["וּ֝לְפָנָ֗יו", " אֵ֣ין", " מִסְפָּֽר׃"],
-            "en": [["and to his face", [0]], ["there is not", [1]], ["numbering.", [2]]],
+            "en": [["and", [[0, 0]]], ["to", [[0, 1]]], ["his", [[0, 3]]], ["face", [[0, 2]]], ["there is not", [1]], ["numbering.", [2]]],
             "verseIndex": 0
           }
         ]
@@ -1192,7 +1228,8 @@
         "indexOfFirstWord": 8
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1, 2, 5]}]
   },
   "40": {
     "text": [
@@ -1200,7 +1237,7 @@
         [
           {
             "he": ["וְ֭אֵ֭יךְ", " תְּנַחֲמ֣וּנִי", " הָ֑בֶל"],
-            "en": [["So how", [0]], ["do you comfort me", [1]], ["in vain?", [2]]],
+            "en": [["So", [[0, 0]]], ["how", [[0, 1]]], ["do you comfort", [[1, 0]]], ["me", [[1, 1]]], ["in vain?", [2]]],
             "verseIndex": 0
           }
         ]
@@ -1209,7 +1246,7 @@
         [
           {
             "he": ["וּ֝תְשׁ֥וּבֹתֵיכֶ֗ם", " נִשְׁאַר־", "מָֽעַל׃"],
-            "en": [["And falsehood", [2]], ["is left", [1]], ["in your answers!”", [0]]],
+            "en": [["And falsehood", [2]], ["is left", [1]], ["in", [[0, 0]]], ["your", [[0, 1]]], ["answers!”", [[0, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -1223,7 +1260,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [5]}, {"word": 3, "starts": [7]}]
   },
   "41": {
     "text": [

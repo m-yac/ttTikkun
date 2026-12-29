@@ -2,8 +2,8 @@ import { type PageData, type VerseRange } from "./data";
 import { ketiv, expandAnnotation, pageElement, verseRefElement, verseKey,
          type OnPartArgs, type VerseNumberType } from "./tikkun";
 import { Transliteration } from "./transliteration";
-import { withSpecialLetters } from "./ai/specialText";
-import { makeGap, makeSpan, makeWord, syllabifyKetiv,
+import { countConsonants, divideHebrew, withSpecialLetters } from "./ai/specialText";
+import { makeGap, makeSegment, makeSpan, makeWord, syllabifyKetiv,
          syllabifyText } from "./ai/makeWord";
 import { getContentWidth, isOneLine } from "./ai/measure";
 import { wordElements } from "./ai/wordElements";
@@ -159,7 +159,18 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
       if (text === '') { return null; }
       const word = makeSpan('word');
       word.dataset.word = key;
-      word.append(...withSpecialLetters(text, special.letters));
+      if (special.segments.length === 0) {
+        word.append(...withSpecialLetters(text, special.letters));
+      }
+      else {
+        let before = 0;
+        for (const { text: part, segment } of divideHebrew(text, special.segments)) {
+          const span = makeSegment(segment);
+          span.append(...withSpecialLetters(part, special.letters, before));
+          word.append(span);
+          before += countConsonants(part);
+        }
+      }
       // Syllabifying is slow, so don't until there's something to match
       onceSyllabified.push(() => {
         const read = plainKri(he).text;
@@ -193,11 +204,12 @@ export const pageAttrs: Record<PageType, PageAttrs> = {
     onPart: (args, translit) => wordElements(args, true, ({ key, he }, special, isFirstWord) => {
       const { text, after } = plainKri(he);
       if (text.trim() === '') { return null; }
-      const { tlSyls, tlSeps, tlStressed } =
+      const { tlSyls, tlSeps, tlStressed, tlParts } =
         syllabifyText(text, translit, special.earlySilluq);
       if (tlSyls.join('') === '') { return null; }
       return makeWord(key, tlSyls, {
         seps: tlSeps,
+        tlParts,
         capitalize: isFirstWord && args.startsVerse,
         bold: translit.boldAccents ? tlStressed : [],
         outsideBox: after?.length,

@@ -6,7 +6,7 @@
         [
           {
             "he": ["וְאִם־", "לֹ֕א", " הַגִּ֣ידוּ", " לִ֔י", " וְאֶפְנֶ֥ה", " עַל־", "יָמִ֖ין", " א֥וֹ", " עַל־", "שְׂמֹֽאל׃"],
-            "en": [["But if", [0]], ["not,", [1]], ["tell", [2]], ["me,", [3]], ["so that I will turn", [4]], ["to", [5]], ["the right", [6]], ["or", [7]], ["to", [8]], ["the left.”", [9]]],
+            "en": [["But", [[0, 0]]], ["if", [[0, 1]]], ["not,", [1]], ["tell", [2]], ["me,", [3]], ["so that", [[4, 0]]], ["I will turn", [[4, 1]]], ["to", [5]], ["the right", [6]], ["or", [7]], ["to", [8]], ["the left.”", [9]]],
             "verseIndex": 0
           }
         ]
@@ -20,7 +20,8 @@
         "indexOfFirstWord": 10
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "1": {
     "text": [
@@ -28,7 +29,7 @@
         [
           {
             "he": ["וַיַּ֨עַן", " לָבָ֤ן", " וּבְתוּאֵל֙", " וַיֹּ֣אמְר֔וּ", " מֵיְהֹוָ֖ה", " יָצָ֣א", " הַדָּבָ֑ר", " לֹ֥א"],
-            "en": [["Then", [0]], ["Laban", [1]], ["and Bethuel", [2]], ["answered", [0]], ["and said,", [3]], ["“The thing", [6]], ["has come", [5]], ["from יהוה;", [4]], ["we are", [[26, 2, 0, 0]]]],
+            "en": [["Then", [[0, 0]]], ["Laban", [1]], ["and", [[2, 0]]], ["Bethuel", [[2, 1]]], ["answered", [[0, 1]]], ["and", [[3, 0]]], ["said,", [[3, 1]]], ["“The", [[6, 0]]], ["thing", [[6, 1]]], ["has come", [5]], ["from", [[4, 0]]], ["יהוה;", [[4, 1]]], ["we are", [[26, 2, 0, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -42,7 +43,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "2": {
     "text": [
@@ -55,7 +57,7 @@
           },
           {
             "he": [" הִנֵּֽה־", "רִבְקָ֥ה", " לְפָנֶ֖יךָ", " קַ֣ח"],
-            "en": [["Behold,", [0]], ["Rebekah", [1]], ["{is} before you.", [2]], ["Take her", [3]]],
+            "en": [["Behold,", [0]], ["Rebekah", [1]], ["{is}", [[2, 1]]], ["before", [[2, 0]]], ["you.", [[2, 2]]], ["Take her", [3]]],
             "verseIndex": 1
           }
         ]
@@ -75,7 +77,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 8, "starts": [1, 4]}]
   },
   "3": {
     "text": [
@@ -83,12 +86,12 @@
         [
           {
             "he": ["וָלֵ֑ךְ", " וּתְהִ֤י", " אִשָּׁה֙", " לְבֶן־", "אֲדֹנֶ֔יךָ", " כַּאֲשֶׁ֖ר", " דִּבֶּ֥ר", " יְהֹוָֽה׃"],
-            "en": [["and go,", [0]], ["and let her be", [1]], ["the wife", [2]], ["of the son of", [3]], ["your master,", [4]], ["as", [5]], ["יהוה", [7]], ["has spoken.”", [6]]],
+            "en": [["and", [[0, 0]]], ["go,", [[0, 1]]], ["and", [[1, 0]]], ["let her be", [[1, 1]]], ["the wife", [2]], ["of", [[3, 0]]], ["the son of", [[3, 1]]], ["your", [[4, 1]]], ["master,", [[4, 0]]], ["as", [5]], ["יהוה", [7]], ["has spoken.”", [6]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיְהִ֕י"],
-            "en": [["Then it happened,", [0]]],
+            "en": [["Then", [[0, 0]]], ["it happened,", [[0, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -108,7 +111,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [4]}, {"word": 8, "starts": [1]}]
   },
   "4": {
     "text": [
@@ -116,7 +120,7 @@
         [
           {
             "he": ["כַּאֲשֶׁ֥ר", " שָׁמַ֛ע", " עֶ֥בֶד", " אַבְרָהָ֖ם", " אֶת־", "דִּבְרֵיהֶ֑ם", " וַיִּשְׁתַּ֥חוּ"],
-            "en": [["when", [0]], ["the servant of", [2]], ["Abraham", [3]], ["heard", [1]], ["their words,", [4, 5]], ["that he bowed down", [6]]],
+            "en": [["when", [0]], ["the servant of", [2]], ["Abraham", [3]], ["heard", [1]], ["their", [[5, 1]]], ["words,", [4, [5, 0]]], ["that", [[6, 0]]], ["he bowed down", [[6, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -130,7 +134,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 5, "starts": [4]}, {"word": 6, "starts": [1]}]
   },
   "5": {
     "text": [
@@ -138,12 +143,12 @@
         [
           {
             "he": ["אַ֖רְצָה", " לַֽיהֹוָֽה׃"],
-            "en": [["to the ground", [0]], ["before יהוה.", [1]]],
+            "en": [["to", [[0, 1]]], ["the ground", [[0, 0]]], ["before", [[1, 0]]], ["יהוה.", [[1, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיּוֹצֵ֨א", " הָעֶ֜בֶד", " כְּלֵי־", "כֶ֨סֶף", " וּכְלֵ֤י", " זָהָב֙"],
-            "en": [["Then", [0]], ["the servant", [1]], ["brought out", [0]], ["jewelry of", [2]], ["silver", [3]], ["and jewelry of", [4]], ["gold,", [5]]],
+            "en": [["Then", [[0, 0]]], ["the", [[1, 0]]], ["servant", [[1, 1]]], ["brought out", [[0, 1]]], ["jewelry of", [2]], ["silver", [3]], ["and", [[4, 0]]], ["jewelry of", [[4, 1]]], ["gold,", [5]]],
             "verseIndex": 1
           }
         ]
@@ -163,7 +168,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [3]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "6": {
     "text": [
@@ -171,7 +177,7 @@
         [
           {
             "he": ["וּבְגָדִ֔ים", " וַיִּתֵּ֖ן", " לְרִבְקָ֑ה", " וּמִ֨גְדָּנֹ֔ת", " נָתַ֥ן", " לְאָחִ֖יהָ", " וּלְאִמָּֽהּ׃"],
-            "en": [["and clothing,", [0]], ["and gave them", [1]], ["to Rebekah.", [2]], ["And", [3]], ["he gave", [4]], ["valuable things", [3]], ["to her brother", [5]], ["and to her mother.", [6]]],
+            "en": [["and", [[0, 0]]], ["clothing,", [[0, 1]]], ["and", [[1, 0]]], ["gave them", [[1, 1]]], ["to", [[2, 0]]], ["Rebekah.", [[2, 1]]], ["And", [[3, 0]]], ["he gave", [4]], ["valuable things", [[3, 1]]], ["to", [[5, 0]]], ["her", [[5, 2]]], ["brother", [[5, 1]]], ["and", [[6, 0]]], ["to", [[6, 1]]], ["her", [[6, 3]]], ["mother.", [[6, 2]]]],
             "verseIndex": 0
           }
         ]
@@ -185,7 +191,8 @@
         "indexOfFirstWord": 6
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1, 4]}, {"word": 6, "starts": [1, 2, 4]}]
   },
   "7": {
     "text": [
@@ -193,7 +200,7 @@
         [
           {
             "he": ["וַיֹּאכְל֣וּ", " וַיִּשְׁתּ֗וּ", " ה֛וּא", " וְהָאֲנָשִׁ֥ים", " אֲשֶׁר־", "עִמּ֖וֹ", " וַיָּלִ֑ינוּ"],
-            "en": [["Then", [0]], ["he", [2]], ["and the men", [3]], ["who", [4]], ["{were} with him", [5]], ["ate", [0]], ["and drank", [1]], ["and lodged.", [6]]],
+            "en": [["Then", [[0, 0]]], ["he", [2]], ["and", [[3, 0]]], ["the", [[3, 1]]], ["men", [[3, 2]]], ["who", [4]], ["{were} with", [[5, 0]]], ["him", [[5, 1]]], ["ate", [[0, 1]]], ["and", [[1, 0]]], ["drank", [[1, 1]]], ["and", [[6, 0]]], ["lodged.", [[6, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -207,7 +214,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 3, "starts": [1, 2]}, {"word": 5, "starts": [2]}, {"word": 6, "starts": [1]}]
   },
   "8": {
     "text": [
@@ -215,12 +223,12 @@
         [
           {
             "he": ["וַיָּק֣וּמוּ", " בַבֹּ֔קֶר", " וַיֹּ֖אמֶר", " שַׁלְּחֻ֥נִי", " לַֽאדֹנִֽי׃"],
-            "en": [["Then", [0]], ["in the morning", [1]], ["they got up,", [0]], ["and he said,", [2]], ["“Send me", [3]], ["to my master.”", [4]]],
+            "en": [["Then", [[0, 0]]], ["in the", [[1, 0]]], ["morning", [[1, 1]]], ["they got up,", [[0, 1]]], ["and", [[2, 0]]], ["he said,", [[2, 1]]], ["“Send", [[3, 0]]], ["me", [[3, 1]]], ["to", [[4, 0]]], ["my", [[4, 2]]], ["master.”", [[4, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיֹּ֤אמֶר", " אָחִ֙יהָ֙"],
-            "en": [["But", [0]], ["her brother", [1]], ["and her mother", [[26, 9, 0, 0]]]],
+            "en": [["But", [[0, 0]]], ["her", [[1, 1]]], ["brother", [[1, 0]]], ["and", [[26, 9, 0, 0, 0]]], ["her", [[26, 9, 0, 0, 2]]], ["mother", [[26, 9, 0, 0, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -240,7 +248,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [3]}, {"word": 4, "starts": [1, 4]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [3]}]
   },
   "9": {
     "text": [
@@ -248,7 +257,7 @@
         [
           {
             "he": ["וְאִמָּ֔הּ", " תֵּשֵׁ֨ב", " הַנַּעֲרָ֥", " אִתָּ֛נוּ", " יָמִ֖ים", " א֣וֹ", " עָשׂ֑וֹר", " אַחַ֖ר", " תֵּלֵֽךְ׃"],
-            "en": [["said,", [[26, 8, 1, 0]]], ["“Let", [1]], ["the young woman", [2]], ["stay", [1]], ["with us", [3]], ["a few days,", [4]], ["at least", [5]], ["ten.", [6]], ["After that", [7]], ["she will go.”", [8]]],
+            "en": [["said,", [[26, 8, 1, 0, 1]]], ["“Let", [1]], ["the", [[2, 0]]], ["young woman", [[2, 1]]], ["stay", [1]], ["with", [[3, 0]]], ["us", [[3, 1]]], ["a few days,", [4]], ["at least", [5]], ["ten.", [6]], ["After that", [7]], ["she will go.”", [8]]],
             "verseIndex": 0
           }
         ]
@@ -262,7 +271,8 @@
         "indexOfFirstWord": 2
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1, 3]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [2]}]
   },
   "10": {
     "text": [
@@ -270,7 +280,7 @@
         [
           {
             "he": ["וַיֹּ֤אמֶר", " אֲלֵהֶם֙", " אַל־", "תְּאַחֲר֣וּ", " אֹתִ֔י", " וַֽיהֹוָ֖ה", " הִצְלִ֣יחַ", " דַּרְכִּ֑י"],
-            "en": [["But he said", [0]], ["to them,", [1]], ["“Do", [3]], ["not", [2]], ["detain", [3]], ["me,", [4]], ["since יהוה", [5]], ["has made", [6]], ["my journey", [7]], ["succeed.", [6]]],
+            "en": [["But", [[0, 0]]], ["he said", [[0, 1]]], ["to", [[1, 0]]], ["them,", [[1, 1]]], ["“Do", [3]], ["not", [2]], ["detain", [3]], ["me,", [4]], ["since", [[5, 0]]], ["יהוה", [[5, 1]]], ["has made", [6]], ["my", [[7, 1]]], ["journey", [[7, 0]]], ["succeed.", [6]]],
             "verseIndex": 0
           }
         ]
@@ -284,7 +294,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [2]}, {"word": 5, "starts": [1]}, {"word": 7, "starts": [3]}]
   },
   "11": {
     "text": [
@@ -292,12 +303,12 @@
         [
           {
             "he": ["שַׁלְּח֕וּנִי", " וְאֵלְכָ֖ה", " לַֽאדֹנִֽי׃"],
-            "en": [["Send me off", [0]], ["so that I will go", [1]], ["to my master.”", [2]]],
+            "en": [["Send", [[0, 0]]], ["me", [[0, 1]]], ["off", [[0, 0]]], ["so that", [[1, 0]]], ["I will go", [[1, 1]]], ["to", [[2, 0]]], ["my", [[2, 2]]], ["master.”", [[2, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיֹּאמְר֖וּ", " נִקְרָ֣א", " לַֽנַּעֲרָ֑", " וְנִשְׁאֲלָ֖ה"],
-            "en": [["Then they said,", [0]], ["“Let’s call", [1]], ["for the young woman", [2]], ["and ask", [3]]],
+            "en": [["Then", [[0, 0]]], ["they said,", [[0, 1]]], ["“Let’s call", [1]], ["for the", [[2, 0]]], ["young woman", [[2, 1]]], ["and", [[3, 0]]], ["ask", [[3, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -317,7 +328,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [4]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1, 4]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "12": {
     "text": [
@@ -325,12 +337,12 @@
         [
           {
             "he": ["אֶת־", "פִּֽיהָ׃"],
-            "en": [["her mouth.”", [0, 1]]],
+            "en": [["her", [[1, 1]]], ["mouth.”", [0, [1, 0]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיִּקְרְא֤וּ", " לְרִבְקָה֙", " וַיֹּאמְר֣וּ", " אֵלֶ֔יהָ", " הֲתֵלְכִ֖י", " עִם־"],
-            "en": [["So they called", [0]], ["for Rebekah", [1]], ["and said", [2]], ["to her,", [3]], ["“Will you go", [4]], ["with", [5]]],
+            "en": [["So", [[0, 0]]], ["they called", [[0, 1]]], ["for", [[1, 0]]], ["Rebekah", [[1, 1]]], ["and", [[2, 0]]], ["said", [[2, 1]]], ["to", [[3, 0]]], ["her,", [[3, 1]]], ["“Will", [[4, 0]]], ["you go", [[4, 1]]], ["with", [5]]],
             "verseIndex": 1
           }
         ]
@@ -350,7 +362,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [2]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [3]}, {"word": 6, "starts": [1]}]
   },
   "13": {
     "text": [
@@ -358,12 +371,12 @@
         [
           {
             "he": ["הָאִ֣ישׁ", " הַזֶּ֑ה", " וַתֹּ֖אמֶר", " אֵלֵֽךְ׃"],
-            "en": [["this", [1]], ["man?”", [0]], ["And she said,", [2]], ["“I will go.”", [3]]],
+            "en": [["this", [1]], ["man?”", [0]], ["And", [[2, 0]]], ["she said,", [[2, 1]]], ["“I will go.”", [3]]],
             "verseIndex": 0
           },
           {
             "he": [" וַֽיְשַׁלְּח֛וּ", " אֶת־", "רִבְקָ֥ה", " אֲחֹתָ֖ם"],
-            "en": [["Then they sent off", [0]], ["Rebekah", [1, 2]], ["their sister", [3]]],
+            "en": [["Then", [[0, 0]]], ["they sent off", [[0, 1]]], ["Rebekah", [1, 2]], ["their", [[3, 1]]], ["sister", [[3, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -383,7 +396,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 7, "starts": [3]}]
   },
   "14": {
     "text": [
@@ -391,12 +405,12 @@
         [
           {
             "he": ["וְאֶת־", "מֵנִקְתָּ֑הּ", " וְאֶת־", "עֶ֥בֶד", " אַבְרָהָ֖ם", " וְאֶת־", "אֲנָשָֽׁיו׃"],
-            "en": [["and", [0]], ["her nurse", [1]], ["and", [2]], ["the servant of", [3]], ["Abraham", [4]], ["and", [5]], ["his men.", [6]]],
+            "en": [["and", [[0, 0]]], ["her", [[1, 1]]], ["nurse", [[1, 0]]], ["and", [[2, 0]]], ["the servant of", [3]], ["Abraham", [4]], ["and", [[5, 0]]], ["his", [[6, 1]]], ["men.", [[6, 0]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיְבָרְכ֤וּ"],
-            "en": [["And they blessed", [0]]],
+            "en": [["And", [[0, 0]]], ["they blessed", [[0, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -416,7 +430,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [4]}, {"word": 2, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [4]}, {"word": 7, "starts": [1]}]
   },
   "15": {
     "text": [
@@ -424,7 +439,7 @@
         [
           {
             "he": ["אֶת־", "רִבְקָה֙", " וַיֹּ֣אמְרוּ", " לָ֔הּ", " אֲחֹתֵ֕נוּ", " אַ֥תְּ", " הֲיִ֖י", " לְאַלְפֵ֣י"],
-            "en": [["Rebekah", [0, 1]], ["and said", [2]], ["to her,", [3]], ["“Our sister,", [4]], ["may", [6]], ["you", [5]], ["become", [6]], ["thousands of", [7]]],
+            "en": [["Rebekah", [0, 1]], ["and", [[2, 0]]], ["said", [[2, 1]]], ["to", [[3, 0]]], ["her,", [[3, 1]]], ["“Our", [[4, 1]]], ["sister,", [[4, 0]]], ["may", [6]], ["you", [5]], ["become", [6]], ["thousands of", [7]]],
             "verseIndex": 0
           }
         ]
@@ -438,7 +453,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [3]}]
   },
   "16": {
     "text": [
@@ -446,12 +462,12 @@
         [
           {
             "he": ["רְבָבָ֑ה", " וְיִירַ֣שׁ", " זַרְעֵ֔ךְ", " אֵ֖ת", " שַׁ֥עַר", " שֹׂנְאָֽיו׃"],
-            "en": [["myriads,", [0]], ["and may", [1]], ["your offspring", [2]], ["possess", [1]], ["the gates of", [3, 4]], ["{those} hating them!”", [5]]],
+            "en": [["myriads,", [0]], ["and", [[1, 0]]], ["may", [[1, 1]]], ["your", [[2, 1]]], ["offspring", [[2, 0]]], ["possess", [[1, 1]]], ["the gates of", [3, 4]], ["{those} hating", [[5, 0]]], ["them!”", [[5, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַתָּ֨קׇם", " רִבְקָ֜ה"],
-            "en": [["Then", [0]], ["Rebekah", [1]], ["got up", [0]]],
+            "en": [["Then", [[0, 0]]], ["Rebekah", [1]], ["got up", [[0, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -471,7 +487,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [3]}, {"word": 5, "starts": [4]}, {"word": 6, "starts": [1]}]
   },
   "17": {
     "text": [
@@ -479,7 +496,7 @@
         [
           {
             "he": ["וְנַעֲרֹתֶ֗יהָ", " וַתִּרְכַּ֙בְנָה֙", " עַל־", "הַגְּמַלִּ֔ים", " וַתֵּלַ֖כְנָה", " אַחֲרֵ֣י"],
-            "en": [["and her maids,", [0]], ["and they mounted", [1, 2]], ["the camels", [3]], ["and went", [4]], ["with", [5]]],
+            "en": [["and", [[0, 0]]], ["her", [[0, 2]]], ["maids,", [[0, 1]]], ["and", [[1, 0]]], ["they mounted", [[1, 1], 2]], ["the", [[3, 0]]], ["camels", [[3, 1]]], ["and", [[4, 0]]], ["went", [[4, 1]]], ["with", [5]]],
             "verseIndex": 0
           }
         ]
@@ -493,7 +510,8 @@
         "indexOfFirstWord": 2
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1, 6]}, {"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "18": {
     "text": [
@@ -501,7 +519,7 @@
         [
           {
             "he": ["הָאִ֑ישׁ", " וַיִּקַּ֥ח", " הָעֶ֛בֶד", " אֶת־", "רִבְקָ֖ה", " וַיֵּלַֽךְ׃"],
-            "en": [["the man.", [0]], ["So", [1]], ["the servant", [2]], ["took", [1]], ["Rebekah", [3, 4]], ["and left.", [5]]],
+            "en": [["the", [[0, 0]]], ["man.", [[0, 1]]], ["So", [[1, 0]]], ["the", [[2, 0]]], ["servant", [[2, 1]]], ["took", [[1, 1]]], ["Rebekah", [3, 4]], ["and", [[5, 0]]], ["left.", [[5, 1]]]],
             "verseIndex": 0
           },
           {
@@ -526,7 +544,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "19": {
     "text": [
@@ -534,12 +553,12 @@
         [
           {
             "he": ["מִבּ֔וֹא", " בְּאֵ֥ר", " לַחַ֖י", " רֹאִ֑י", " וְה֥וּא", " יוֹשֵׁ֖ב", " בְּאֶ֥רֶץ", " הַנֶּֽגֶב׃"],
-            "en": [["from going to", [0]], ["Beer", [1]], ["Lahai", [2]], ["Roi,", [3]], ["and he", [4]], ["was living", [5]], ["in the land of", [6]], ["the Negeb.", [7]]],
+            "en": [["from", [[0, 0]]], ["going to", [[0, 1]]], ["Beer", [1]], ["Lahai", [2]], ["Roi,", [3]], ["and", [[4, 0]]], ["he", [[4, 1]]], ["was living", [5]], ["in", [[6, 0]]], ["the land of", [[6, 1]]], ["the", [[7, 0]]], ["Negeb.", [[7, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיֵּצֵ֥א"],
-            "en": [["And", [0]], ["Isaac", [[26, 20, 0, 0]]]],
+            "en": [["And", [[0, 0]]], ["Isaac", [[26, 20, 0, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -559,7 +578,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 6, "starts": [1]}, {"word": 7, "starts": [1]}, {"word": 8, "starts": [1]}]
   },
   "20": {
     "text": [
@@ -567,7 +587,7 @@
         [
           {
             "he": ["יִצְחָ֛ק", " לָשׂ֥וּחַ", " בַּשָּׂדֶ֖ה", " לִפְנ֣וֹת", " עָ֑רֶב", " וַיִּשָּׂ֤א", " עֵינָיו֙", " וַיַּ֔רְא"],
-            "en": [["went", [[26, 19, 1, 0]]], ["to meditate", [1]], ["in the field", [2]], ["as it was turning toward", [3]], ["evening,", [4]], ["and he lifted", [5]], ["his eyes", [6]], ["and saw", [7]]],
+            "en": [["went", [[26, 19, 1, 0, 1]]], ["to", [[1, 0]]], ["meditate", [[1, 1]]], ["in the", [[2, 0]]], ["field", [[2, 1]]], ["as", [[3, 0]]], ["it was turning toward", [[3, 1]]], ["evening,", [4]], ["and", [[5, 0]]], ["he lifted", [[5, 1]]], ["his", [[6, 1]]], ["eyes", [[6, 0]]], ["and", [[7, 0]]], ["saw", [[7, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -581,7 +601,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [4]}, {"word": 7, "starts": [1]}]
   },
   "21": {
     "text": [
@@ -589,12 +610,12 @@
         [
           {
             "he": ["וְהִנֵּ֥ה", " גְמַלִּ֖ים", " בָּאִֽים׃"],
-            "en": [["that, behold,", [0]], ["camels", [1]], ["were coming.", [2]]],
+            "en": [["that,", [[0, 0]]], ["behold,", [[0, 1]]], ["camels", [1]], ["were coming.", [2]]],
             "verseIndex": 0
           },
           {
             "he": [" וַתִּשָּׂ֤א", " רִבְקָה֙", " אֶת־", "עֵינֶ֔יהָ", " וַתֵּ֖רֶא", " אֶת־"],
-            "en": [["And", [0]], ["Rebekah", [1]], ["lifted", [0]], ["her eyes", [2, 3]], ["and saw", [4]]],
+            "en": [["And", [[0, 0]]], ["Rebekah", [1]], ["lifted", [[0, 1]]], ["her", [[3, 1]]], ["eyes", [2, [3, 0]]], ["and", [[4, 0]]], ["saw", [[4, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -614,7 +635,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 6, "starts": [4]}, {"word": 7, "starts": [1]}]
   },
   "22": {
     "text": [
@@ -622,12 +644,12 @@
         [
           {
             "he": ["יִצְחָ֑ק", " וַתִּפֹּ֖ל", " מֵעַ֥ל", " הַגָּמָֽל׃"],
-            "en": [["Isaac.", [[26, 21, 1, 5], 0]], ["Then she dismounted", [1]], ["from", [2]], ["the camel,", [3]]],
+            "en": [["Isaac.", [[26, 21, 1, 5], 0]], ["Then", [[1, 0]]], ["she dismounted", [[1, 1]]], ["from", [2]], ["the", [[3, 0]]], ["camel,", [[3, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַתֹּ֣אמֶר", " אֶל־", "הָעֶ֗בֶד", " מִֽי־", "הָאִ֤ישׁ"],
-            "en": [["and she said", [0]], ["to", [1]], ["the servant,", [2]], ["“Who {is}", [3]], ["that", [[26, 23, 0, 0]]]],
+            "en": [["and", [[0, 0]]], ["she said", [[0, 1]]], ["to", [1]], ["the", [[2, 0]]], ["servant,", [[2, 1]]], ["“Who {is}", [3]], ["that", [[26, 23, 0, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -647,7 +669,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "23": {
     "text": [
@@ -655,7 +678,7 @@
         [
           {
             "he": ["הַלָּזֶה֙", " הַהֹלֵ֤ךְ", " בַּשָּׂדֶה֙", " לִקְרָאתֵ֔נוּ", " וַיֹּ֥אמֶר", " הָעֶ֖בֶד", " ה֣וּא"],
-            "en": [["man", [[26, 22, 1, 4]]], ["in the field", [2]], ["who is coming", [1]], ["to meet us?”", [3]], ["And", [4]], ["the servant", [5]], ["said,", [4]], ["“He", [6]]],
+            "en": [["man", [[26, 22, 1, 4]]], ["in the", [[2, 0]]], ["field", [[2, 1]]], ["who", [[1, 0]]], ["is coming", [[1, 1]]], ["to", [[3, 0]]], ["meet", [[3, 1]]], ["us?”", [[3, 2]]], ["And", [[4, 0]]], ["the", [[5, 0]]], ["servant", [[5, 1]]], ["said,", [[4, 1]]], ["“He", [6]]],
             "verseIndex": 0
           }
         ]
@@ -669,7 +692,8 @@
         "indexOfFirstWord": 5
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1, 5]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "24": {
     "text": [
@@ -677,12 +701,12 @@
         [
           {
             "he": ["אֲדֹנִ֑י", " וַתִּקַּ֥ח", " הַצָּעִ֖יף", " וַתִּתְכָּֽס׃"],
-            "en": [["{is} my master.”", [0]], ["So she took", [1]], ["the veil", [2]], ["and covered herself.", [3]]],
+            "en": [["{is}", [[0, 0]]], ["my", [[0, 1]]], ["master.”", [[0, 0]]], ["So", [[1, 0]]], ["she took", [[1, 1]]], ["the", [[2, 0]]], ["veil", [[2, 1]]], ["and", [[3, 0]]], ["covered herself.", [[3, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיְסַפֵּ֥ר", " הָעֶ֖בֶד", " לְיִצְחָ֑ק"],
-            "en": [["Then", [0]], ["the servant", [1]], ["reported", [0]], ["to Isaac", [2]]],
+            "en": [["Then", [[0, 0]]], ["the", [[1, 0]]], ["servant", [[1, 1]]], ["reported", [[0, 1]]], ["to", [[2, 0]]], ["Isaac", [[2, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -702,7 +726,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [3]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "25": {
     "text": [
@@ -710,12 +735,12 @@
         [
           {
             "he": ["אֵ֥ת", " כׇּל־", "הַדְּבָרִ֖ים", " אֲשֶׁ֥ר", " עָשָֽׂה׃"],
-            "en": [["all", [0, 1]], ["the things", [2]], ["that", [3]], ["he had done.", [4]]],
+            "en": [["all", [0, 1]], ["the", [[2, 0]]], ["things", [[2, 1]]], ["that", [3]], ["he had done.", [4]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיְבִאֶ֣הָ", " יִצְחָ֗ק", " הָאֹ֙הֱלָה֙"],
-            "en": [["Then", [0]], ["Isaac", [1]], ["brought her", [0]], ["into the tent of", [2]]],
+            "en": [["Then", [[0, 0]]], ["Isaac", [1]], ["brought", [[0, 1]]], ["her", [[0, 2]]], ["into", [[2, 2]]], ["the", [[2, 0]]], ["tent of", [[2, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -735,7 +760,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 5, "starts": [1, 4]}, {"word": 7, "starts": [1, 4]}]
   },
   "26": {
     "text": [
@@ -743,7 +769,7 @@
         [
           {
             "he": ["שָׂרָ֣ה", " אִמּ֔וֹ", " וַיִּקַּ֧ח", " אֶת־", "רִבְקָ֛ה", " וַתְּהִי־", "ל֥וֹ", " לְאִשָּׁ֖ה", " וַיֶּאֱהָבֶ֑הָ"],
-            "en": [["Sarah", [0]], ["his mother,", [1]], ["and he took", [2]], ["Rebekah,", [3, 4]], ["and she became", [5]], ["a wife", [7]], ["to him.", [6]], ["And", [8]], ["Isaac", [[26, 27, 0, 1]]]],
+            "en": [["Sarah", [0]], ["his", [[1, 1]]], ["mother,", [[1, 0]]], ["and", [[2, 0]]], ["he took", [[2, 1]]], ["Rebekah,", [3, 4]], ["and", [[5, 0]]], ["she became", [[5, 1]]], ["a wife", [7]], ["to", [[6, 0]]], ["him.", [[6, 1]]], ["And", [[8, 0]]], ["Isaac", [[26, 27, 0, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -757,7 +783,8 @@
         "indexOfFirstWord": 3
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [2]}, {"word": 2, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}, {"word": 8, "starts": [1, 5]}]
   },
   "27": {
     "text": [
@@ -765,7 +792,7 @@
         [
           {
             "he": ["וַיִּנָּחֵ֥ם", " יִצְחָ֖ק", " אַחֲרֵ֥י", " אִמּֽוֹ׃"],
-            "en": [["loved her,", [[26, 26, 0, 8]]], ["and he was comforted", [0]], ["after", [2]], ["his mother.", [3]]],
+            "en": [["loved", [[26, 26, 0, 8, 1]]], ["her,", [[26, 26, 0, 8, 2]]], ["and", [[0, 0]]], ["he was comforted", [[0, 1]]], ["after", [2]], ["his", [[3, 1]]], ["mother.", [[3, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -779,7 +806,8 @@
         "indexOfFirstWord": 12
       }
     ],
-    "isPetucha": true
+    "isPetucha": true,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 3, "starts": [2]}]
   },
   "28": {
     "text": [
@@ -787,12 +815,12 @@
         [
           {
             "he": ["וַיֹּ֧סֶף", " אַבְרָהָ֛ם", " וַיִּקַּ֥ח", " אִשָּׁ֖ה", " וּשְׁמָ֥הּ", " קְטוּרָֽה׃"],
-            "en": [["Then", [0]], ["Abraham", [1]], ["added", [0]], ["and took", [2]], ["a wife,", [3]], ["and her name", [4]], ["{was} Keturah.", [5]]],
+            "en": [["Then", [[0, 0]]], ["Abraham", [1]], ["added", [[0, 1]]], ["and", [[2, 0]]], ["took", [[2, 1]]], ["a wife,", [3]], ["and", [[4, 0]]], ["her", [[4, 2]]], ["name", [[4, 1]]], ["{was} Keturah.", [5]]],
             "verseIndex": 0
           },
           {
             "he": [" וַתֵּ֣לֶד", " ל֗וֹ"],
-            "en": [["And she bore", [0]], ["for him", [1]]],
+            "en": [["And", [[0, 0]]], ["she bore", [[0, 1]]], ["for", [[1, 0]]], ["him", [[1, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -812,7 +840,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1, 3]}, {"word": 6, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "29": {
     "text": [
@@ -820,7 +849,7 @@
         [
           {
             "he": ["אֶת־", "זִמְרָן֙", " וְאֶת־", "יׇקְשָׁ֔ן", " וְאֶת־", "מְדָ֖ן", " וְאֶת־", "מִדְיָ֑ן", " וְאֶת־", "יִשְׁבָּ֖ק"],
-            "en": [["Zimran", [0, 1]], ["and", [2]], ["Jokshan", [3]], ["and", [4]], ["Medan", [5]], ["and", [6]], ["Midian", [7]], ["and", [8]], ["Ishbak", [9]]],
+            "en": [["Zimran", [0, 1]], ["and", [[2, 0]]], ["Jokshan", [3]], ["and", [[4, 0]]], ["Medan", [5]], ["and", [[6, 0]]], ["Midian", [7]], ["and", [[8, 0]]], ["Ishbak", [9]]],
             "verseIndex": 0
           }
         ]
@@ -834,7 +863,8 @@
         "indexOfFirstWord": 2
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 6, "starts": [1]}, {"word": 8, "starts": [1]}]
   },
   "30": {
     "text": [
@@ -842,12 +872,12 @@
         [
           {
             "he": ["וְאֶת־", "שֽׁוּחַ׃"],
-            "en": [["and", [0]], ["Shuah.", [1]]],
+            "en": [["and", [[0, 0]]], ["Shuah.", [1]]],
             "verseIndex": 0
           },
           {
             "he": [" וְיׇקְשָׁ֣ן", " יָלַ֔ד", " אֶת־", "שְׁבָ֖א", " וְאֶת־", "דְּדָ֑ן", " וּבְנֵ֣י", " דְדָ֔ן"],
-            "en": [["And Jokshan", [0]], ["fathered", [1]], ["Sheba", [2, 3]], ["and", [4]], ["Dedan.", [5]], ["And the descendants of", [6]], ["Dedan", [7]]],
+            "en": [["And", [[0, 0]]], ["Jokshan", [[0, 1]]], ["fathered", [1]], ["Sheba", [2, 3]], ["and", [[4, 0]]], ["Dedan.", [5]], ["And", [[6, 0]]], ["the descendants of", [[6, 1]]], ["Dedan", [7]]],
             "verseIndex": 1
           }
         ]
@@ -867,7 +897,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 6, "starts": [1]}, {"word": 8, "starts": [1]}]
   },
   "31": {
     "text": [
@@ -875,12 +906,12 @@
         [
           {
             "he": ["הָי֛וּ", " אַשּׁוּרִ֥ם", " וּלְטוּשִׁ֖ם", " וּלְאֻמִּֽים׃"],
-            "en": [["were", [0]], ["the Asshurites", [1]], ["and the Letushites", [2]], ["and the Leummites.", [3]]],
+            "en": [["were", [0]], ["the Asshurites", [1]], ["and", [[2, 0]]], ["the Letushites", [[2, 1]]], ["and", [[3, 0]]], ["the Leummites.", [[3, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וּבְנֵ֣י", " מִדְיָ֗ן", " עֵיפָ֤ה", " וָעֵ֙פֶר֙"],
-            "en": [["And the sons of", [0]], ["Midian {were}", [1]], ["Ephah", [2]], ["and Epher", [3]]],
+            "en": [["And", [[0, 0]]], ["the sons of", [[0, 1]]], ["Midian {were}", [1]], ["Ephah", [2]], ["and", [[3, 0]]], ["Epher", [[3, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -900,7 +931,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "32": {
     "text": [
@@ -908,12 +940,12 @@
         [
           {
             "he": ["וַחֲנֹ֔ךְ", " וַאֲבִידָ֖ע", " וְאֶלְדָּעָ֑ה", " כׇּל־", "אֵ֖לֶּה", " בְּנֵ֥י", " קְטוּרָֽה׃"],
-            "en": [["and Hanoch", [0]], ["and Abida", [1]], ["and Eldaah.", [2]], ["All of", [3]], ["those {were}", [4]], ["the descendants of", [5]], ["Keturah.", [6]]],
+            "en": [["and", [[0, 0]]], ["Hanoch", [[0, 1]]], ["and", [[1, 0]]], ["Abida", [[1, 1]]], ["and", [[2, 0]]], ["Eldaah.", [[2, 1]]], ["All of", [3]], ["those {were}", [4]], ["the descendants of", [5]], ["Keturah.", [6]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיִּתֵּ֧ן"],
-            "en": [["And", [0]], ["Abraham", [[26, 33, 0, 0]]]],
+            "en": [["And", [[0, 0]]], ["Abraham", [[26, 33, 0, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -933,7 +965,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "33": {
     "text": [
@@ -941,12 +974,12 @@
         [
           {
             "he": ["אַבְרָהָ֛ם", " אֶת־", "כׇּל־", "אֲשֶׁר־", "ל֖וֹ", " לְיִצְחָֽק׃"],
-            "en": [["gave", [[26, 32, 1, 0]]], ["everything", [1, 2]], ["that", [3]], ["{belonged} to him", [4]], ["to Isaac.", [5]]],
+            "en": [["gave", [[26, 32, 1, 0, 1]]], ["everything", [1, 2]], ["that", [3]], ["{belonged} to", [[4, 0]]], ["him", [[4, 1]]], ["to", [[5, 0]]], ["Isaac.", [[5, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְלִבְנֵ֤י", " הַפִּֽילַגְשִׁים֙"],
-            "en": [["And to the sons of", [0]], ["the concubines", [1]]],
+            "en": [["And", [[0, 0]]], ["to", [[0, 1]]], ["the sons of", [[0, 2]]], ["the", [[1, 0]]], ["concubines", [[1, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -966,7 +999,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1, 2]}, {"word": 7, "starts": [1]}]
   },
   "34": {
     "text": [
@@ -974,7 +1008,7 @@
         [
           {
             "he": ["אֲשֶׁ֣ר", " לְאַבְרָהָ֔ם", " נָתַ֥ן", " אַבְרָהָ֖ם", " מַתָּנֹ֑ת", " וַֽיְשַׁלְּחֵ֞ם", " מֵעַ֨ל"],
-            "en": [["who", [0]], ["{belonged} to Abraham,", [1]], ["Abraham", [3]], ["gave", [2]], ["gifts,", [4]], ["and", [5]], ["while", [[26, 35, 0, 2]]], ["he was", [[26, 35, 0, 3]]], ["still", [[26, 35, 0, 2]]], ["alive", [[26, 35, 0, 3]]]],
+            "en": [["who", [0]], ["{belonged} to", [[1, 0]]], ["Abraham,", [[1, 1]]], ["Abraham", [3]], ["gave", [2]], ["gifts,", [4]], ["and", [[5, 0]]], ["while", [[26, 35, 0, 2, 0]]], ["he was", [[26, 35, 0, 3]]], ["still", [[26, 35, 0, 2, 1]]], ["alive", [[26, 35, 0, 3]]]],
             "verseIndex": 0
           }
         ]
@@ -988,7 +1022,8 @@
         "indexOfFirstWord": 2
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 5, "starts": [1, 5]}]
   },
   "35": {
     "text": [
@@ -996,12 +1031,12 @@
         [
           {
             "he": ["יִצְחָ֤ק", " בְּנוֹ֙", " בְּעוֹדֶ֣נּוּ", " חַ֔י", " קֵ֖דְמָה", " אֶל־", "אֶ֥רֶץ", " קֶֽדֶם׃"],
-            "en": [["he sent them", [[26, 34, 0, 5]]], ["eastward", [4]], ["to", [5]], ["the land of", [6]], ["Kedem,", [7]], ["away from", [[26, 34, 0, 6]]], ["Isaac", [0]], ["his son.", [1]]],
+            "en": [["he sent", [[26, 34, 0, 5, 1]]], ["them", [[26, 34, 0, 5, 2]]], ["eastward", [4]], ["to", [5]], ["the land of", [6]], ["Kedem,", [7]], ["away from", [[26, 34, 0, 6]]], ["Isaac", [0]], ["his", [[1, 1]]], ["son.", [[1, 0]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְאֵ֗לֶּה", " יְמֵ֛י"],
-            "en": [["And these {are}", [0]], ["the days of", [1]]],
+            "en": [["And", [[0, 0]]], ["these {are}", [[0, 1]]], ["the days of", [1]]],
             "verseIndex": 1
           }
         ]
@@ -1021,7 +1056,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [2]}, {"word": 2, "starts": [1]}, {"word": 8, "starts": [1]}]
   },
   "36": {
     "text": [
@@ -1056,7 +1092,7 @@
           },
           {
             "he": [" וַיִּגְוַ֨ע", " וַיָּ֧מׇת", " אַבְרָהָ֛ם", " בְּשֵׂיבָ֥ה", " טוֹבָ֖ה", " זָקֵ֣ן"],
-            "en": [["Then", [0]], ["Abraham", [2]], ["exhaled", [0]], ["and died", [1]], ["at a", [3]], ["good", [4]], ["old age,", [3]], ["elderly", [5]]],
+            "en": [["Then", [[0, 0]]], ["Abraham", [2]], ["exhaled", [[0, 1]]], ["and", [[1, 0]]], ["died", [[1, 1]]], ["at", [[3, 0]]], ["a", [[3, 1]]], ["good", [4]], ["old age,", [[3, 1]]], ["elderly", [5]]],
             "verseIndex": 1
           }
         ]
@@ -1076,7 +1112,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "38": {
     "text": [
@@ -1084,12 +1121,12 @@
         [
           {
             "he": ["וְשָׂבֵ֑עַ", " וַיֵּאָ֖סֶף", " אֶל־", "עַמָּֽיו׃"],
-            "en": [["and full,", [0]], ["and he was gathered", [1]], ["to", [2]], ["his people.", [3]]],
+            "en": [["and", [[0, 0]]], ["full,", [[0, 1]]], ["and", [[1, 0]]], ["he was gathered", [[1, 1]]], ["to", [2]], ["his", [[3, 1]]], ["people.", [[3, 0]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיִּקְבְּר֨וּ", " אֹת֜וֹ", " יִצְחָ֤ק", " וְיִשְׁמָעֵאל֙"],
-            "en": [["Then", [0]], ["Isaac", [2]], ["and Ishmael", [3]], ["his sons", [[26, 39, 0, 0]]], ["buried", [0]]],
+            "en": [["Then", [[0, 0]]], ["Isaac", [2]], ["and", [[3, 0]]], ["Ishmael", [[3, 1]]], ["his", [[26, 39, 0, 0, 1]]], ["sons", [[26, 39, 0, 0, 0]]], ["buried", [[0, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -1109,7 +1146,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 3, "starts": [3]}, {"word": 4, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "39": {
     "text": [
@@ -1131,7 +1169,8 @@
         "indexOfFirstWord": 4
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [3]}]
   },
   "40": {
     "text": [
@@ -1139,12 +1178,12 @@
         [
           {
             "he": ["הַֽחִתִּ֔י", " אֲשֶׁ֖ר", " עַל־", "פְּנֵ֥י", " מַמְרֵֽא׃"],
-            "en": [["the Hittite,", [0]], ["which", [1]], ["{was} before", [2, 3]], ["Mamre,", [4]]],
+            "en": [["the", [[0, 0]]], ["Hittite,", [[0, 1]]], ["which", [1]], ["{was} before", [2, 3]], ["Mamre,", [4]]],
             "verseIndex": 0
           },
           {
             "he": [" הַשָּׂדֶ֛ה", " אֲשֶׁר־", "קָנָ֥ה", " אַבְרָהָ֖ם"],
-            "en": [["the field", [0]], ["that", [1]], ["Abraham", [3]], ["had bought", [2]]],
+            "en": [["the", [[0, 0]]], ["field", [[0, 1]]], ["that", [1]], ["Abraham", [3]], ["had bought", [2]]],
             "verseIndex": 1
           }
         ]
@@ -1164,7 +1203,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "41": {
     "text": [
@@ -1172,7 +1212,7 @@
         [
           {
             "he": ["מֵאֵ֣ת", " בְּנֵי־", "חֵ֑ת", " שָׁ֛מָּה", " קֻבַּ֥ר", " אַבְרָהָ֖ם", " וְשָׂרָ֥ה", " אִשְׁתּֽוֹ׃"],
-            "en": [["from", [0]], ["the sons of", [1]], ["Heth.", [2]], ["There", [3]], ["Abraham", [5]], ["was buried,", [4]], ["and Sarah", [6]], ["his wife.", [7]]],
+            "en": [["from", [0]], ["the sons of", [1]], ["Heth.", [2]], ["There", [3]], ["Abraham", [5]], ["was buried,", [4]], ["and", [[6, 0]]], ["Sarah", [[6, 1]]], ["his", [[7, 1]]], ["wife.", [[7, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -1186,6 +1226,7 @@
         "indexOfFirstWord": 4
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 6, "starts": [1]}, {"word": 7, "starts": [3]}]
   }
 }

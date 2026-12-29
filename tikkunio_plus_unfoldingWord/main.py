@@ -11,14 +11,12 @@ import os
 from pathlib import Path
 
 from . import aliyot, laid_out
+from .constants import data_p, top_level
 from .describe_layouts import document
 from .layout import page_width
 from .NoIndentEncoder import NoIndent, NoIndentEncoder
 from .scrolls import all_scrolls, other_books
-from .text import enFont, heFont, ktiv, text_width, top_level
-
-# Where a run writes when nothing else is asked for; main() takes a path.
-data_p = top_level / 'src' / 'data'
+from .text import enFont, heFont, ktiv, text_width
 
 # The entries of each verse of the translation of each scroll, filled in by main()
 ult_data = {}
@@ -136,7 +134,25 @@ def ult_by_verse(entries, refs, frags):
     bounds = [0] + verse_breaks(entries, at, len(order), he_widths,
                                 prefixes, starts) + [starts[-1]]
 
-    for j, entry in enumerate(entries):
+    # Only now is each alignment divided between the segments of its words, so that how
+    # the lines break has nothing to do with it. From here, these stand in for the
+    # alignments themselves.
+    parts = [ part for entry in entries for part in entry["parts"] ]
+    words = [ part["en"].split() for part in parts ]
+    starts = [0]
+    for w in words:
+        starts.append(starts[-1] + len(w))
+
+    def ref(entry, i, f):
+        """How to refer to a word from the fragment `f`: just its number if it's in that
+        fragment, and otherwise its full [page, line, fragment, word] ref. If only one
+        segment of the word is meant, that comes last."""
+        segment = [entry["segments"][i]] if i in entry["segments"] else []
+        if at[i] != f:
+            return [*refs[i], *segment]
+        return [refs[i][3], *segment] if segment else refs[i][3]
+
+    for j, entry in enumerate(parts):
         # The fragments this alignment's own words fall between. Usually one, and
         # then nothing of it is broken; more than one only where a break landed
         # inside it. An alignment to no Hebrew has no words to place, so it rides
@@ -149,19 +165,19 @@ def ult_by_verse(entries, refs, frags):
         if len(pieces) == 0:
             pieces = [ (len(order)-1, entry["en"]) ]
 
+        # If its Hebrew is all in one fragment, then even if its English is broken, there
+        # is nothing to continue: each piece can refer to all of it
+        in_one = len({ at[i] for i in entry["he"] }) == 1
         for p, (f, text) in enumerate(pieces):
-            if len(pieces) == 1:
-                # A word in the fragment being written to is just its number;
-                # anything elsewhere carries its full [page, line, fragment,
-                # word] ref.
-                he = [ refs[i][3] if at[i] == f else refs[i] for i in entry["he"] ]
+            if len(pieces) == 1 or in_one:
+                he = [ ref(entry, i, f) for i in entry["he"] ]
             else:
                 # An empty ref stands in for the neighbouring piece: one leading
                 # means this continues the fragment before, one trailing means it
                 # continues into the fragment after. Words of a broken alignment
                 # that no piece of it reached stay with its first piece.
-                he = [ refs[i][3] for i in entry["he"] if at[i] == f ] + \
-                     ([ refs[i] for i in entry["he"]
+                he = [ ref(entry, i, f) for i in entry["he"] if at[i] == f ] + \
+                     ([ ref(entry, i, f) for i in entry["he"]
                         if at[i] not in [ g for g, _ in pieces ] ] if p == 0 else [])
                 he = ([[]] if p > 0 else []) + he + \
                      ([[]] if p < len(pieces)-1 else [])

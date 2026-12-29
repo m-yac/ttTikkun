@@ -12,9 +12,9 @@ import inspect
 from pathlib import Path
 
 from . import special_layouts as rules, tikkun_io
+from .constants import top_level
 from .scrolls import all_books, mam_files, tikkun_io_books
 from .special_layouts import Passage, special_layouts, two_columns
-from .text import top_level
 
 
 def link(text, code):

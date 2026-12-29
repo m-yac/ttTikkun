@@ -9,10 +9,22 @@ import { highlightingOpts } from '../constants';
 // This works on any element whose text is marked up as follows, where each
 // key names a word of some `HighlightText`:
 // - `span.word[data-word=key]` for each word, containing a
-//   `span.syl[data-syl=index]` for each of its syllables, if it has any
+//   `span.syl[data-syl=index]` for each of its syllables, if it has any. If the
+//   word is divided into segments which are translated separately, these are in
+//   a `span.seg[data-seg=index]` for each segment, where a syllable which is in
+//   more than one segment has a `span.syl` in each.
 // - `span.gap[data-gap=key]` for the space before the word with that key
 // - `span.chunk[data-chunk=key]` for each chunk of English, with a `span.gap`
 //   for any space between two chunks
+
+/** A word, by its key, or if `segment` is given, only that segment of it */
+export interface WordPart { key: string, segment?: number }
+
+/** Whether two parts of words have anything in common */
+function overlaps(a: WordPart, b: WordPart): boolean {
+  return a.key === b.key && (a.segment === undefined ||
+    b.segment === undefined || a.segment === b.segment);
+}
 
 /** Some text which can be highlighted */
 export interface HighlightText {
@@ -22,13 +34,16 @@ export interface HighlightText {
    * key, in which case the last of them determines how they are highlighted
    */
   keys: readonly string[];
-  /** The keys of the words each chunk of English translates, by its own key */
-  chunks?: ReadonlyMap<string, readonly string[]>;
+  /** What each chunk of English translates, by its own key */
+  chunks?: ReadonlyMap<string, readonly WordPart[]>;
 }
 
-/** Something which can be hovered, and which of its syllables is, if any */
+/**
+ * Something which can be hovered, and which of its syllables and segments is,
+ * if any
+ */
 type HoverTarget =
-  | { on: 'word', key: string, syl?: string }
+  | { on: 'word', key: string, syl?: string, segment?: number }
   | { on: 'gap' | 'chunk', key: string }
   // The space between two chunks
   | { on: 'chunkGap', key: string, nextKey: string };
@@ -47,7 +62,9 @@ export function onHover(root: HTMLElement,
       [within?.previousElementSibling, within?.nextElementSibling]
         .map((sibling) => (sibling as HTMLElement | null)?.dataset.chunk);
     const syl = el.closest<HTMLElement>('.syl')?.dataset.syl;
-    show(word  !== undefined ? { on: 'word', key: word, syl }
+    const seg = el.closest<HTMLElement>('.seg')?.dataset.seg;
+    const segment = seg === undefined ? undefined : Number(seg);
+    show(word  !== undefined ? { on: 'word', key: word, syl, segment }
        : gap   !== undefined ? { on: 'gap', key: gap }
        : chunk !== undefined ? { on: 'chunk', key: chunk }
        : prev  !== undefined && next !== undefined
@@ -104,7 +121,21 @@ function gapSharedBy(grouping: Grouping, a: number, b: number): Hovered | null {
  */
 function chunkIndex({ keys, chunks }: HighlightText, key?: string): number {
   const words = key === undefined ? [] : chunks?.get(key) ?? [];
-  return Math.max(-1, ...words.map((word) => keys.lastIndexOf(word)));
+  return Math.max(-1, ...words.map((word) => keys.lastIndexOf(word.key)));
+}
+
+/**
+ * The segments of a word's element which are among the given parts, or the whole
+ * element if all of it is (or if it isn't divided into segments)
+ */
+function hoveredSegments(el: HTMLElement,
+                         parts: readonly WordPart[]): HTMLElement[] {
+  const ofWord = parts.filter(({ key }) => key === el.dataset.word);
+  const segments = [...el.querySelectorAll<HTMLElement>('.seg')];
+  if (segments.length === 0 ||
+      ofWord.some(({ segment }) => segment === undefined)) { return [el]; }
+  return segments.filter((seg) =>
+    ofWord.some(({ segment }) => String(segment) === seg.dataset.seg));
 }
 
 export class Highlighter {
@@ -128,18 +159,23 @@ export class Highlighter {
    * Highlight whatever should be when `target` is hovered - where `accents` is
    * as in `highlightColors`, and `bySyllable` is whether to color the text of
    * only the hovered syllable instead of the whole word - which is ignored if
-   * the word isn't divided into syllables everywhere it is shown
+   * the word isn't divided into syllables everywhere it is shown. Otherwise, if
+   * the word is divided into segments, only the hovered segment and its English
+   * are colored.
    */
   show(text: HighlightText, target: HoverTarget, accents: boolean,
        bySyllable: boolean): void {
     this.clear();
     const { grouping, keys, chunks } = text;
 
-    const hoveredKeys = target.on === 'word' ? [target.key]
-                      : target.on === 'chunk' ? chunks?.get(target.key) ?? []
-                      : [];
+    const hoveredParts: readonly WordPart[] =
+        target.on === 'word' ? [{ key: target.key,
+                                  segment: bySyllable ? undefined
+                                                      : target.segment }]
+      : target.on === 'chunk' ? chunks?.get(target.key) ?? []
+      : [];
     const hovered = keys.flatMap((key, i) =>
-      hoveredKeys.includes(key) ? [i] : []);
+      hoveredParts.some((part) => part.key === key) ? [i] : []);
     const at = this.hoveredAt(text, target);
     if (at === null) { return; }
     const colors = highlightColors(highlightingOpts, grouping, at, accents);
@@ -168,14 +204,21 @@ export class Highlighter {
     }
 
     this.root.style.color = colors.defaultText ?? '';
-    this.paintWords(keys, groups.map((layers, i) => [...layers, ...blocks[i]]));
+    // Without accents, a word's block is only for what is hovered, so if that
+    // isn't the whole word, then only those segments of it are given the block
+    const inPart = new Set(accents ? [] : keys.flatMap((key, i) =>
+      hovered.includes(i) && hoveredParts.every((part) =>
+        part.key !== key || part.segment !== undefined) ? [i] : []));
+    this.paintWords(keys, groups.map((layers, i) =>
+      inPart.has(i) ? layers : [...layers, ...blocks[i]]));
+    this.paintSegments(keys, groups, blocks, inPart, hoveredParts);
     if (chunks !== undefined) {
-      this.paintChunks(text, groups, blocks, hovered);
+      this.paintChunks(text, groups, blocks, hovered, inPart, hoveredParts);
     }
     // Without accents, the background of a hovered word already sets it apart,
     // but with them it is the same color as the rest of its phrase
     if (accents || bySyllable) {
-      this.colorText(target, hoveredKeys, chunks, bySyllable);
+      this.colorText(target, hoveredParts, chunks, bySyllable);
     }
   }
 
@@ -198,26 +241,44 @@ export class Highlighter {
   }
 
   /** Color the text of whatever is hovered, and whatever corresponds to it */
-  private colorText(target: HoverTarget, hoveredKeys: readonly string[],
+  private colorText(target: HoverTarget, hoveredParts: readonly WordPart[],
                     chunks: HighlightText['chunks'],
                     bySyllable: boolean): void {
     const all = this.root.querySelectorAll<HTMLElement>('.word, .chunk');
     const hovered = [...all].filter((el) => {
       const { word, chunk } = el.dataset;
       return word !== undefined
-        ? hoveredKeys.includes(word)
-        : chunks?.get(chunk!)?.some((key) => hoveredKeys.includes(key));
+        ? hoveredParts.some(({ key }) => key === word)
+        : chunks?.get(chunk!)?.some((part) =>
+            hoveredParts.some((other) => overlaps(part, other)));
     });
     // Ignore any element which isn't displayed, i.e. has no `offsetParent`
     const isWhole = !bySyllable || hovered.some((el) =>
       el.querySelector('.syl') === null && el.offsetParent !== null);
     const hoveredSyl = target.on === 'word' ? target.syl : undefined;
-    const colored = isWhole ? hovered : hovered.flatMap((el) =>
+    const colored = isWhole
+                  ? hovered.flatMap((el) => hoveredSegments(el, hoveredParts))
+                  : hovered.flatMap((el) =>
       [...el.querySelectorAll<HTMLElement>('.syl')]
         .filter((syl) => syl.dataset.syl === hoveredSyl));
     for (const el of colored) {
       el.style.color = highlightingOpts.syllableColor;
       this.lit.push(el);
+    }
+  }
+
+  /** Paint only the hovered segments of each of the given words */
+  private paintSegments(keys: readonly string[], groups: readonly Layers[],
+                        blocks: readonly Layers[], words: ReadonlySet<number>,
+                        hoveredParts: readonly WordPart[]): void {
+    if (words.size === 0) { return; }
+    for (const el of this.root.querySelectorAll<HTMLElement>('.word')) {
+      const index = keys.lastIndexOf(el.dataset.word!);
+      if (!words.has(index)) { continue; }
+      for (const seg of hoveredSegments(el, hoveredParts)) {
+        // The rest of the word shows behind its rounded corners
+        this.paint(seg, [...groups[index], ...blocks[index]], [], []);
+      }
     }
   }
 
@@ -246,18 +307,26 @@ export class Highlighter {
    * English need not be in the same order as the Hebrew, so each chunk is put
    * in the groups of just one of its words (see `chunkIndex`), and the space
    * between two chunks is colored by whatever those two chunks share. If any of
-   * a chunk's words are hovered, it is also given their block.
+   * a chunk's words are hovered, it is also given their block - except if only
+   * part of the word is, and the chunk translates some other part of it.
    */
   private paintChunks(text: HighlightText, groups: readonly Layers[],
                       blocks: readonly Layers[],
-                      hovered: readonly number[]): void {
+                      hovered: readonly number[],
+                      inPart: ReadonlySet<number>,
+                      hoveredParts: readonly WordPart[]): void {
     const chunks = text.chunks!;
     const layersOf = (el: Element | null | undefined): Layers => {
       const key = (el as HTMLElement | null | undefined)?.dataset.chunk;
       const index = chunkIndex(text, key);
       if (index === -1) { return []; }
-      const hoveredIndex = hovered.find((i) =>
-        chunks.get(key!)!.includes(text.keys[i]));
+      const parts = chunks.get(key!)!;
+      const hoveredIndex = hovered.find((i) => parts.some((part) =>
+        part.key === text.keys[i] && (!inPart.has(i) ||
+          hoveredParts.some((other) => overlaps(part, other)))));
+      if (hoveredIndex === undefined && inPart.has(index)) {
+        return groups[index];
+      }
       return [...groups[index], ...blocks[hoveredIndex ?? index]];
     };
     for (const el of this.root.querySelectorAll<HTMLElement>('.chunk')) {

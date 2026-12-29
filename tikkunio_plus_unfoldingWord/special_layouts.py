@@ -12,6 +12,8 @@ from dataclasses import dataclass, field, replace
 from itertools import groupby
 import re
 
+from .constants import (CLOSE_VERSES, COLUMN_GAP, MAX_COLUMN_WIDTH, MAX_COUPLET_WIDTH,
+                        MUCH_NARROWER, POETIC_PAGE_WIDTH)
 from .layout import SPACE, word_width
 from .miqra import PETUCHA, SETUMA, Word
 
@@ -206,11 +208,6 @@ def two_columns(words):
     return rows
 
 
-# The widest a column can be before `narrow_columns` divides it, in ems. This is
-# narrow enough to divide ומפלטי לי אלהי צורי אחסה בו (II Samuel 22:2-3), but not
-# בגערת יהוה מנשמת רוח אפו (22:16), as in the Cairo Codex.
-MAX_COLUMN_WIDTH = 13
-
 # The accents which end a clause, in the order of `remoteAccents` in
 # `src/accents.ts`, leaving out those only used in Psalms, Proverbs, and Job
 REMOTE_ACCENTS = [
@@ -298,20 +295,6 @@ def halves_of_verses(words):
 # A triplet is a couplet and a stich on a line of its own, which is either the first or the
 # last. These are how `choose_triplets` says which.
 FIRST_ALONE, LAST_ALONE = 'first alone', 'last alone'
-
-# The width of the gap between two columns, i.e. the `--column-gap` of `main.css`, in ems
-COLUMN_GAP = 2
-
-# The widest the couplet of a triplet can be, in ems, if there's a choice. As a page is
-# `POETIC_PAGE_WIDTH`, this leaves a clear gap between its two columns.
-MAX_COUPLET_WIDTH = 23
-
-# How much narrower the couplet has to be, in ems, for the first stich to be the one alone
-# where nothing else decides it
-MUCH_NARROWER = 2
-
-# How many verses apart two triplets can be to be given the same layout if possible
-CLOSE_VERSES = 3
 
 
 def triplet_rows(triplet, choice):
@@ -434,10 +417,6 @@ def brick(words):
 # ==========
 #  Passages
 # ==========
-
-# Many rows of Psalms, Proverbs, and Job are wider than a page of the Torah, but very few
-# are wider than this
-POETIC_PAGE_WIDTH = 26
 
 
 def poetic(first, last, **kwargs):

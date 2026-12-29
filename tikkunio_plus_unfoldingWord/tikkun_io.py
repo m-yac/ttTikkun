@@ -8,10 +8,9 @@ text is find which of our words each of its lines begins with.
 import json
 from functools import cache
 
+from .constants import pages_p
 from .match_words import match
-from .text import ktiv, split_words, top_level
-
-pages_p = top_level / 'textSources' / 'tikkun.io' / 'src' / 'data' / 'pages'
+from .text import ktiv, split_words
 
 
 @cache

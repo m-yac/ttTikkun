@@ -50,6 +50,10 @@
   background-size: 4px 4px, 4px 4px, 4px 4px, 4px 4px, auto;
   background-repeat: no-repeat;
 }
+.seg.lit {
+  /* Don't cover up any vowels which hang over the segment next to this one */
+  mix-blend-mode: multiply;
+}
 .gap.lit {
   /* Don't cover up any accents which hang over the space next to their word */
   mix-blend-mode: multiply;

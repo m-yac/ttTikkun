@@ -8,14 +8,7 @@ begin. So rather than verse by verse, a whole book is matched at once.
 from difflib import SequenceMatcher
 from functools import cache
 
-# How many words in a row must agree to be sure that the two are back in step,
-# and how far ahead to look for them
-IN_STEP = 3
-LOOK_AHEAD = 80
-
-# The cost of leaving a word unmatched. Two words are never matched if leaving
-# them both out would be cheaper.
-UNMATCHED = 0.35
+from .constants import IN_STEP, LOOK_AHEAD, UNMATCHED
 
 
 @cache

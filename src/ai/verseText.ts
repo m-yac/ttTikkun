@@ -7,7 +7,7 @@ import type { Word } from 'havarotjs/word';
 import { groupingOf, type PaseqType } from '../accents';
 import { loadPage, lookupVerseRef, type Book, type BookData, type DecTrope,
          type LineData, type PageData, type Part, type VerseRef } from '../data';
-import { Highlighter, onHover, type HighlightText } from './highlight';
+import { Highlighter, onHover, type HighlightText, type WordPart } from './highlight';
 import { verseKey } from '../tikkun';
 import { inDecTrope, lineType } from './specialText';
 import { piecesOf, plainKri, wordKey } from './wordKeys';
@@ -95,9 +95,9 @@ async function loadVerseText(
   const keys: string[] = [];
   // The type of each vertical line in `words`
   const lineTypes = new Map<number, PaseqType>();
-  const chunks = new Map<string, readonly string[]>();
+  const chunks = new Map<string, readonly WordPart[]>();
   // The words of the last chunk seen, if it continues into the next part
-  let continued: string[] | null = null;
+  let continued: WordPart[] | null = null;
 
   const parts = (await Promise.all(
     verses.map((verse) => partsOfVerse(data, verse)))).flat();
@@ -128,13 +128,15 @@ async function loadVerseText(
       const isContinuation =
         continued !== null && refs[0]?.type === 'continued';
       // Every piece of a broken up chunk shares the same array
-      const chunk: string[] = isContinuation ? continued! : [];
+      const chunk: WordPart[] = isContinuation ? continued! : [];
       for (const ref of refs) {
         if (ref.type === 'word') {
-          chunk.push(wordKey(page, line, partIndex, ref.word));
+          chunk.push({ key: wordKey(page, line, partIndex, ref.word),
+                       segment: ref.segment });
         }
         else if (ref.type === 'ref') {
-          chunk.push(wordKey(ref.page, ref.line, ref.part, ref.word));
+          chunk.push({ key: wordKey(ref.page, ref.line, ref.part, ref.word),
+                       segment: ref.segment });
         }
       }
       chunks.set(wordKey(page, line, partIndex, i), chunk);

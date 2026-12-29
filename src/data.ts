@@ -10,21 +10,30 @@ import * as z from 'zod';
  * - A word at a specific index in a different part
  * - An indicator that this `EnChunk` either continues in the next part or
  *   is continued from the previous part (depending on its position)
+ * In either of the first two cases, if this `EnChunk` only translates one of
+ * the segments of that word, `segment` is its index (see `LineData.segments`)
  */
 export type WordRef 
-  = { type: 'word', word: number }
-  | { type: 'ref', page: number, line: number, part: number, word: number }
+  = { type: 'word', word: number, segment?: number }
+  | { type: 'ref', page: number, line: number, part: number, word: number,
+      segment?: number }
   | { type: 'continued' };
 const WordRef = z.union([
   z.int(),
+  z.tuple([z.int(), z.int()]),
   z.tuple([z.int(), z.int(), z.int(), z.int()]),
+  z.tuple([z.int(), z.int(), z.int(), z.int(), z.int()]),
   z.tuple([])
-]).transform((v: number | [number, number, number, number] | []): WordRef => {
+]).transform((v): WordRef => {
   if (typeof v === 'number') {
     return { type: 'word', word: v };
   }
+  if (v.length === 2) {
+    return { type: 'word', word: v[0], segment: v[1] };
+  }
   if (v.length !== 0) {
-    return { type: 'ref', page: v[0], line: v[1], part: v[2], word: v[3] };
+    return { type: 'ref', page: v[0], line: v[1], part: v[2], word: v[3],
+             segment: v[4] };
   }
   return { type: 'continued' };
 });
@@ -118,6 +127,8 @@ export type DecTrope = 'lower' | 'upper';
  * - Text broken into columns, setuma breaks, and fragments
  * - The list of `VersesEntry`s that this line includes
  * - Whether this line ends in a petucha break
+ * - Any words divided into segments, as the index of the word in the line and
+ *   the index of the consonant each segment but the first starts at
  * - Any letters with a special appearance, as the index of their word in the
  *   line and of their consonant in that word
  * - Any marks with a special attribute, namely a paseq (as opposed to a
@@ -130,6 +141,10 @@ const LineData = z.object({
   text: Text,
   verses: z.array(VersesEntry),
   isPetucha: z.boolean(),
+  segments: z.array(z.object({
+    word: z.int().nonnegative(),
+    starts: z.array(z.int().positive()),
+  })).default([]),
   specialLetters: z.array(z.object({
     word: z.int().nonnegative(),
     consonant: z.int().nonnegative(),

@@ -28,7 +28,7 @@ export const highlightingOpts: HighlightingOptions = {
 /**
  * The readings `hebcal-leyning` lists as having muliple alternate maftirim
  * instead of breaking them up into separate holidays - split up by the Python
- * code (see `MAFTIR_CHOICES` in `aliyot.py`), so we must split them up here too
+ * code (see `MAFTIR_CHOICES` in `constants.py`), so we must split them up here too
  */
 export const MAFTIR_CHOICES: { key: string, maftirim: Record<string, string> }[] = [
   { key: "Sukkot Shabbat Chol ha-Moed",

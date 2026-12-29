@@ -13,7 +13,7 @@
         [
           {
             "he": ["בְּנֵ֣י", " גָד֮", " לְמִשְׁפְּחֹתָם֒"],
-            "en": [["The sons of", [0]], ["Gad", [1]], ["according to their clans:", [2]]],
+            "en": [["The sons of", [0]], ["Gad", [1]], ["according to", [[2, 0]]], ["their", [[2, 2]]], ["clans:", [[2, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -33,7 +33,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1, 6]}]
   },
   "1": {
     "text": [
@@ -41,7 +42,7 @@
         [
           {
             "he": ["לִצְפ֗וֹן", " מִשְׁפַּ֙חַת֙", " הַצְּפוֹנִ֔י", " לְחַגִּ֕י", " מִשְׁפַּ֖חַת", " הַֽחַגִּ֑י", " לְשׁוּנִ֕י"],
-            "en": [["of Zephon,", [0]], ["the clan of", [1]], ["the Zephonite;", [2]], ["of Haggi,", [3]], ["the clan of", [4]], ["the Haggite;", [5]], ["of Shuni,", [6]]],
+            "en": [["of", [[0, 0]]], ["Zephon,", [[0, 1]]], ["the clan of", [1]], ["the", [[2, 0]]], ["Zephonite;", [[2, 1]]], ["of", [[3, 0]]], ["Haggi,", [[3, 1]]], ["the clan of", [4]], ["the", [[5, 0]]], ["Haggite;", [[5, 1]]], ["of", [[6, 0]]], ["Shuni,", [[6, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -55,7 +56,8 @@
         "indexOfFirstWord": 3
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "2": {
     "text": [
@@ -63,12 +65,12 @@
         [
           {
             "he": ["מִשְׁפַּ֖חַת", " הַשּׁוּנִֽי׃"],
-            "en": [["the clan of", [0]], ["the Shunite;", [1]]],
+            "en": [["the clan of", [0]], ["the", [[1, 0]]], ["Shunite;", [[1, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" לְאׇזְנִ֕י", " מִשְׁפַּ֖חַת", " הָאׇזְנִ֑י", " לְעֵרִ֕י"],
-            "en": [["of Ozni,", [0]], ["the clan of", [1]], ["the Oznite;", [2]], ["of Eri,", [3]]],
+            "en": [["of", [[0, 0]]], ["Ozni,", [[0, 1]]], ["the clan of", [1]], ["the", [[2, 0]]], ["Oznite;", [[2, 1]]], ["of", [[3, 0]]], ["Eri,", [[3, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -88,7 +90,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "3": {
     "text": [
@@ -96,12 +99,12 @@
         [
           {
             "he": ["מִשְׁפַּ֖חַת", " הָעֵרִֽי׃"],
-            "en": [["the clan of", [0]], ["the Erite;", [1]]],
+            "en": [["the clan of", [0]], ["the", [[1, 0]]], ["Erite;", [[1, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" לַאֲר֕וֹד", " מִשְׁפַּ֖חַת", " הָאֲרוֹדִ֑י", " לְאַ֨רְאֵלִ֔י"],
-            "en": [["of Arod,", [0]], ["the clan", [1]], ["of the Arodite;", [2]], ["of Areli,", [3]]],
+            "en": [["of", [[0, 0]]], ["Arod,", [[0, 1]]], ["the clan", [1]], ["of", [[2, 1]]], ["the", [[2, 0]]], ["Arodite;", [[2, 1]]], ["of", [[3, 0]]], ["Areli,", [[3, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -121,7 +124,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "4": {
     "text": [
@@ -129,12 +133,12 @@
         [
           {
             "he": ["מִשְׁפַּ֖חַת", " הָאַרְאֵלִֽי׃"],
-            "en": [["the clan", [0]], ["of the Arelite.", [1]]],
+            "en": [["the clan", [0]], ["of", [[1, 1]]], ["the", [[1, 0]]], ["Arelite.", [[1, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" אֵ֛לֶּה", " מִשְׁפְּחֹ֥ת", " בְּנֵֽי־", "גָ֖ד", " לִפְקֻדֵיהֶ֑ם"],
-            "en": [["These {were}", [0]], ["the clans of", [1]], ["the sons of", [2]], ["Gad", [3]], ["according to their counted ones:", [4]]],
+            "en": [["These {were}", [0]], ["the clans of", [1]], ["the sons of", [2]], ["Gad", [3]], ["according to", [[4, 0]]], ["their", [[4, 2]]], ["counted ones:", [[4, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -154,7 +158,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 6, "starts": [1, 5]}]
   },
   "5": {
     "text": [
@@ -197,12 +202,12 @@
         [
           {
             "he": ["יְהוּדָ֖ה", " עֵ֣ר", " וְאוֹנָ֑ן", " וַיָּ֥מׇת", " עֵ֛ר", " וְאוֹנָ֖ן", " בְּאֶ֥רֶץ", " כְּנָֽעַן׃"],
-            "en": [["Judah", [0]], ["{were} Er", [1]], ["and Onan,", [2]], ["and", [3]], ["Er", [4]], ["died", [3]], ["and Onan", [5]], ["in the land of", [6]], ["Canaan.", [7]]],
+            "en": [["Judah", [0]], ["{were} Er", [1]], ["and", [[2, 0]]], ["Onan,", [[2, 1]]], ["and", [[3, 0]]], ["Er", [4]], ["died", [[3, 1]]], ["and", [[5, 0]]], ["Onan", [[5, 1]]], ["in", [[6, 0]]], ["the land of", [[6, 1]]], ["Canaan.", [7]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיִּהְי֣וּ"],
-            "en": [["And", [0]], ["the sons of", [[186, 7, 0, 0]]]],
+            "en": [["And", [[0, 0]]], ["the sons of", [[186, 7, 0, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -222,7 +227,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}, {"word": 8, "starts": [1]}]
   },
   "7": {
     "text": [
@@ -230,7 +236,7 @@
         [
           {
             "he": ["בְנֵי־", "יְהוּדָה֮", " לְמִשְׁפְּחֹתָם֒", " לְשֵׁלָ֗ה", " מִשְׁפַּ֙חַת֙", " הַשֵּׁ֣לָנִ֔י"],
-            "en": [["Judah", [1]], ["according to their clans", [2]], ["were:", [[186, 6, 1, 0]]], ["of Shelah,", [3]], ["the clan of", [4]], ["the Shelanite;", [5]]],
+            "en": [["Judah", [1]], ["according to", [[2, 0]]], ["their", [[2, 2]]], ["clans", [[2, 1]]], ["were:", [[186, 6, 1, 0, 1]]], ["of", [[3, 0]]], ["Shelah,", [[3, 1]]], ["the clan of", [4]], ["the", [[5, 0]]], ["Shelanite;", [[5, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -244,7 +250,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1, 6]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "8": {
     "text": [
@@ -252,12 +259,12 @@
         [
           {
             "he": ["לְפֶ֕רֶץ", " מִשְׁפַּ֖חַת", " הַפַּרְצִ֑י", " לְזֶ֕רַח", " מִשְׁפַּ֖חַת", " הַזַּרְחִֽי׃"],
-            "en": [["of Perez,", [0]], ["the clan of", [1]], ["the Perezite;", [2]], ["of Zerah,", [3]], ["the clan of", [4]], ["the Zerahite.", [5]]],
+            "en": [["of", [[0, 0]]], ["Perez,", [[0, 1]]], ["the clan of", [1]], ["the", [[2, 0]]], ["Perezite;", [[2, 1]]], ["of", [[3, 0]]], ["Zerah,", [[3, 1]]], ["the clan of", [4]], ["the", [[5, 0]]], ["Zerahite.", [[5, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיִּהְי֣וּ"],
-            "en": [["And", [0]], ["the sons of", [[186, 9, 0, 0]]]],
+            "en": [["And", [[0, 0]]], ["the sons of", [[186, 9, 0, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -277,7 +284,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "9": {
     "text": [
@@ -285,7 +293,7 @@
         [
           {
             "he": ["בְנֵי־", "פֶ֔רֶץ", " לְחֶצְרֹ֕ן", " מִשְׁפַּ֖חַת", " הַֽחֶצְרֹנִ֑י", " לְחָמ֕וּל", " מִשְׁפַּ֖חַת"],
-            "en": [["Perez", [1]], ["were:", [[186, 8, 1, 0]]], ["of Hezron,", [2]], ["the clan of", [3]], ["the Hezronite;", [4]], ["of Hamul,", [5]], ["the clan of", [6]]],
+            "en": [["Perez", [1]], ["were:", [[186, 8, 1, 0, 1]]], ["of", [[2, 0]]], ["Hezron,", [[2, 1]]], ["the clan of", [3]], ["the", [[4, 0]]], ["Hezronite;", [[4, 1]]], ["of", [[5, 0]]], ["Hamul,", [[5, 1]]], ["the clan of", [6]]],
             "verseIndex": 0
           }
         ]
@@ -299,7 +307,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "10": {
     "text": [
@@ -307,12 +316,12 @@
         [
           {
             "he": ["הֶחָמוּלִֽי׃"],
-            "en": [["the Hamulite.", [0]]],
+            "en": [["the", [[0, 0]]], ["Hamulite.", [[0, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" אֵ֛לֶּה", " מִשְׁפְּחֹ֥ת", " יְהוּדָ֖ה", " לִפְקֻדֵיהֶ֑ם", " שִׁשָּׁ֧ה"],
-            "en": [["These {were}", [0]], ["the clans of", [1]], ["Judah", [2]], ["according to their counted ones:", [3]], ["seventy-six", [4, []]]],
+            "en": [["These {were}", [0]], ["the clans of", [1]], ["Judah", [2]], ["according to", [[3, 0]]], ["their", [[3, 2]]], ["counted ones:", [[3, 1]]], ["seventy-six", [4, []]]],
             "verseIndex": 1
           }
         ]
@@ -332,7 +341,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 4, "starts": [1, 5]}]
   },
   "11": {
     "text": [
@@ -375,7 +385,7 @@
         [
           {
             "he": ["יִשָּׂשכָר֙", " לְמִשְׁפְּחֹתָ֔ם", " תּוֹלָ֕ע", " מִשְׁפַּ֖חַת", " הַתּוֹלָעִ֑י"],
-            "en": [["Issachar", [0]], ["according to their clans:", [1]], ["Tola,", [2]], ["the clan of", [3]], ["the Tolaite;", [4]]],
+            "en": [["Issachar", [0]], ["according to", [[1, 0]]], ["their", [[1, 2]]], ["clans:", [[1, 1]]], ["Tola,", [2]], ["the clan of", [3]], ["the", [[4, 0]]], ["Tolaite;", [[4, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -389,7 +399,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1, 6]}, {"word": 4, "starts": [1]}]
   },
   "13": {
     "text": [
@@ -397,12 +408,12 @@
         [
           {
             "he": ["לְפֻוָ֕ה", " מִשְׁפַּ֖חַת", " הַפּוּנִֽי׃"],
-            "en": [["of Puvah,", [0]], ["the clan of", [1]], ["the Punite;", [2]]],
+            "en": [["of", [[0, 0]]], ["Puvah,", [[0, 1]]], ["the clan of", [1]], ["the", [[2, 0]]], ["Punite;", [[2, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" לְיָשׁ֕וּב", " מִשְׁפַּ֖חַת", " הַיָּשֻׁבִ֑י"],
-            "en": [["of Jashub,", [0]], ["the clan of", [1]], ["the Jashubite;", [2]]],
+            "en": [["of", [[0, 0]]], ["Jashub,", [[0, 1]]], ["the clan of", [1]], ["the", [[2, 0]]], ["Jashubite;", [[2, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -422,7 +433,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "14": {
     "text": [
@@ -430,7 +442,7 @@
         [
           {
             "he": ["לְשִׁמְרֹ֕ן", " מִשְׁפַּ֖חַת", " הַשִּׁמְרֹנִֽי׃"],
-            "en": [["of Shimron,", [0]], ["the clan of", [1]], ["the Shimronite.", [2]]],
+            "en": [["of", [[0, 0]]], ["Shimron,", [[0, 1]]], ["the clan of", [1]], ["the", [[2, 0]]], ["Shimronite.", [[2, 1]]]],
             "verseIndex": 0
           },
           {
@@ -455,7 +467,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}]
   },
   "15": {
     "text": [
@@ -463,7 +476,7 @@
         [
           {
             "he": ["יִשָּׂשכָ֖ר", " לִפְקֻדֵיהֶ֑ם", " אַרְבָּעָ֧ה", " וְשִׁשִּׁ֛ים", " אֶ֖לֶף", " וּשְׁלֹ֥שׁ"],
-            "en": [["Issachar", [0]], ["according to their counted ones:", [1]], ["sixty-four thousand, three", [2, 3, 4, 5, []]]],
+            "en": [["Issachar", [0]], ["according to", [[1, 0]]], ["their", [[1, 2]]], ["counted ones:", [[1, 1]]], ["sixty-four thousand, three", [2, 3, 4, 5, []]]],
             "verseIndex": 0
           }
         ]
@@ -477,7 +490,8 @@
         "indexOfFirstWord": 2
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1, 5]}]
   },
   "16": {
     "text": [
@@ -520,7 +534,7 @@
         [
           {
             "he": ["זְבוּלֻן֮", " לְמִשְׁפְּחֹתָם֒", " לְסֶ֗רֶד", " מִשְׁפַּ֙חַת֙", " הַסַּרְדִּ֔י", " לְאֵל֕וֹן"],
-            "en": [["Zebulun", [0]], ["according to their clans:", [1]], ["of Sered,", [2]], ["the clan of", [3]], ["the Seredite;", [4]], ["of Elon,", [5]]],
+            "en": [["Zebulun", [0]], ["according to", [[1, 0]]], ["their", [[1, 2]]], ["clans:", [[1, 1]]], ["of", [[2, 0]]], ["Sered,", [[2, 1]]], ["the clan of", [3]], ["the", [[4, 0]]], ["Seredite;", [[4, 1]]], ["of", [[5, 0]]], ["Elon,", [[5, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -534,7 +548,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1, 6]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "18": {
     "text": [
@@ -542,7 +557,7 @@
         [
           {
             "he": ["מִשְׁפַּ֖חַת", " הָאֵלֹנִ֑י", " לְיַ֨חְלְאֵ֔ל", " מִשְׁפַּ֖חַת", " הַיַּחְלְאֵלִֽי׃"],
-            "en": [["the clan of", [0]], ["the Elonite;", [1]], ["of Jahleel,", [2]], ["the clan of", [3]], ["the Jahleelite.", [4]]],
+            "en": [["the clan of", [0]], ["the", [[1, 0]]], ["Elonite;", [[1, 1]]], ["of", [[2, 0]]], ["Jahleel,", [[2, 1]]], ["the clan of", [3]], ["the", [[4, 0]]], ["Jahleelite.", [[4, 1]]]],
             "verseIndex": 0
           },
           {
@@ -567,7 +582,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "19": {
     "text": [
@@ -575,7 +591,7 @@
         [
           {
             "he": ["מִשְׁפְּחֹ֥ת", " הַזְּבוּלֹנִ֖י", " לִפְקֻדֵיהֶ֑ם", " שִׁשִּׁ֥ים", " אֶ֖לֶף", " וַחֲמֵ֥שׁ"],
-            "en": [["the clans of", [0]], ["the Zebulunite", [1]], ["according to their counted ones:", [2]], ["sixty thousand, five", [3, 4, 5, []]]],
+            "en": [["the clans of", [0]], ["the", [[1, 0]]], ["Zebulunite", [[1, 1]]], ["according to", [[2, 0]]], ["their", [[2, 2]]], ["counted ones:", [[2, 1]]], ["sixty thousand, five", [3, 4, 5, []]]],
             "verseIndex": 0
           }
         ]
@@ -589,7 +605,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1, 5]}]
   },
   "20": {
     "text": [
@@ -604,7 +621,7 @@
         [
           {
             "he": ["בְּנֵ֥י", " יוֹסֵ֖ף", " לְמִשְׁפְּחֹתָ֑ם"],
-            "en": [["The sons of", [0]], ["Joseph", [1]], ["according to their clans:", [2]]],
+            "en": [["The sons of", [0]], ["Joseph", [1]], ["according to", [[2, 0]]], ["their", [[2, 2]]], ["clans:", [[2, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -624,7 +641,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1, 6]}]
   },
   "21": {
     "text": [
@@ -632,12 +650,12 @@
         [
           {
             "he": ["מְנַשֶּׁ֖ה", " וְאֶפְרָֽיִם׃"],
-            "en": [["Manasseh", [0]], ["and Ephraim.", [1]]],
+            "en": [["Manasseh", [0]], ["and", [[1, 0]]], ["Ephraim.", [[1, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" בְּנֵ֣י", " מְנַשֶּׁ֗ה", " לְמָכִיר֙", " מִשְׁפַּ֣חַת", " הַמָּכִירִ֔י"],
-            "en": [["The sons of", [0]], ["Manasseh:", [1]], ["of Machir,", [2]], ["the clan of", [3]], ["the Machirite;", [4]]],
+            "en": [["The sons of", [0]], ["Manasseh:", [1]], ["of", [[2, 0]]], ["Machir,", [[2, 1]]], ["the clan of", [3]], ["the", [[4, 0]]], ["Machirite;", [[4, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -657,7 +675,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "22": {
     "text": [
@@ -665,7 +684,7 @@
         [
           {
             "he": ["וּמָכִ֖יר", " הוֹלִ֣יד", " אֶת־", "גִּלְעָ֑ד", " לְגִלְעָ֕ד", " מִשְׁפַּ֖חַת", " הַגִּלְעָדִֽי׃"],
-            "en": [["and Machir", [0]], ["fathered", [1]], ["Gilead;", [2, 3]], ["of Gilead,", [4]], ["the clan of", [5]], ["the Gileadite.", [6]]],
+            "en": [["and", [[0, 0]]], ["Machir", [[0, 1]]], ["fathered", [1]], ["Gilead;", [2, 3]], ["of", [[4, 0]]], ["Gilead,", [[4, 1]]], ["the clan of", [5]], ["the", [[6, 0]]], ["Gileadite.", [[6, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -679,7 +698,8 @@
         "indexOfFirstWord": 5
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "23": {
     "text": [
@@ -687,7 +707,7 @@
         [
           {
             "he": ["אֵ֚לֶּה", " בְּנֵ֣י", " גִלְעָ֔ד", " אִיעֶ֕זֶר", " מִשְׁפַּ֖חַת", " הָאִֽיעֶזְרִ֑י", " לְחֵ֕לֶק"],
-            "en": [["These", [0]], ["{were} the sons of", [1]], ["Gilead:", [2]], ["Iezer,", [3]], ["the clan of", [4]], ["the Iezerite;", [5]], ["of Helek,", [6]]],
+            "en": [["These", [0]], ["{were} the sons of", [1]], ["Gilead:", [2]], ["Iezer,", [3]], ["the clan of", [4]], ["the", [[5, 0]]], ["Iezerite;", [[5, 1]]], ["of", [[6, 0]]], ["Helek,", [[6, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -701,7 +721,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "24": {
     "text": [
@@ -709,12 +730,12 @@
         [
           {
             "he": ["מִשְׁפַּ֖חַת", " הַֽחֶלְקִֽי׃"],
-            "en": [["the clan of", [0]], ["the Helekite;", [1]]],
+            "en": [["the clan of", [0]], ["the", [[1, 0]]], ["Helekite;", [[1, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְאַ֨שְׂרִיאֵ֔ל", " מִשְׁפַּ֖חַת", " הָאַשְׂרִֽאֵלִ֑י"],
-            "en": [["and Asriel,", [0]], ["the clan of", [1]], ["the Asrielite;", [2]]],
+            "en": [["and", [[0, 0]]], ["Asriel,", [[0, 1]]], ["the clan of", [1]], ["the", [[2, 0]]], ["Asrielite;", [[2, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -734,7 +755,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "25": {
     "text": [
@@ -742,12 +764,12 @@
         [
           {
             "he": ["וְשֶׁ֕כֶם", " מִשְׁפַּ֖חַת", " הַשִּׁכְמִֽי׃"],
-            "en": [["and Shechem,", [0]], ["the clan of", [1]], ["the Shechemite;", [2]]],
+            "en": [["and", [[0, 0]]], ["Shechem,", [[0, 1]]], ["the clan of", [1]], ["the", [[2, 0]]], ["Shechemite;", [[2, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וּשְׁמִידָ֕ע", " מִשְׁפַּ֖חַת"],
-            "en": [["and Shemida,", [0]], ["the clan of", [1]]],
+            "en": [["and", [[0, 0]]], ["Shemida,", [[0, 1]]], ["the clan of", [1]]],
             "verseIndex": 1
           }
         ]
@@ -767,7 +789,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}]
   },
   "26": {
     "text": [
@@ -775,12 +798,12 @@
         [
           {
             "he": ["הַשְּׁמִידָעִ֑י", " וְחֵ֕פֶר", " מִשְׁפַּ֖חַת", " הַֽחֶפְרִֽי׃"],
-            "en": [["the Shemidaite;", [0]], ["and Hepher,", [1]], ["the clan of", [2]], ["the Hepherite.", [3]]],
+            "en": [["the", [[0, 0]]], ["Shemidaite;", [[0, 1]]], ["and", [[1, 0]]], ["Hepher,", [[1, 1]]], ["the clan of", [2]], ["the", [[3, 0]]], ["Hepherite.", [[3, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וּצְלׇפְחָ֣ד", " בֶּן־"],
-            "en": [["And Zelophehad", [0]], ["the son of", [1]]],
+            "en": [["And", [[0, 0]]], ["Zelophehad", [[0, 1]]], ["the son of", [1]]],
             "verseIndex": 1
           }
         ]
@@ -800,7 +823,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "27": {
     "text": [
@@ -808,7 +832,7 @@
         [
           {
             "he": ["חֵ֗פֶר", " לֹא־", "הָ֥יוּ", " ל֛וֹ", " בָּנִ֖ים", " כִּ֣י", " אִם־", "בָּנ֑וֹת", " וְשֵׁם֙", " בְּנ֣וֹת"],
-            "en": [["Hepher,", [0]], ["there were", [2]], ["not", [1]], ["sons", [4]], ["for him,", [3]], ["but", [5, 6]], ["daughters.", [7]], ["And the name of", [8]], ["the daughters of", [9]]],
+            "en": [["Hepher,", [0]], ["there were", [2]], ["not", [1]], ["sons", [4]], ["for", [[3, 0]]], ["him,", [[3, 1]]], ["but", [5, 6]], ["daughters.", [7]], ["And", [[8, 0]]], ["the name of", [[8, 1]]], ["the daughters of", [9]]],
             "verseIndex": 0
           }
         ]
@@ -822,7 +846,8 @@
         "indexOfFirstWord": 2
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}, {"word": 8, "starts": [1]}]
   },
   "28": {
     "text": [
@@ -830,7 +855,7 @@
         [
           {
             "he": ["צְלׇפְחָ֔ד", " מַחְלָ֣ה", " וְנֹעָ֔ה", " חׇגְלָ֥ה", " מִלְכָּ֖ה", " וְתִרְצָֽה׃"],
-            "en": [["Zelophehad", [0]], ["{were} Mahlah,", [1]], ["and Noah,", [2]], ["Hoglah,", [3]], ["Milcah,", [4]], ["and Tirzah.", [5]]],
+            "en": [["Zelophehad", [0]], ["{were} Mahlah,", [1]], ["and", [[2, 0]]], ["Noah,", [[2, 1]]], ["Hoglah,", [3]], ["Milcah,", [4]], ["and", [[5, 0]]], ["Tirzah.", [[5, 1]]]],
             "verseIndex": 0
           },
           {
@@ -855,7 +880,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "29": {
     "text": [
@@ -863,7 +889,7 @@
         [
           {
             "he": ["מִשְׁפְּחֹ֣ת", " מְנַשֶּׁ֑ה", " וּפְקֻ֣דֵיהֶ֔ם", " שְׁנַ֧יִם", " וַחֲמִשִּׁ֛ים", " אֶ֖לֶף"],
-            "en": [["{were} the clans of", [0]], ["Manasseh.", [1]], ["And their counted ones:", [2]], ["fifty-two thousand,", [3, 4, 5, []]]],
+            "en": [["{were} the clans of", [0]], ["Manasseh.", [1]], ["And", [[2, 0]]], ["their", [[2, 2]]], ["counted ones:", [[2, 1]]], ["fifty-two thousand,", [3, 4, 5, []]]],
             "verseIndex": 0
           }
         ]
@@ -877,7 +903,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1, 5]}]
   },
   "30": {
     "text": [
@@ -920,7 +947,7 @@
         [
           {
             "he": ["לְמִשְׁפְּחֹתָם֒", " לְשׁוּתֶ֗לַח", " מִשְׁפַּ֙חַת֙", " הַשֻּׁ֣תַלְחִ֔י", " לְבֶ֕כֶר"],
-            "en": [["according to their clans:", [0]], ["of Shuthelah,", [1]], ["the clan of", [2]], ["the Shuthelahite;", [3]], ["of Becher,", [4]]],
+            "en": [["according to", [[0, 0]]], ["their", [[0, 2]]], ["clans:", [[0, 1]]], ["of", [[1, 0]]], ["Shuthelah,", [[1, 1]]], ["the clan of", [2]], ["the", [[3, 0]]], ["Shuthelahite;", [[3, 1]]], ["of", [[4, 0]]], ["Becher,", [[4, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -934,7 +961,8 @@
         "indexOfFirstWord": 3
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1, 6]}, {"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "32": {
     "text": [
@@ -942,12 +970,12 @@
         [
           {
             "he": ["מִשְׁפַּ֖חַת", " הַבַּכְרִ֑י", " לְתַ֕חַן", " מִשְׁפַּ֖חַת", " הַֽתַּחֲנִֽי׃"],
-            "en": [["the clan of", [0]], ["the Becherite;", [1]], ["of Tahan,", [2]], ["the clan of", [3]], ["the Tahanite.", [4]]],
+            "en": [["the clan of", [0]], ["the", [[1, 0]]], ["Becherite;", [[1, 1]]], ["of", [[2, 0]]], ["Tahan,", [[2, 1]]], ["the clan of", [3]], ["the", [[4, 0]]], ["Tahanite.", [[4, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְאֵ֖לֶּה", " בְּנֵ֣י"],
-            "en": [["And these", [0]], ["{were} the", [1, []]]],
+            "en": [["And", [[0, 0]]], ["these", [[0, 1]]], ["{were} the", [1, []]]],
             "verseIndex": 1
           }
         ]
@@ -967,7 +995,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "33": {
     "text": [
@@ -975,7 +1004,7 @@
         [
           {
             "he": ["שׁוּתָ֑לַח", " לְעֵרָ֕ן", " מִשְׁפַּ֖חַת", " הָעֵרָנִֽי׃"],
-            "en": [["sons of Shuthelah:", [[], 0]], ["of Eran,", [1]], ["the clan of the Eranite.", [2, 3]]],
+            "en": [["sons of Shuthelah:", [[], 0]], ["of", [[1, 0]]], ["Eran,", [[1, 1]]], ["the", [[3, 0]]], ["clan of the Eranite.", [2, [3, 1]]]],
             "verseIndex": 0
           },
           {
@@ -1000,7 +1029,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}]
   },
   "34": {
     "text": [
@@ -1008,7 +1038,7 @@
         [
           {
             "he": ["אֶפְרַ֙יִם֙", " לִפְקֻ֣דֵיהֶ֔ם", " שְׁנַ֧יִם", " וּשְׁלֹשִׁ֛ים", " אֶ֖לֶף", " וַחֲמֵ֣שׁ", " מֵא֑וֹת"],
-            "en": [["Ephraim", [0]], ["according to their counted ones:", [1]], ["thirty-two thousand, five hundred.", [2, 3, 4, 5, 6]]],
+            "en": [["Ephraim", [0]], ["according to", [[1, 0]]], ["their", [[1, 2]]], ["counted ones:", [[1, 1]]], ["thirty-two thousand, five hundred.", [2, 3, 4, 5, 6]]],
             "verseIndex": 0
           }
         ]
@@ -1022,7 +1052,8 @@
         "indexOfFirstWord": 3
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1, 5]}]
   },
   "35": {
     "text": [
@@ -1030,7 +1061,7 @@
         [
           {
             "he": ["אֵ֥לֶּה", " בְנֵי־", "יוֹסֵ֖ף", " לְמִשְׁפְּחֹתָֽם׃"],
-            "en": [["These", [0]], ["{were} the sons of", [1]], ["Joseph", [2]], ["according to their clans.", [3]]],
+            "en": [["These", [0]], ["{were} the sons of", [1]], ["Joseph", [2]], ["according to", [[3, 0]]], ["their", [[3, 2]]], ["clans.", [[3, 1]]]],
             "verseIndex": 0
           }
         ],
@@ -1057,7 +1088,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1, 6]}]
   },
   "36": {
     "text": [
@@ -1065,7 +1097,7 @@
         [
           {
             "he": ["בִנְיָמִן֮", " לְמִשְׁפְּחֹתָם֒", " לְבֶ֗לַע", " מִשְׁפַּ֙חַת֙", " הַבַּלְעִ֔י", " לְאַשְׁבֵּ֕ל"],
-            "en": [["Benjamin", [0]], ["according to their clans:", [1]], ["of Bela,", [2]], ["the clan of", [3]], ["the Belaite;", [4]], ["of Ashbel,", [5]]],
+            "en": [["Benjamin", [0]], ["according to", [[1, 0]]], ["their", [[1, 2]]], ["clans:", [[1, 1]]], ["of", [[2, 0]]], ["Bela,", [[2, 1]]], ["the clan of", [3]], ["the", [[4, 0]]], ["Belaite;", [[4, 1]]], ["of", [[5, 0]]], ["Ashbel,", [[5, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -1079,7 +1111,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1, 6]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "37": {
     "text": [
@@ -1087,7 +1120,7 @@
         [
           {
             "he": ["מִשְׁפַּ֖חַת", " הָֽאַשְׁבֵּלִ֑י", " לַאֲחִירָ֕ם", " מִשְׁפַּ֖חַת", " הָאֲחִירָמִֽי׃"],
-            "en": [["the clan of", [0]], ["the Ashbelite;", [1]], ["of Ahiram,", [2]], ["the clan of", [3]], ["the Ahiramite;", [4]]],
+            "en": [["the clan of", [0]], ["the", [[1, 0]]], ["Ashbelite;", [[1, 1]]], ["of", [[2, 0]]], ["Ahiram,", [[2, 1]]], ["the clan of", [3]], ["the", [[4, 0]]], ["Ahiramite;", [[4, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -1101,7 +1134,8 @@
         "indexOfFirstWord": 7
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "38": {
     "text": [
@@ -1109,7 +1143,7 @@
         [
           {
             "he": ["לִשְׁפוּפָ֕ם", " מִשְׁפַּ֖חַת", " הַשּׁוּפָמִ֑י", " לְחוּפָ֕ם", " מִשְׁפַּ֖חַת"],
-            "en": [["of Shephupham,", [0]], ["the clan of", [1]], ["the Shuphamite;", [2]], ["of Hupham,", [3]], ["the clan of", [4]]],
+            "en": [["of", [[0, 0]]], ["Shephupham,", [[0, 1]]], ["the clan of", [1]], ["the", [[2, 0]]], ["Shuphamite;", [[2, 1]]], ["of", [[3, 0]]], ["Hupham,", [[3, 1]]], ["the clan of", [4]]],
             "verseIndex": 0
           }
         ]
@@ -1123,7 +1157,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}]
   },
   "39": {
     "text": [
@@ -1131,12 +1166,12 @@
         [
           {
             "he": ["הַחוּפָמִֽי׃"],
-            "en": [["the Huphamite.", [0]]],
+            "en": [["the", [[0, 0]]], ["Huphamite.", [[0, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיִּהְי֥וּ", " בְנֵי־", "בֶ֖לַע", " אַ֣רְדְּ", " וְנַעֲמָ֑ן", " מִשְׁפַּ֙חַת֙"],
-            "en": [["And", [0]], ["the sons of", [1]], ["Bela", [2]], ["were", [0]], ["Ard", [3]], ["and Naaman:", [4]], ["the clan of", [5]]],
+            "en": [["And", [[0, 0]]], ["the sons of", [1]], ["Bela", [2]], ["were", [[0, 1]]], ["Ard", [3]], ["and", [[4, 0]]], ["Naaman:", [[4, 1]]], ["the clan of", [5]]],
             "verseIndex": 1
           }
         ]
@@ -1156,7 +1191,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "40": {
     "text": [
@@ -1164,7 +1200,7 @@
         [
           {
             "he": ["הָֽאַרְדִּ֔י", " לְנַֽעֲמָ֔ן", " מִשְׁפַּ֖חַת", " הַֽנַּעֲמִֽי׃"],
-            "en": [["the Ardite;", [0]], ["of Naaman,", [1]], ["the clan of", [2]], ["the Naamite.", [3]]],
+            "en": [["the", [[0, 0]]], ["Ardite;", [[0, 1]]], ["of", [[1, 0]]], ["Naaman,", [[1, 1]]], ["the clan of", [2]], ["the", [[3, 0]]], ["Naamite.", [[3, 1]]]],
             "verseIndex": 0
           },
           {
@@ -1189,7 +1225,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}]
   },
   "41": {
     "text": [
@@ -1197,7 +1234,7 @@
         [
           {
             "he": ["לְמִשְׁפְּחֹתָ֑ם", " וּפְקֻ֣דֵיהֶ֔ם", " חֲמִשָּׁ֧ה", " וְאַרְבָּעִ֛ים", " אֶ֖לֶף"],
-            "en": [["according to their clans.", [0]], ["And their counted ones:", [1]], ["forty-five thousand, six", [2, 3, 4, []]]],
+            "en": [["according to", [[0, 0]]], ["their", [[0, 2]]], ["clans.", [[0, 1]]], ["And", [[1, 0]]], ["their", [[1, 2]]], ["counted ones:", [[1, 1]]], ["forty-five thousand, six", [2, 3, 4, []]]],
             "verseIndex": 0
           }
         ]
@@ -1211,6 +1248,7 @@
         "indexOfFirstWord": 3
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1, 6]}, {"word": 1, "starts": [1, 5]}]
   }
 }

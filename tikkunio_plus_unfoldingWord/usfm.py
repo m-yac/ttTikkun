@@ -83,8 +83,14 @@ class Problem(Exception):
         return f'{self.c}:{self.v} {self.kind}: {self.detail}'
 
 
-def parse_uhb(s):
-    """UHB words per verse, as {(chapter, verse): [word, ...]}.
+# A word of the UHB, and the same along with its morphology
+uhb_word = r'\\w ([^\\|]+)'
+uhb_word_and_morph = uhb_word + r'(?:\|[^\\]*?x-morph="([^"]*)")?'
+
+
+def parse_uhb(s, word=uhb_word):
+    """UHB words per verse, as {(chapter, verse): [word, ...]}, where each is whatever
+    the regex `word` captures.
 
     Verse 0 holds a chapter's `\\d` superscription, which carries an alternate
     verse number via `\\va` rather than a `\\v` of its own. Some psalms (Ps 90
@@ -95,10 +101,10 @@ def parse_uhb(s):
     for chapter_part in re.split(r'\\c ', s)[1:]:
         c = int(chapter_part.split(None, 1)[0])
         parts = re.split(r'\\v ', chapter_part)
-        verses[(c, 0)] = re.findall(r'\\w ([^\\|]+)', parts[0])
+        verses[(c, 0)] = re.findall(word, parts[0])
         for verse_part in parts[1:]:
             v = int(verse_part.split(None, 1)[0])
-            verses[(c, v)] = re.findall(r'\\w ([^\\|]+)', verse_part)
+            verses[(c, v)] = re.findall(word, verse_part)
     return verses
 
 

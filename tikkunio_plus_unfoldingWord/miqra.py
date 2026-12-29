@@ -14,10 +14,9 @@ import re
 from dataclasses import dataclass, field
 from functools import cache
 
+from .constants import mam_p
 from .scrolls import mam_files
-from .text import ktiv, split_words, top_level
-
-mam_p = top_level / 'textSources' / 'MAM-basics' / 'MAM-parsed' / 'plus'
+from .text import ktiv, split_words
 
 SETUMA, PETUCHA = 'setuma', 'petucha'
 
@@ -85,6 +84,9 @@ class Word:
     # Its special letters, as the index of the consonant, and `BIG`, `SMALL`, or
     # `RAISED`
     letters: list[tuple[int, str]] = field(default_factory=list)
+    # If its prefixes or suffix have English of their own (see `affixes.py`), the index of
+    # the consonant which each segment of it but the first starts at
+    segments: list[int] = field(default_factory=list)
     # If it has two sets of accents, the word with only each, by the keys of
     # `DEC_TROPES`
     decTropes: dict[str, 'Word'] = field(default_factory=dict)

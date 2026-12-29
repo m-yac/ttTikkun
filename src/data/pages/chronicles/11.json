@@ -6,12 +6,12 @@
         [
           {
             "he": ["וְשִׁלְשָׁ֛ה", " וְיִתְרָ֖ן", " וּבְאֵרָֽא׃"],
-            "en": [["and Shilshah", [0]], ["and Ithran", [1]], ["and Beera.", [2]]],
+            "en": [["and", [[0, 0]]], ["Shilshah", [[0, 1]]], ["and", [[1, 0]]], ["Ithran", [[1, 1]]], ["and", [[2, 0]]], ["Beera.", [[2, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וּבְנֵ֖י", " יֶ֑תֶר", " יְפֻנֶּ֥ה", " וּפִסְפָּ֖ה", " וַאְרָֽא׃"],
-            "en": [["And the sons of", [0]], ["Jether:", [1]], ["Jephunneh", [2]], ["and Pispah", [3]], ["and Ara.", [4]]],
+            "en": [["And", [[0, 0]]], ["the sons of", [[0, 1]]], ["Jether:", [1]], ["Jephunneh", [2]], ["and", [[3, 0]]], ["Pispah", [[3, 1]]], ["and", [[4, 0]]], ["Ara.", [[4, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -31,7 +31,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 6, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "1": {
     "text": [
@@ -39,7 +40,7 @@
         [
           {
             "he": ["וּבְנֵ֖י", " עֻלָּ֑א", " אָרַ֥ח", " וְחַנִּיאֵ֖ל", " וְרִצְיָֽא׃"],
-            "en": [["And the sons of", [0]], ["Ulla:", [1]], ["Arah", [2]], ["and Hanniel", [3]], ["and Rizia.", [4]]],
+            "en": [["And", [[0, 0]]], ["the sons of", [[0, 1]]], ["Ulla:", [1]], ["Arah", [2]], ["and", [[3, 0]]], ["Hanniel", [[3, 1]]], ["and", [[4, 0]]], ["Rizia.", [[4, 1]]]],
             "verseIndex": 0
           },
           {
@@ -64,7 +65,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "2": {
     "text": [
@@ -94,7 +96,7 @@
         [
           {
             "he": ["הַנְּשִׂיאִ֑ים", " וְהִתְיַחְשָׂ֤ם", " בַּצָּבָא֙", " בַּמִּלְחָמָ֔ה", " מִסְפָּרָ֣ם"],
-            "en": [["chiefs,", [0]], ["enrolled", [1]], ["in the army", [2]], ["for battle.", [3]], ["Their number", [4]]],
+            "en": [["chiefs,", [0]], ["enrolled", [1]], ["in the", [[2, 0]]], ["army", [[2, 1]]], ["for", [[3, 0]]], ["battle.", [[3, 1]]], ["Their", [[4, 1]]], ["number", [[4, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -108,7 +110,8 @@
         "indexOfFirstWord": 11
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [4]}]
   },
   "4": {
     "text": [
@@ -139,7 +142,7 @@
         [
           {
             "he": ["וּבִ֨נְיָמִ֔ן", " הוֹלִ֖יד", " אֶת־", "בֶּ֣לַע", " בְּכֹר֑וֹ", " אַשְׁבֵּל֙", " הַשֵּׁנִ֔י", " וְאַחְרַ֖ח"],
-            "en": [["And Benjamin", [0]], ["fathered", [1]], ["Bela,", [2, 3]], ["his firstborn;", [4]], ["Ashbel,", [5]], ["the second;", [6]], ["and Aharah,", [7]]],
+            "en": [["And", [[0, 0]]], ["Benjamin", [[0, 1]]], ["fathered", [1]], ["Bela,", [2, 3]], ["his", [[4, 1]]], ["firstborn;", [[4, 0]]], ["Ashbel,", [5]], ["the", [[6, 0]]], ["second;", [[6, 1]]], ["and", [[7, 0]]], ["Aharah,", [[7, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -153,7 +156,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 4, "starts": [3]}, {"word": 6, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "6": {
     "text": [
@@ -161,17 +165,17 @@
         [
           {
             "he": ["הַשְּׁלִישִֽׁי׃"],
-            "en": [["the third;", [0]]],
+            "en": [["the", [[0, 0]]], ["third;", [[0, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" נוֹחָה֙", " הָרְבִיעִ֔י", " וְרָפָ֖א", " הַחֲמִישִֽׁי׃"],
-            "en": [["Nohah,", [0]], ["the fourth;", [1]], ["and Rapha,", [2]], ["the fifth.", [3]]],
+            "en": [["Nohah,", [0]], ["the", [[1, 0]]], ["fourth;", [[1, 1]]], ["and", [[2, 0]]], ["Rapha,", [[2, 1]]], ["the", [[3, 0]]], ["fifth.", [[3, 1]]]],
             "verseIndex": 1
           },
           {
             "he": [" וַיִּהְי֥וּ", " בָנִ֖ים"],
-            "en": [["And", [0]], ["sons", [1]], ["were", [0]]],
+            "en": [["And", [[0, 0]]], ["sons", [1]], ["were", [[0, 1]]]],
             "verseIndex": 2
           }
         ]
@@ -197,7 +201,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "7": {
     "text": [
@@ -205,12 +210,12 @@
         [
           {
             "he": ["לְבָ֑לַע", " אַדָּ֥ר", " וְגֵרָ֖א", " וַאֲבִיהֽוּד׃"],
-            "en": [["to Bela:", [0]], ["Addar", [1]], ["and Gera", [2]], ["and Abihud", [3]]],
+            "en": [["to", [[0, 0]]], ["Bela:", [[0, 1]]], ["Addar", [1]], ["and", [[2, 0]]], ["Gera", [[2, 1]]], ["and", [[3, 0]]], ["Abihud", [[3, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַאֲבִישׁ֥וּעַ", " וְנַעֲמָ֖ן", " וַאֲחֽוֹחַ׃"],
-            "en": [["and Abishua", [0]], ["and Naaman", [1]], ["and Ahoah", [2]]],
+            "en": [["and", [[0, 0]]], ["Abishua", [[0, 1]]], ["and", [[1, 0]]], ["Naaman", [[1, 1]]], ["and", [[2, 0]]], ["Ahoah", [[2, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -230,7 +235,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "8": {
     "text": [
@@ -238,12 +244,12 @@
         [
           {
             "he": ["וְגֵרָ֥א", " וּשְׁפוּפָ֖ן", " וְחוּרָֽם׃"],
-            "en": [["and Gera", [0]], ["and Shephuphan", [1]], ["and Huram.", [2]]],
+            "en": [["and", [[0, 0]]], ["Gera", [[0, 1]]], ["and", [[1, 0]]], ["Shephuphan", [[1, 1]]], ["and", [[2, 0]]], ["Huram.", [[2, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְאֵ֖לֶּה", " בְּנֵ֣י", " אֵח֑וּד", " אֵ֣לֶּה", " הֵ֞ם"],
-            "en": [["And these", [0]], ["{were} the sons of", [1]], ["Ehud—", [2]], ["these,", [3]], ["they", [4]]],
+            "en": [["And", [[0, 0]]], ["these", [[0, 1]]], ["{were} the sons of", [1]], ["Ehud—", [2]], ["these,", [3]], ["they", [4]]],
             "verseIndex": 1
           }
         ]
@@ -263,7 +269,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}]
   },
   "9": {
     "text": [
@@ -271,12 +278,12 @@
         [
           {
             "he": ["רָאשֵׁ֤י", " אָבוֹת֙", " לְי֣וֹשְׁבֵי", " גֶ֔בַע", " וַיַּגְל֖וּם", " אֶל־", "מָנָֽחַת׃"],
-            "en": [["{were} heads of", [0]], ["fathers", [1]], ["among the dwellers of", [2]], ["Geba,", [3]], ["but they exiled them", [4]], ["to", [5]], ["Manahath,", [6]]],
+            "en": [["{were} heads of", [0]], ["fathers", [1]], ["among", [[2, 0]]], ["the dwellers of", [[2, 1]]], ["Geba,", [3]], ["but", [[4, 0]]], ["they exiled", [[4, 1]]], ["them", [[4, 2]]], ["to", [5]], ["Manahath,", [6]]],
             "verseIndex": 0
           },
           {
             "he": [" וְנַעֲמָ֧ן"],
-            "en": [["even Naaman", [0]]],
+            "en": [["even", [[0, 0]]], ["Naaman", [[0, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -296,7 +303,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 4, "starts": [1, 5]}, {"word": 7, "starts": [1]}]
   },
   "10": {
     "text": [
@@ -304,7 +312,7 @@
         [
           {
             "he": ["וַאֲחִיָּ֛ה", " וְגֵרָ֖א", " ה֣וּא", " הֶגְלָ֑ם", " וְהוֹלִ֥יד", " אֶת־", "עֻזָּ֖א", " וְאֶת־", "אֲחִיחֻֽד׃"],
-            "en": [["and Ahijah", [0]], ["and Gera.", [1]], ["He,", [2]], ["he exiled them,", [3]], ["and he fathered", [4]], ["Uzza", [5, 6]], ["and", [7]], ["Ahihud.", [8]]],
+            "en": [["and", [[0, 0]]], ["Ahijah", [[0, 1]]], ["and", [[1, 0]]], ["Gera.", [[1, 1]]], ["He,", [2]], ["he exiled", [[3, 0]]], ["them,", [[3, 1]]], ["and", [[4, 0]]], ["he fathered", [[4, 1]]], ["Uzza", [5, 6]], ["and", [[7, 0]]], ["Ahihud.", [8]]],
             "verseIndex": 0
           }
         ]
@@ -318,7 +326,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 3, "starts": [3]}, {"word": 4, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "11": {
     "text": [
@@ -326,7 +335,7 @@
         [
           {
             "he": ["וְשַׁחֲרַ֗יִם", " הוֹלִיד֙", " בִּשְׂדֵ֣ה", " מוֹאָ֔ב", " מִן־", "שִׁלְח֖וֹ", " אֹתָ֑ם", " חוּשִׁ֥ים"],
-            "en": [["And Shaharaim", [0]], ["fathered", [1]], ["in the field of", [2]], ["Moab", [3]], ["after", [4]], ["he sent", [5]], ["them", [6]], ["away,", [5]], ["Hushim", [7]]],
+            "en": [["And", [[0, 0]]], ["Shaharaim", [[0, 1]]], ["fathered", [1]], ["in", [[2, 0]]], ["the field of", [[2, 1]]], ["Moab", [3]], ["after", [4]], ["he", [[5, 1]]], ["sent", [[5, 0]]], ["them", [6]], ["away,", [[5, 0]]], ["Hushim", [7]]],
             "verseIndex": 0
           }
         ]
@@ -340,7 +349,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 5, "starts": [3]}]
   },
   "12": {
     "text": [
@@ -348,12 +358,12 @@
         [
           {
             "he": ["וְאֶֽת־", "בַּעֲרָ֖א", " נָשָֽׁיו׃"],
-            "en": [["and", [0]], ["Baara,", [1]], ["his wives.", [2]]],
+            "en": [["and", [[0, 0]]], ["Baara,", [1]], ["his", [[2, 1]]], ["wives.", [[2, 0]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיּ֖וֹלֶד", " מִן־", "חֹ֣דֶשׁ", " אִשְׁתּ֑וֹ", " אֶת־", "יוֹבָב֙"],
-            "en": [["And", [0]], ["by", [1]], ["Hodesh", [2]], ["his wife", [3]], ["he fathered", [0]], ["Jobab", [4, 5]]],
+            "en": [["And", [[0, 0]]], ["by", [1]], ["Hodesh", [2]], ["his", [[3, 1]]], ["wife", [[3, 0]]], ["he fathered", [[0, 1]]], ["Jobab", [4, 5]]],
             "verseIndex": 1
           }
         ]
@@ -373,7 +383,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [3]}, {"word": 3, "starts": [1]}, {"word": 6, "starts": [3]}]
   },
   "13": {
     "text": [
@@ -381,12 +392,12 @@
         [
           {
             "he": ["וְאֶת־", "צִבְיָ֔א", " וְאֶת־", "מֵישָׁ֖א", " וְאֶת־", "מַלְכָּֽם׃"],
-            "en": [["and", [0]], ["Zibia", [1]], ["and", [2]], ["Mesha", [3]], ["and", [4]], ["Malcam", [5]]],
+            "en": [["and", [[0, 0]]], ["Zibia", [1]], ["and", [[2, 0]]], ["Mesha", [3]], ["and", [[4, 0]]], ["Malcam", [5]]],
             "verseIndex": 0
           },
           {
             "he": [" וְאֶת־", "יְע֥וּץ", " וְאֶת־"],
-            "en": [["and", [0]], ["Jeuz", [1]], ["and", [2]]],
+            "en": [["and", [[0, 0]]], ["Jeuz", [1]], ["and", [[2, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -406,7 +417,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 6, "starts": [1]}, {"word": 8, "starts": [1]}]
   },
   "14": {
     "text": [
@@ -414,12 +426,12 @@
         [
           {
             "he": ["שָֽׂכְיָ֖ה", " וְאֶת־", "מִרְמָ֑ה", " אֵ֥לֶּה", " בָנָ֖יו", " רָאשֵׁ֥י", " אָבֽוֹת׃"],
-            "en": [["Sachia", [0]], ["and", [1]], ["Mirmah.", [2]], ["These,", [3]], ["his sons, {were}", [4]], ["heads of", [5]], ["fathers.", [6]]],
+            "en": [["Sachia", [0]], ["and", [[1, 0]]], ["Mirmah.", [2]], ["These,", [3]], ["his", [[4, 1]]], ["sons, {were}", [[4, 0]]], ["heads of", [5]], ["fathers.", [6]]],
             "verseIndex": 0
           },
           {
             "he": [" וּמֵחֻשִׁ֛ים"],
-            "en": [["And by Hushim", [0]]],
+            "en": [["And", [[0, 0]]], ["by", [[0, 1]]], ["Hushim", [[0, 2]]]],
             "verseIndex": 1
           }
         ]
@@ -439,7 +451,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 4, "starts": [3]}, {"word": 7, "starts": [1, 2]}]
   },
   "15": {
     "text": [
@@ -447,12 +460,12 @@
         [
           {
             "he": ["הוֹלִ֥יד", " אֶת־", "אֲבִיט֖וּב", " וְאֶת־", "אֶלְפָּֽעַל׃"],
-            "en": [["he had fathered", [0]], ["Abitub", [1, 2]], ["and", [3]], ["Elpaal.", [4]]],
+            "en": [["he had fathered", [0]], ["Abitub", [1, 2]], ["and", [[3, 0]]], ["Elpaal.", [4]]],
             "verseIndex": 0
           },
           {
             "he": [" וּבְנֵ֣י", " אֶלְפַּ֔עַל"],
-            "en": [["And the sons of", [0]], ["Elpaal:", [1]]],
+            "en": [["And", [[0, 0]]], ["the sons of", [[0, 1]]], ["Elpaal:", [1]]],
             "verseIndex": 1
           }
         ]
@@ -472,7 +485,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "16": {
     "text": [
@@ -480,7 +494,7 @@
         [
           {
             "he": ["עֵ֥בֶר", " וּמִשְׁעָ֖ם", " וָשָׁ֑מֶד", " ה֚וּא", " בָּנָ֣ה", " אֶת־", "אוֹנ֔וֹ", " וְאֶת־", "לֹ֖ד"],
-            "en": [["Eber", [0]], ["and Misham", [1]], ["and Shemed", [2]], ["(he,", [3]], ["he built", [4]], ["Ono", [5, 6]], ["and", [7]], ["Lod", [8]]],
+            "en": [["Eber", [0]], ["and", [[1, 0]]], ["Misham", [[1, 1]]], ["and", [[2, 0]]], ["Shemed", [[2, 1]]], ["(he,", [3]], ["he built", [4]], ["Ono", [5, 6]], ["and", [[7, 0]]], ["Lod", [8]]],
             "verseIndex": 0
           }
         ]
@@ -494,7 +508,8 @@
         "indexOfFirstWord": 2
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "17": {
     "text": [
@@ -502,12 +517,12 @@
         [
           {
             "he": ["וּבְנֹתֶֽיהָ׃"],
-            "en": [["and its daughters)", [0]]],
+            "en": [["and", [[0, 0]]], ["its", [[0, 2]]], ["daughters)", [[0, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וּבְרִעָ֣ה", " וָשֶׁ֔מַע", " הֵ֚מָּה", " רָאשֵׁ֣י", " הָאָב֔וֹת", " לְיוֹשְׁבֵ֖י"],
-            "en": [["and Beriah", [0]], ["and Shema.", [1]], ["They", [2]], ["{were} heads of", [3]], ["the fathers", [4]], ["to the dwellers of", [5]]],
+            "en": [["and", [[0, 0]]], ["Beriah", [[0, 1]]], ["and", [[1, 0]]], ["Shema.", [[1, 1]]], ["They", [2]], ["{were} heads of", [3]], ["the", [[4, 0]]], ["fathers", [[4, 1]]], ["to", [[5, 0]]], ["the dwellers of", [[5, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -527,7 +542,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1, 5]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "18": {
     "text": [
@@ -540,7 +556,7 @@
           },
           {
             "he": [" וְאַחְי֥וֹ", " שָׁשָׁ֖ק"],
-            "en": [["And Ahio,", [0]], ["Shashak,", [1]]],
+            "en": [["And", [[0, 0]]], ["Ahio,", [[0, 1]]], ["Shashak,", [1]]],
             "verseIndex": 1
           }
         ]
@@ -560,7 +576,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 6, "starts": [1]}]
   },
   "19": {
     "text": [
@@ -568,17 +585,17 @@
         [
           {
             "he": ["וִירֵמֽוֹת׃"],
-            "en": [["and Jeremoth", [0]]],
+            "en": [["and", [[0, 0]]], ["Jeremoth", [[0, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וּזְבַדְיָ֥ה", " וַעֲרָ֖ד", " וָעָֽדֶר׃"],
-            "en": [["and Zebadiah", [0]], ["and Arad", [1]], ["and Eder", [2]]],
+            "en": [["and", [[0, 0]]], ["Zebadiah", [[0, 1]]], ["and", [[1, 0]]], ["Arad", [[1, 1]]], ["and", [[2, 0]]], ["Eder", [[2, 1]]]],
             "verseIndex": 1
           },
           {
             "he": [" וּמִיכָאֵ֧ל", " וְיִשְׁפָּ֛ה", " וְיוֹחָ֖א"],
-            "en": [["and Michael", [0]], ["and Ishpah", [1]], ["and Joha", [2]]],
+            "en": [["and", [[0, 0]]], ["Michael", [[0, 1]]], ["and", [[1, 0]]], ["Ishpah", [[1, 1]]], ["and", [[2, 0]]], ["Joha", [[2, 1]]]],
             "verseIndex": 2
           }
         ]
@@ -604,7 +621,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "20": {
     "text": [
@@ -617,12 +635,12 @@
           },
           {
             "he": [" וּזְבַדְיָ֥ה", " וּמְשֻׁלָּ֖ם", " וְחִזְקִ֥י", " וָחָֽבֶר׃"],
-            "en": [["And Zebadiah", [0]], ["and Meshullam", [1]], ["and Hizki", [2]], ["and Heber", [3]]],
+            "en": [["And", [[0, 0]]], ["Zebadiah", [[0, 1]]], ["and", [[1, 0]]], ["Meshullam", [[1, 1]]], ["and", [[2, 0]]], ["Hizki", [[2, 1]]], ["and", [[3, 0]]], ["Heber", [[3, 1]]]],
             "verseIndex": 1
           },
           {
             "he": [" וְיִשְׁמְרַ֧י"],
-            "en": [["and Ishmerai", [0]]],
+            "en": [["and", [[0, 0]]], ["Ishmerai", [[0, 1]]]],
             "verseIndex": 2
           }
         ]
@@ -648,7 +666,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "21": {
     "text": [
@@ -656,12 +675,12 @@
         [
           {
             "he": ["וְיִזְלִיאָ֛ה", " וְיוֹבָ֖ב", " בְּנֵ֥י", " אֶלְפָּֽעַל׃"],
-            "en": [["and Izliah", [0]], ["and Jobab", [1]], ["{were} the sons of", [2]], ["Elpaal.", [3]]],
+            "en": [["and", [[0, 0]]], ["Izliah", [[0, 1]]], ["and", [[1, 0]]], ["Jobab", [[1, 1]]], ["{were} the sons of", [2]], ["Elpaal.", [3]]],
             "verseIndex": 0
           },
           {
             "he": [" וְיָקִ֥ים", " וְזִכְרִ֖י", " וְזַבְדִּֽי׃"],
-            "en": [["And Jakim", [0]], ["and Zichri", [1]], ["and Zabdi", [2]]],
+            "en": [["And", [[0, 0]]], ["Jakim", [[0, 1]]], ["and", [[1, 0]]], ["Zichri", [[1, 1]]], ["and", [[2, 0]]], ["Zabdi", [[2, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -681,7 +700,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "22": {
     "text": [
@@ -689,12 +709,12 @@
         [
           {
             "he": ["וֶאֱלִיעֵינַ֥י", " וְצִלְּתַ֖י", " וֶאֱלִיאֵֽל׃"],
-            "en": [["and Elienai", [0]], ["and Zillethai", [1]], ["and Eliel", [2]]],
+            "en": [["and", [[0, 0]]], ["Elienai", [[0, 1]]], ["and", [[1, 0]]], ["Zillethai", [[1, 1]]], ["and", [[2, 0]]], ["Eliel", [[2, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַעֲדָיָ֧ה", " וּבְרָאיָ֛ה", " וְשִׁמְרָ֖ת"],
-            "en": [["and Adaiah", [0]], ["and Beraiah", [1]], ["and Shimrath", [2]]],
+            "en": [["and", [[0, 0]]], ["Adaiah", [[0, 1]]], ["and", [[1, 0]]], ["Beraiah", [[1, 1]]], ["and", [[2, 0]]], ["Shimrath", [[2, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -714,7 +734,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "23": {
     "text": [
@@ -727,12 +748,12 @@
           },
           {
             "he": [" וְיִשְׁפָּ֥ן", " וָעֵ֖בֶר", " וֶאֱלִיאֵֽל׃"],
-            "en": [["And Ishpan", [0]], ["and Eber", [1]], ["and Eliel", [2]]],
+            "en": [["And", [[0, 0]]], ["Ishpan", [[0, 1]]], ["and", [[1, 0]]], ["Eber", [[1, 1]]], ["and", [[2, 0]]], ["Eliel", [[2, 1]]]],
             "verseIndex": 1
           },
           {
             "he": [" וְעַבְדּ֥וֹן", " וְזִכְרִ֖י", " וְחָנָֽן׃"],
-            "en": [["and Abdon", [0]], ["and Zichri", [1]], ["and Hanan", [2]]],
+            "en": [["and", [[0, 0]]], ["Abdon", [[0, 1]]], ["and", [[1, 0]]], ["Zichri", [[1, 1]]], ["and", [[2, 0]]], ["Hanan", [[2, 1]]]],
             "verseIndex": 2
           }
         ]
@@ -758,7 +779,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "24": {
     "text": [
@@ -766,12 +788,12 @@
         [
           {
             "he": ["וַחֲנַנְיָ֥ה", " וְעֵילָ֖ם", " וְעַנְתֹתִיָּֽה׃"],
-            "en": [["and Hananiah", [0]], ["and Elam", [1]], ["and Anthothijah", [2]]],
+            "en": [["and", [[0, 0]]], ["Hananiah", [[0, 1]]], ["and", [[1, 0]]], ["Elam", [[1, 1]]], ["and", [[2, 0]]], ["Anthothijah", [[2, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְיִפְדְיָ֥ה", " ופניאל#[וּפְנוּאֵ֖ל]", " בְּנֵ֥י", " שָׁשָֽׁק׃"],
-            "en": [["and Iphdeiah", [0]], ["and Penuel", [1]], ["{were} the sons of", [2]], ["Shashak.", [3]]],
+            "en": [["and", [[0, 0]]], ["Iphdeiah", [[0, 1]]], ["and", [[1, 0]]], ["Penuel", [[1, 1]]], ["{were} the sons of", [2]], ["Shashak.", [3]]],
             "verseIndex": 1
           }
         ]
@@ -791,7 +813,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "25": {
     "text": [
@@ -799,12 +822,12 @@
         [
           {
             "he": ["וְשַׁמְשְׁרַ֥י", " וּשְׁחַרְיָ֖ה", " וַעֲתַלְיָֽה׃"],
-            "en": [["And Shamsherai", [0]], ["and Shehariah", [1]], ["and Athaliah", [2]]],
+            "en": [["And", [[0, 0]]], ["Shamsherai", [[0, 1]]], ["and", [[1, 0]]], ["Shehariah", [[1, 1]]], ["and", [[2, 0]]], ["Athaliah", [[2, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְיַעֲרֶשְׁיָ֧ה", " וְאֵלִיָּ֛ה", " וְזִכְרִ֖י"],
-            "en": [["and Jaareshiah", [0]], ["and Elijah", [1]], ["and Zichri", [2]]],
+            "en": [["and", [[0, 0]]], ["Jaareshiah", [[0, 1]]], ["and", [[1, 0]]], ["Elijah", [[1, 1]]], ["and", [[2, 0]]], ["Zichri", [[2, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -824,7 +847,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "26": {
     "text": [
@@ -837,7 +861,7 @@
           },
           {
             "he": [" אֵ֣לֶּה", " רָאשֵׁ֥י", " אָב֛וֹת", " לְתֹלְדוֹתָ֖ם", " רָאשִׁ֑ים"],
-            "en": [["These", [0]], ["{were} heads of", [1]], ["fathers", [2]], ["according to their generations,", [3]], ["heads.", [4]]],
+            "en": [["These", [0]], ["{were} heads of", [1]], ["fathers", [2]], ["according to", [[3, 0]]], ["their", [[3, 2]]], ["generations,", [[3, 1]]], ["heads.", [4]]],
             "verseIndex": 1
           }
         ]
@@ -857,7 +881,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 5, "starts": [1, 6]}]
   },
   "27": {
     "text": [
@@ -865,12 +890,12 @@
         [
           {
             "he": ["אֵ֖לֶּה", " יָשְׁב֥וּ", " בִירוּשָׁלִָֽם׃"],
-            "en": [["These", [0]], ["dwelled", [1]], ["in Jerusalem.", [2]]],
+            "en": [["These", [0]], ["dwelled", [1]], ["in", [[2, 0]]], ["Jerusalem.", [[2, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וּבְגִבְע֥וֹן", " יָשְׁב֖וּ", " אֲבִ֣י", " גִבְע֑וֹן", " וְשֵׁ֥ם"],
-            "en": [["And", [0]], ["they dwelled", [1]], ["in Gibeon.", [0]], ["The father of", [2]], ["Gibeon,", [3]], ["and the name of", [4]]],
+            "en": [["And", [[0, 0]]], ["they dwelled", [1]], ["in", [[0, 1]]], ["Gibeon.", [[0, 2]]], ["The father of", [2]], ["Gibeon,", [3]], ["and", [[4, 0]]], ["the name of", [[4, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -890,7 +915,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 3, "starts": [1, 2]}, {"word": 7, "starts": [1]}]
   },
   "28": {
     "text": [
@@ -898,12 +924,12 @@
         [
           {
             "he": ["אִשְׁתּ֖וֹ", " מַעֲכָֽה׃"],
-            "en": [["his wife", [0]], ["{was} Maacah.", [1]]],
+            "en": [["his", [[0, 1]]], ["wife", [[0, 0]]], ["{was} Maacah.", [1]]],
             "verseIndex": 0
           },
           {
             "he": [" וּבְנ֥וֹ", " הַבְּכ֖וֹר", " עַבְדּ֑וֹן", " וְצ֥וּר", " וְקִ֖ישׁ", " וּבַ֥עַל"],
-            "en": [["And his", [0]], ["firstborn", [1]], ["son", [0]], ["{was} Abdon,", [2]], ["and Zur", [3]], ["and Kish", [4]], ["and Baal", [5]]],
+            "en": [["And", [[0, 0]]], ["his", [[0, 2]]], ["firstborn", [1]], ["son", [[0, 1]]], ["{was} Abdon,", [2]], ["and", [[3, 0]]], ["Zur", [[3, 1]]], ["and", [[4, 0]]], ["Kish", [[4, 1]]], ["and", [[5, 0]]], ["Baal", [[5, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -923,7 +949,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [3]}, {"word": 2, "starts": [1, 3]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "29": {
     "text": [
@@ -931,17 +958,17 @@
         [
           {
             "he": ["וְנָדָֽב׃"],
-            "en": [["and Nadab", [0]]],
+            "en": [["and", [[0, 0]]], ["Nadab", [[0, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וּגְד֥וֹר", " וְאַחְי֖וֹ", " וָזָֽכֶר׃"],
-            "en": [["and Gedor", [0]], ["and Ahio", [1]], ["and Zecher", [2]]],
+            "en": [["and", [[0, 0]]], ["Gedor", [[0, 1]]], ["and", [[1, 0]]], ["Ahio", [[1, 1]]], ["and", [[2, 0]]], ["Zecher", [[2, 1]]]],
             "verseIndex": 1
           },
           {
             "he": [" וּמִקְל֖וֹת", " הוֹלִ֣יד", " אֶת־", "שִׁמְאָ֑ה"],
-            "en": [["and Mikloth.", [0]], ["He fathered", [1]], ["Shimeah.", [2, 3]]],
+            "en": [["and", [[0, 0]]], ["Mikloth.", [[0, 1]]], ["He fathered", [1]], ["Shimeah.", [2, 3]]],
             "verseIndex": 2
           }
         ]
@@ -967,7 +994,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "30": {
     "text": [
@@ -975,7 +1003,7 @@
         [
           {
             "he": ["וְאַף־", "הֵ֗מָּה", " נֶ֧גֶד", " אֲחֵיהֶ֛ם", " יָשְׁב֥וּ", " בִירוּשָׁלִַ֖ם", " עִם־", "אֲחֵיהֶֽם׃"],
-            "en": [["And also", [0]], ["they,", [1]], ["opposite", [2]], ["their brothers,", [3]], ["they dwelled", [4]], ["in Jerusalem", [5]], ["with", [6]], ["their brothers.", [7]]],
+            "en": [["And", [[0, 0]]], ["also", [[0, 1]]], ["they,", [1]], ["opposite", [2]], ["their", [[3, 1]]], ["brothers,", [[3, 0]]], ["they dwelled", [4]], ["in", [[5, 0]]], ["Jerusalem", [[5, 1]]], ["with", [6]], ["their", [[7, 1]]], ["brothers.", [[7, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -989,7 +1017,8 @@
         "indexOfFirstWord": 4
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 3, "starts": [3]}, {"word": 5, "starts": [1]}, {"word": 7, "starts": [3]}]
   },
   "31": {
     "text": [
@@ -998,7 +1027,7 @@
         [
           {
             "he": ["וְנֵר֙", " הוֹלִ֣יד", " אֶת־", "קִ֔ישׁ", " וְקִ֖ישׁ", " הוֹלִ֣יד", " אֶת־"],
-            "en": [["And Ner", [0]], ["fathered", [1]], ["Kish,", [2, 3]], ["and Kish", [4]], ["fathered", [5]]],
+            "en": [["And", [[0, 0]]], ["Ner", [[0, 1]]], ["fathered", [1]], ["Kish,", [2, 3]], ["and", [[4, 0]]], ["Kish", [[4, 1]]], ["fathered", [5]]],
             "verseIndex": 0
           }
         ]
@@ -1012,7 +1041,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "32": {
     "text": [
@@ -1020,7 +1050,7 @@
         [
           {
             "he": ["שָׁא֑וּל", " וְשָׁא֗וּל", " הוֹלִ֤יד", " אֶת־", "יְהֽוֹנָתָן֙", " וְאֶת־", "מַלְכִּישׁ֔וּעַ", " וְאֶת־"],
-            "en": [["Saul,", [[11, 31, 0, 6], 0]], ["and Saul", [1]], ["fathered", [2]], ["Jonathan", [3, 4]], ["and", [5]], ["Malchi", [6]], ["Shua", [6]], ["and", [7]]],
+            "en": [["Saul,", [[11, 31, 0, 6], 0]], ["and", [[1, 0]]], ["Saul", [[1, 1]]], ["fathered", [2]], ["Jonathan", [3, 4]], ["and", [[5, 0]]], ["Malchi", [6]], ["Shua", [6]], ["and", [[7, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -1034,7 +1064,8 @@
         "indexOfFirstWord": 7
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "33": {
     "text": [
@@ -1042,12 +1073,12 @@
         [
           {
             "he": ["אֲבִינָדָ֖ב", " וְאֶת־", "אֶשְׁבָּֽעַל׃"],
-            "en": [["Abinadab", [0]], ["and", [1]], ["Esh Baal.", [2]]],
+            "en": [["Abinadab", [0]], ["and", [[1, 0]]], ["Esh Baal.", [2]]],
             "verseIndex": 0
           },
           {
             "he": [" וּבֶן־", "יְהוֹנָתָ֖ן", " מְרִ֣יב", " בָּ֑עַל", " וּמְרִ֥יב"],
-            "en": [["And the son of", [0]], ["Jonathan", [1]], ["{was} Merib", [2]], ["Baal.", [3]], ["And Merib", [4]]],
+            "en": [["And", [[0, 0]]], ["the son of", [[0, 1]]], ["Jonathan", [1]], ["{was} Merib", [2]], ["Baal.", [3]], ["And", [[4, 0]]], ["Merib", [[4, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -1067,7 +1098,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "34": {
     "text": [
@@ -1080,7 +1112,7 @@
           },
           {
             "he": [" וּבְנֵ֖י", " מִיכָ֑ה", " פִּית֥וֹן", " וָמֶ֖לֶךְ"],
-            "en": [["And the sons of", [0]], ["Micah:", [1]], ["Pithon", [2]], ["and Melech", [3]]],
+            "en": [["And", [[0, 0]]], ["the sons of", [[0, 1]]], ["Micah:", [1]], ["Pithon", [2]], ["and", [[3, 0]]], ["Melech", [[3, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -1100,7 +1132,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 4, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "35": {
     "text": [
@@ -1108,12 +1141,12 @@
         [
           {
             "he": ["וְתַאְרֵ֥עַ", " וְאָחָֽז׃"],
-            "en": [["and Tarea", [0]], ["and Ahaz.", [1]]],
+            "en": [["and", [[0, 0]]], ["Tarea", [[0, 1]]], ["and", [[1, 0]]], ["Ahaz.", [[1, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְאָחָז֙", " הוֹלִ֣יד", " אֶת־", "יְהוֹעַדָּ֔ה", " וִיהוֹעַדָּ֗ה"],
-            "en": [["And Ahaz", [0]], ["fathered", [1]], ["Jehoaddah.", [2, 3]], ["And Jehoaddah", [4]]],
+            "en": [["And", [[0, 0]]], ["Ahaz", [[0, 1]]], ["fathered", [1]], ["Jehoaddah.", [2, 3]], ["And", [[4, 0]]], ["Jehoaddah", [[4, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -1133,7 +1166,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "36": {
     "text": [
@@ -1141,7 +1175,7 @@
         [
           {
             "he": ["הוֹלִ֛יד", " אֶת־", "עָלֶ֥מֶת", " וְאֶת־", "עַזְמָ֖וֶת", " וְאֶת־", "זִמְרִ֑י", " וְזִמְרִ֖י"],
-            "en": [["fathered", [0]], ["Alemeth", [1, 2]], ["and", [3]], ["Azmaveth", [4]], ["and", [5]], ["Zimri.", [6]], ["And Zimri", [7]]],
+            "en": [["fathered", [0]], ["Alemeth", [1, 2]], ["and", [[3, 0]]], ["Azmaveth", [4]], ["and", [[5, 0]]], ["Zimri.", [6]], ["And", [[7, 0]]], ["Zimri", [[7, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -1155,7 +1189,8 @@
         "indexOfFirstWord": 5
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "37": {
     "text": [
@@ -1168,7 +1203,7 @@
           },
           {
             "he": [" וּמוֹצָ֖א", " הוֹלִ֣יד", " אֶת־", "בִּנְעָ֑א", " רָפָ֥ה", " בְנ֛וֹ"],
-            "en": [["And Moza", [0]], ["fathered", [1]], ["Binea.", [2, 3]], ["Raphah", [4]], ["his son,", [5]]],
+            "en": [["And", [[0, 0]]], ["Moza", [[0, 1]]], ["fathered", [1]], ["Binea.", [2, 3]], ["Raphah", [4]], ["his", [[5, 1]]], ["son,", [[5, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -1188,7 +1223,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}, {"word": 8, "starts": [2]}]
   },
   "38": {
     "text": [
@@ -1196,12 +1232,12 @@
         [
           {
             "he": ["אֶלְעָשָׂ֥ה", " בְנ֖וֹ", " אָצֵ֥ל", " בְּנֽוֹ׃"],
-            "en": [["Eleasah", [0]], ["his son,", [1]], ["Azel", [2]], ["his son.", [3]]],
+            "en": [["Eleasah", [0]], ["his", [[1, 1]]], ["son,", [[1, 0]]], ["Azel", [2]], ["his", [[3, 1]]], ["son.", [[3, 0]]]],
             "verseIndex": 0
           },
           {
             "he": [" וּלְאָצֵל֮", " שִׁשָּׁ֣ה", " בָנִים֒", " וְאֵ֣לֶּה"],
-            "en": [["And to Azel", [0]], ["{were} six", [1]], ["sons,", [2]], ["and these", [3]]],
+            "en": [["And", [[0, 0]]], ["to", [[0, 1]]], ["Azel", [[0, 2]]], ["{were} six", [1]], ["sons,", [2]], ["and", [[3, 0]]], ["these", [[3, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -1221,7 +1257,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [2]}, {"word": 3, "starts": [2]}, {"word": 4, "starts": [1, 2]}, {"word": 7, "starts": [1]}]
   },
   "39": {
     "text": [
@@ -1229,7 +1266,7 @@
         [
           {
             "he": ["שְׁמוֹתָ֗ם", " עַזְרִיקָ֥ם", " ׀ בֹּ֙כְרוּ֙", " וְיִשְׁמָעֵ֣אל", " וּשְׁעַרְיָ֔ה", " וְעֹבַדְיָ֖ה"],
-            "en": [["{were} their names:", [0]], ["Azrikam,", [1]], ["Bocheru,", [2]], ["and Ishmael", [3]], ["and Sheariah", [4]], ["and Obadiah", [5]]],
+            "en": [["{were}", [[0, 0]]], ["their", [[0, 1]]], ["names:", [[0, 0]]], ["Azrikam,", [1]], ["Bocheru,", [2]], ["and", [[3, 0]]], ["Ishmael", [[3, 1]]], ["and", [[4, 0]]], ["Sheariah", [[4, 1]]], ["and", [[5, 0]]], ["Obadiah", [[5, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -1244,6 +1281,7 @@
       }
     ],
     "isPetucha": false,
+    "segments": [{"word": 0, "starts": [4]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}],
     "specialMarks": [{"word": 1, "type": "paseq"}]
   },
   "40": {
@@ -1252,12 +1290,12 @@
         [
           {
             "he": ["וְחָנָ֑ן", " כׇּל־", "אֵ֖לֶּה", " בְּנֵ֥י", " אָצַֽל׃"],
-            "en": [["and Hanan.", [0]], ["All of", [1]], ["these", [2]], ["{were} the sons of", [3]], ["Azel.", [4]]],
+            "en": [["and", [[0, 0]]], ["Hanan.", [[0, 1]]], ["All of", [1]], ["these", [2]], ["{were} the sons of", [3]], ["Azel.", [4]]],
             "verseIndex": 0
           },
           {
             "he": [" וּבְנֵ֖י", " עֵ֣שֶׁק", " אָחִ֑יו", " אוּלָ֣ם", " בְּכֹר֔וֹ"],
-            "en": [["And the sons of", [0]], ["Eshek,", [1]], ["his brother:", [2]], ["Ulam,", [3]], ["his firstborn;", [4]]],
+            "en": [["And", [[0, 0]]], ["the sons of", [[0, 1]]], ["Eshek,", [1]], ["his", [[2, 1]]], ["brother:", [[2, 0]]], ["Ulam,", [3]], ["his", [[4, 1]]], ["firstborn;", [[4, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -1277,7 +1315,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 7, "starts": [3]}, {"word": 9, "starts": [3]}]
   },
   "41": {
     "text": [
@@ -1285,12 +1324,12 @@
         [
           {
             "he": ["יְעוּשׁ֙", " הַשֵּׁנִ֔י", " וֶאֱלִיפֶ֖לֶט", " הַשְּׁלִשִֽׁי׃"],
-            "en": [["Jeush,", [0]], ["the second;", [1]], ["and Eliphelet,", [2]], ["the third.", [3]]],
+            "en": [["Jeush,", [0]], ["the", [[1, 0]]], ["second;", [[1, 1]]], ["and", [[2, 0]]], ["Eliphelet,", [[2, 1]]], ["the", [[3, 0]]], ["third.", [[3, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיִּהְי֣וּ", " בְנֵֽי־", "א֠וּלָ֠ם", " אֲנָשִׁ֨ים"],
-            "en": [["And", [0]], ["the sons of", [1]], ["Ulam", [2]], ["were", [0]], ["men,", [3]]],
+            "en": [["And", [[0, 0]]], ["the sons of", [1]], ["Ulam", [2]], ["were", [[0, 1]]], ["men,", [3]]],
             "verseIndex": 1
           }
         ]
@@ -1310,6 +1349,7 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}]
   }
 }

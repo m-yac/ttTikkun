@@ -19,10 +19,7 @@ import unicodedata
 from difflib import SequenceMatcher
 from functools import cache
 
-# The most that the consonants of two words that look alike can differ, from 0
-# to 1. This allows for one extra letter in a word of two or more (e.g. את and
-# ואת), but not for a different letter in a word of two (e.g. על and אל).
-LOOKS_ALIKE = 0.35
+from .constants import LOOKS_ALIKE
 
 
 @cache

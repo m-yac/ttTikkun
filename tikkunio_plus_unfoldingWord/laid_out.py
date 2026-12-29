@@ -5,6 +5,7 @@ their words.
 from dataclasses import dataclass
 
 from . import miqra
+from .affixes import affixes_of, divide
 from .describe_layouts import describe
 from .layout import Line, fixed_width_pages, own_lines, write_pages
 from .match_words import match
@@ -13,7 +14,7 @@ from .special_layouts import special_layouts
 from .text import clean_english, ktiv
 from .tikkun_io import read_lines
 from .unfolding_word import read_uhb, read_ult
-from .usfm import parse_uhb
+from .usfm import parse_uhb, uhb_word_and_morph
 
 
 @dataclass
@@ -45,7 +46,9 @@ def verse_words(uhb, c, v):
 def translate(fnm, words, omitted):
     """The translation of a book, given its Hebrew: for each verse, its entries
     and the indices into `words` of the words it translates, where the "he" of
-    each entry is some of those indices. Also returns anything to note."""
+    each entry is some of those indices. Any of `words` whose prefixes or suffix have
+    English of their own are divided into segments (see `affixes.py`). Also returns
+    anything to note."""
     verses, notes = read_ult(fnm)
     uhb = parse_uhb(read_uhb(fnm))
 
@@ -78,6 +81,13 @@ def translate(fnm, words, omitted):
         else:
             translated.append((entries, indices))
         last_verse = verse
+
+    morphs = parse_uhb(read_uhb(fnm), uhb_word_and_morph)
+    affixes = affixes_of([ morphs[verse][i] for verse, i, _ in uhb_words ],
+                         matched, words)
+    for entries, _ in translated:
+        for i, starts in divide(entries, affixes).items():
+            words[i].segments = starts
     return translated, notes
 
 
@@ -90,7 +100,10 @@ def build(scroll):
         for entries, indices in in_ult:
             offset = len(words)
             for entry in entries:
-                entry["he"] = [ i + offset for i in entry["he"] ]
+                for part in [entry, *entry["parts"]]:
+                    part["he"] = [ i + offset for i in part["he"] ]
+                    part["segments"] = { i + offset: segment for i, segment
+                                         in part["segments"].items() }
             translated.append((entries, [ i + offset for i in indices ]))
         words += in_book
 

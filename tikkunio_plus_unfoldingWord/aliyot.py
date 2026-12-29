@@ -1,15 +1,8 @@
 import json
-from pathlib import Path
 
+from .constants import HAFTARAH_FIXES, MAFTIR_CHOICES, leyning_p, triennial_p
 from .NoIndentEncoder import NoIndent
 from .scrolls import all_books
-
-top_level = Path(__file__).parent.parent
-
-# The full kriyah, the holidays, and the megillot from hebcal-leyning, the
-# triennial divisions from hebcal-triennial
-leyning_p = top_level / 'textSources' / 'hebcal-leyning' / 'src'
-triennial_p = top_level / 'textSources' / 'hebcal-triennial' / 'src'
 
 
 def load(path):
@@ -135,33 +128,6 @@ MEGILLOT = { 'songs': 'Song of Songs', 'ruth': 'Ruth',
              'lamentations': 'Lamentations', 'ecclesiastes': 'Ecclesiastes',
              'esther': 'Esther' }
 
-# The readings hebcal lists as one which are read as several here, each given
-# as the key hebcal files it under and the name each of the maftirim it offers
-# a choice of is read under.
-#
-# hebcal lists the Shabbat of chol ha-moed once, with a maftir for each day of
-# chol ha-moed that Shabbat can fall on ('M-day1'); which of them is read is a
-# property of the day rather than of the reading, so each is split out into a
-# reading of its own, reading that maftir as its maftir. Every other reading
-# is read exactly one way and needs no splitting, and any which hebcal comes
-# to offer a choice of maftir in an update has to be added here -- which a
-# reading turning up with a maftir keyed anything but `MAFTIR` is what catches
-# (see `checkAliyot` in `ai/holidays.ts`).
-#
-# `constants.ts` names each of the readings this makes, and carries the same
-# list so that it can name a day of hebcal's back to the reading it takes (see
-# `MAFTIR_CHOICES` there).
-MAFTIR_CHOICES = [
-    { 'key': 'Sukkot Shabbat Chol ha-Moed',
-      'maftirim': {
-          'M-day1': 'Sukkot Shabbat Chol ha-Moed Day 1',
-          'M-day2': 'Sukkot Shabbat Chol ha-Moed Day 2',
-          'M-day3': 'Sukkot Shabbat Chol ha-Moed Day 3',
-          'M-day4': 'Sukkot Shabbat Chol ha-Moed Day 4',
-          'M-day5': 'Sukkot Shabbat Chol ha-Moed Day 5',
-      } },
-]
-
 
 def split_maftirim(readings):
     """Every reading of `readings`, with each of the ones which offers a
@@ -254,14 +220,6 @@ BOOKS = { name: (scroll, num)
           for scroll, books in all_books.items()
           for num, (_, name) in enumerate(books, 1) }
 BOOKS['Nachum'] = BOOKS['Nahum']
-
-# Mistakes in hebcal's haftarot, as (reading, year, book, begin, end) against
-# the begin and end which were meant
-HAFTARAH_FIXES = {
-    # There is no Isaiah 4:20, and 48:20 is the verse this repeats to end on
-    # a good note
-    ('Ki Teitzei', 3, 'Isaiah', '4:20', '4:20'): ('48:20', '48:20'),
-}
 
 
 def haftarah_parts(name, year, listed):

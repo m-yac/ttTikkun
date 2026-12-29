@@ -6,7 +6,7 @@
         [
           {
             "he": ["וַיַּ֧עַשׂ", " אֶת־", "הַחֹ֛שֶׁן", " מַעֲשֵׂ֥ה", " חֹשֵׁ֖ב", " כְּמַעֲשֵׂ֣ה", " אֵפֹ֑ד", " זָהָ֗ב"],
-            "en": [["And he made", [0]], ["the breastpiece,", [1, 2]], ["the work of", [3]], ["a skillful craftsman,", [4]], ["like the work of", [5]], ["the ephod,", [6]], ["from gold,", [7]]],
+            "en": [["And", [[0, 0]]], ["he made", [[0, 1]]], ["the", [[2, 0]]], ["breastpiece,", [1, [2, 1]]], ["the work of", [3]], ["a skillful craftsman,", [4]], ["like", [[5, 0]]], ["the work of", [[5, 1]]], ["the ephod,", [6]], ["from gold,", [7]]],
             "verseIndex": 0
           }
         ]
@@ -20,7 +20,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "1": {
     "text": [
@@ -28,7 +29,7 @@
         [
           {
             "he": ["תְּכֵ֧לֶת", " וְאַרְגָּמָ֛ן", " וְתוֹלַ֥עַת", " שָׁנִ֖י", " וְשֵׁ֥שׁ", " מׇשְׁזָֽר׃"],
-            "en": [["blue,", [0]], ["and purple", [1]], ["and worm of", [2]], ["scarlet", [3]], ["and", [4]], ["twisted", [5]], ["fine linen.", [4]]],
+            "en": [["blue,", [0]], ["and", [[1, 0]]], ["purple", [[1, 1]]], ["and", [[2, 0]]], ["worm of", [[2, 1]]], ["scarlet", [3]], ["and", [[4, 0]]], ["twisted", [5]], ["fine linen.", [[4, 1]]]],
             "verseIndex": 0
           },
           {
@@ -53,7 +54,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "2": {
     "text": [
@@ -61,7 +63,7 @@
         [
           {
             "he": ["הָיָ֛ה", " כָּפ֖וּל", " עָשׂ֣וּ", " אֶת־", "הַחֹ֑שֶׁן", " זֶ֧רֶת", " אׇרְכּ֛וֹ", " וְזֶ֥רֶת", " רׇחְבּ֖וֹ"],
-            "en": [["square,", [[109, 1, 1, 0]]], ["folded double.", [1]], ["They made", [2]], ["the breastpiece,", [3, 4]], ["its length:", [6]], ["a span;", [5]], ["and", [7]], ["its width:", [8]], ["a span", [7]]],
+            "en": [["square,", [[109, 1, 1, 0]]], ["folded double.", [1]], ["They made", [2]], ["the", [[4, 0]]], ["breastpiece,", [3, [4, 1]]], ["its", [[6, 1]]], ["length:", [[6, 0]]], ["a span;", [5]], ["and", [[7, 0]]], ["its", [[8, 1]]], ["width:", [[8, 0]]], ["a span", [[7, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -75,7 +77,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 4, "starts": [1]}, {"word": 6, "starts": [3]}, {"word": 7, "starts": [1]}, {"word": 8, "starts": [3]}]
   },
   "3": {
     "text": [
@@ -88,7 +91,7 @@
           },
           {
             "he": [" וַיְמַ֨לְאוּ־", "ב֔וֹ", " אַרְבָּעָ֖ה", " ט֣וּרֵי", " אָ֑בֶן", " ט֗וּר", " אֹ֤דֶם"],
-            "en": [["And they set", [0]], ["in it", [1]], ["four", [2]], ["rows of", [3]], ["precious stones.", [4]], ["The first", [[109, 4, 0, 3]]], ["row", [[109, 4, 0, 2]]]],
+            "en": [["And", [[0, 0]]], ["they set", [[0, 1]]], ["in", [[1, 0]]], ["it", [[1, 1]]], ["four", [2]], ["rows of", [3]], ["precious stones.", [4]], ["The", [[109, 4, 0, 3, 0]]], ["first", [[109, 4, 0, 3, 1]]], ["row", [[109, 4, 0, 2]]]],
             "verseIndex": 1
           }
         ]
@@ -108,7 +111,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1]}]
   },
   "4": {
     "text": [
@@ -116,12 +120,12 @@
         [
           {
             "he": ["פִּטְדָה֙", " וּבָרֶ֔קֶת", " הַטּ֖וּר", " הָאֶחָֽד׃"],
-            "en": [["{was} a row of", [[109, 3, 1, 5]]], ["a ruby,", [[109, 3, 1, 6]]], ["of", [[109, 3, 1, 5]]], ["a topaz,", [0]], ["and", [1]], ["of", [[109, 3, 1, 5]]], ["a garnet.", [1]]],
+            "en": [["{was} a row of", [[109, 3, 1, 5]]], ["a ruby,", [[109, 3, 1, 6]]], ["of", [[109, 3, 1, 5]]], ["a topaz,", [0]], ["and", [[1, 0]]], ["of", [[109, 3, 1, 5]]], ["a garnet.", [[1, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְהַטּ֖וּר", " הַשֵּׁנִ֑י", " נֹ֥פֶךְ", " סַפִּ֖יר"],
-            "en": [["And the", [0]], ["second", [1]], ["row:", [0]], ["an emerald,", [2]], ["a sapphire,", [3]]],
+            "en": [["And", [[0, 0]]], ["the", [[0, 1]]], ["second", [1]], ["row:", [[0, 2]]], ["an emerald,", [2]], ["a sapphire,", [3]]],
             "verseIndex": 1
           }
         ]
@@ -141,7 +145,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1, 2]}]
   },
   "5": {
     "text": [
@@ -149,17 +154,17 @@
         [
           {
             "he": ["וְיָהֲלֹֽם׃"],
-            "en": [["and a diamond.", [0]]],
+            "en": [["and", [[0, 0]]], ["a diamond.", [[0, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְהַטּ֖וּר", " הַשְּׁלִישִׁ֑י", " לֶ֥שֶׁם", " שְׁב֖וֹ", " וְאַחְלָֽמָה׃"],
-            "en": [["And the", [0]], ["third", [1]], ["row:", [0]], ["a jacinth,", [2]], ["an agate,", [3]], ["and an amethyst.", [4]]],
+            "en": [["And", [[0, 0]]], ["the", [[0, 1]]], ["third", [1]], ["row:", [[0, 2]]], ["a jacinth,", [2]], ["an agate,", [3]], ["and", [[4, 0]]], ["an amethyst.", [[4, 1]]]],
             "verseIndex": 1
           },
           {
             "he": [" וְהַטּוּר֙"],
-            "en": [["And the", [0]], ["fourth", [[109, 6, 0, 0]]]],
+            "en": [["And", [[0, 0]]], ["the", [[0, 1]]], ["fourth", [[109, 6, 0, 0]]]],
             "verseIndex": 2
           }
         ]
@@ -185,7 +190,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1, 2]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1, 2]}]
   },
   "6": {
     "text": [
@@ -193,7 +199,7 @@
         [
           {
             "he": ["הָֽרְבִיעִ֔י", " תַּרְשִׁ֥ישׁ", " שֹׁ֖הַם", " וְיָשְׁפֵ֑ה", " מֽוּסַבֹּ֛ת", " מִשְׁבְּצֹ֥ת"],
-            "en": [["row:", [[109, 5, 2, 0]]], ["a beryl,", [1]], ["an onyx,", [2]], ["and a jasper.", [3]], ["{The stones were} surrounded", [4]], ["by", [[109, 7, 0, 1]]]],
+            "en": [["row:", [[109, 5, 2, 0, 2]]], ["a beryl,", [1]], ["an onyx,", [2]], ["and", [[3, 0]]], ["a jasper.", [[3, 1]]], ["{The stones were} surrounded", [4]], ["by", [[109, 7, 0, 1, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -207,7 +213,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}]
   },
   "7": {
     "text": [
@@ -215,12 +222,12 @@
         [
           {
             "he": ["זָהָ֖ב", " בְּמִלֻּאֹתָֽם׃"],
-            "en": [["ornamental", [[109, 6, 0, 5]]], ["gold", [0]], ["settings.", [1]]],
+            "en": [["ornamental", [[109, 6, 0, 5]]], ["gold", [0]], ["settings.", [[1, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְ֠הָאֲבָנִ֠ים", " עַל־", "שְׁמֹ֨ת", " בְּנֵי־", "יִשְׂרָאֵ֥ל"],
-            "en": [["And the precious stones {were}", [0]], ["according to", [1]], ["the names of", [2]], ["the sons of", [3]], ["Israel—", [4]]],
+            "en": [["And", [[0, 0]]], ["the", [[0, 1]]], ["precious stones {were}", [[0, 2]]], ["according to", [1]], ["the names of", [2]], ["the sons of", [3]], ["Israel—", [4]]],
             "verseIndex": 1
           }
         ]
@@ -240,7 +247,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1, 2]}]
   },
   "8": {
     "text": [
@@ -248,7 +256,7 @@
         [
           {
             "he": ["הֵ֛נָּה", " שְׁתֵּ֥ים", " עֶשְׂרֵ֖ה", " עַל־", "שְׁמֹתָ֑ם", " פִּתּוּחֵ֤י", " חֹתָם֙", " אִ֣ישׁ"],
-            "en": [["they", [0]], ["{were} according to", [3]], ["their", [4]], ["twelve", [1, 2]], ["names.", [4]], ["Each", [7]], ["{was like} the engraving of", [5]], ["a signet", [6]]],
+            "en": [["they", [0]], ["{were} according to", [3]], ["their", [[4, 1]]], ["twelve", [1, 2]], ["names.", [[4, 0]]], ["Each", [7]], ["{was like} the engraving of", [5]], ["a signet", [6]]],
             "verseIndex": 0
           }
         ]
@@ -262,7 +270,8 @@
         "indexOfFirstWord": 5
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 4, "starts": [3]}]
   },
   "9": {
     "text": [
@@ -270,12 +279,12 @@
         [
           {
             "he": ["עַל־", "שְׁמ֔וֹ", " לִשְׁנֵ֥ים", " עָשָׂ֖ר", " שָֽׁבֶט׃"],
-            "en": [["according to", [0]], ["its name—", [1]], ["for the twelve", [2, 3]], ["tribes.", [4]]],
+            "en": [["according to", [0]], ["its", [[1, 1]]], ["name—", [[1, 0]]], ["for", [[2, 0]]], ["the twelve", [[2, 1], 3]], ["tribes.", [4]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיַּעֲשׂ֧וּ", " עַל־", "הַחֹ֛שֶׁן"],
-            "en": [["And they made", [0]], ["twisted", [[109, 10, 0, 1]]], ["chains", [[109, 10, 0, 0]]]],
+            "en": [["And", [[0, 0]]], ["they made", [[0, 1]]], ["twisted", [[109, 10, 0, 1]]], ["chains", [[109, 10, 0, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -295,7 +304,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [2]}, {"word": 2, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "10": {
     "text": [
@@ -303,12 +313,12 @@
         [
           {
             "he": ["שַׁרְשְׁרֹ֥ת", " גַּבְלֻ֖ת", " מַעֲשֵׂ֣ה", " עֲבֹ֑ת", " זָהָ֖ב", " טָהֽוֹר׃"],
-            "en": [["on", [[109, 9, 1, 1]]], ["the breastpiece,", [[109, 9, 1, 2]]], ["as a work of", [2]], ["rope—", [3]], ["pure", [5]], ["gold.", [4]]],
+            "en": [["on", [[109, 9, 1, 1]]], ["the", [[109, 9, 1, 2, 0]]], ["breastpiece,", [[109, 9, 1, 2, 1]]], ["as a work of", [2]], ["rope—", [3]], ["pure", [5]], ["gold.", [4]]],
             "verseIndex": 0
           },
           {
             "he": [" וַֽיַּעֲשׂ֗וּ"],
-            "en": [["And they made", [0]]],
+            "en": [["And", [[0, 0]]], ["they made", [[0, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -328,7 +338,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 6, "starts": [1]}]
   },
   "11": {
     "text": [
@@ -336,7 +347,7 @@
         [
           {
             "he": ["שְׁתֵּי֙", " מִשְׁבְּצֹ֣ת", " זָהָ֔ב", " וּשְׁתֵּ֖י", " טַבְּעֹ֣ת", " זָהָ֑ב", " וַֽיִּתְּנ֗וּ", " אֶת־", "שְׁתֵּי֙"],
-            "en": [["two", [0]], ["ornamental settings of", [1]], ["gold", [2]], ["and two", [3]], ["rings of", [4]], ["gold", [5]], ["and put", [6]], ["the two", [7, 8]]],
+            "en": [["two", [0]], ["ornamental settings of", [1]], ["gold", [2]], ["and", [[3, 0]]], ["two", [[3, 1]]], ["rings of", [4]], ["gold", [5]], ["and", [[6, 0]]], ["put", [[6, 1]]], ["the two", [7, 8]]],
             "verseIndex": 0
           }
         ]
@@ -350,7 +361,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "12": {
     "text": [
@@ -358,12 +370,12 @@
         [
           {
             "he": ["הַטַּבָּעֹ֔ת", " עַל־", "שְׁנֵ֖י", " קְצ֥וֹת", " הַחֹֽשֶׁן׃"],
-            "en": [["rings", [0]], ["on", [1]], ["the two", [2]], ["ends of", [3]], ["the breastpiece.", [4]]],
+            "en": [["rings", [0]], ["on", [1]], ["the two", [2]], ["ends of", [3]], ["the", [[4, 0]]], ["breastpiece.", [[4, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַֽיִּתְּנ֗וּ", " שְׁתֵּי֙", " הָעֲבֹתֹ֣ת"],
-            "en": [["And they attached", [0]], ["the", [2]], ["two", [1]], ["chains of", [2]]],
+            "en": [["And", [[0, 0]]], ["they attached", [[0, 1]]], ["the", [[2, 0]]], ["two", [1]], ["chains of", [[2, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -383,7 +395,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "13": {
     "text": [
@@ -391,12 +404,12 @@
         [
           {
             "he": ["הַזָּהָ֔ב", " עַל־", "שְׁתֵּ֖י", " הַטַּבָּעֹ֑ת", " עַל־", "קְצ֖וֹת", " הַחֹֽשֶׁן׃"],
-            "en": [["gold", [0]], ["to", [1]], ["the rings", [3]], ["on", [4]], ["the", [5]], ["two", [2]], ["ends of", [5]], ["the breastpiece.", [6]]],
+            "en": [["gold", [0]], ["to", [1]], ["the", [[3, 0]]], ["rings", [[3, 1]]], ["on", [4]], ["the", [5]], ["two", [2]], ["ends of", [5]], ["the", [[6, 0]]], ["breastpiece.", [[6, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וְאֵ֨ת", " שְׁתֵּ֤י"],
-            "en": [["And", [0]], ["they attached", [[109, 14, 0, 3]]]],
+            "en": [["And", [[0, 0]]], ["they attached", [[109, 14, 0, 3]]]],
             "verseIndex": 1
           }
         ]
@@ -416,7 +429,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}, {"word": 6, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "14": {
     "text": [
@@ -424,7 +438,7 @@
         [
           {
             "he": ["קְצוֹת֙", " שְׁתֵּ֣י", " הָֽעֲבֹתֹ֔ת", " נָתְנ֖וּ", " עַל־", "שְׁתֵּ֣י", " הַֽמִּשְׁבְּצֹ֑ת", " וַֽיִּתְּנֻ֛ם"],
-            "en": [["two of the", [[109, 13, 1, 1]]], ["ends of", [0]], ["the two", [1]], ["chains", [2]], ["to the", [4]], ["two", [5]], ["ornamental settings.", [6]], ["And they attached those", [7]]],
+            "en": [["two of the", [[109, 13, 1, 1]]], ["ends of", [0]], ["the two", [1]], ["chains", [2]], ["to the", [4]], ["two", [5]], ["ornamental settings.", [6]], ["And", [[7, 0]]], ["they attached those", [[7, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -438,7 +452,8 @@
         "indexOfFirstWord": 2
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 7, "starts": [1]}]
   },
   "15": {
     "text": [
@@ -446,12 +461,12 @@
         [
           {
             "he": ["עַל־", "כִּתְפֹ֥ת", " הָאֵפֹ֖ד", " אֶל־", "מ֥וּל", " פָּנָֽיו׃"],
-            "en": [["to", [0]], ["the shoulder pieces of", [1]], ["the ephod", [2]], ["at", [3]], ["the front of", [4]], ["its face.", [5]]],
+            "en": [["to", [0]], ["the shoulder pieces of", [1]], ["the", [[2, 0]]], ["ephod", [[2, 1]]], ["at", [3]], ["the front of", [4]], ["its", [[5, 1]]], ["face.", [[5, 0]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַֽיַּעֲשׂ֗וּ", " שְׁתֵּי֙", " טַבְּעֹ֣ת"],
-            "en": [["And they made", [0]], ["two", [1]], ["rings of", [2]]],
+            "en": [["And", [[0, 0]]], ["they made", [[0, 1]]], ["two", [1]], ["rings of", [2]]],
             "verseIndex": 1
           }
         ]
@@ -471,7 +486,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 5, "starts": [3]}, {"word": 6, "starts": [1]}]
   },
   "16": {
     "text": [
@@ -479,7 +495,7 @@
         [
           {
             "he": ["זָהָ֔ב", " וַיָּשִׂ֕ימוּ", " עַל־", "שְׁנֵ֖י", " קְצ֣וֹת", " הַחֹ֑שֶׁן", " עַל־", "שְׂפָת֕וֹ", " אֲשֶׁ֛ר"],
-            "en": [["gold,", [0]], ["and put them", [1]], ["on", [2]], ["the two", [3]], ["ends of", [4]], ["the breastpiece,", [5]], ["on", [6]], ["the edge", [7]], ["which is", [8]]],
+            "en": [["gold,", [0]], ["and", [[1, 0]]], ["put them", [[1, 1]]], ["on", [2]], ["the two", [3]], ["ends of", [4]], ["the", [[5, 0]]], ["breastpiece,", [[5, 1]]], ["on", [6]], ["the edge", [7]], ["which is", [8]]],
             "verseIndex": 0
           }
         ]
@@ -493,7 +509,8 @@
         "indexOfFirstWord": 3
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "17": {
     "text": [
@@ -501,12 +518,12 @@
         [
           {
             "he": ["אֶל־", "עֵ֥בֶר", " הָאֵפֹ֖ד", " בָּֽיְתָה׃"],
-            "en": [["toward", [0]], ["the", [1]], ["inner", [3]], ["side of", [1]], ["the ephod.", [2]]],
+            "en": [["toward", [0]], ["the", [1]], ["inner", [3]], ["side of", [1]], ["the", [[2, 0]]], ["ephod.", [[2, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַֽיַּעֲשׂוּ֮", " שְׁתֵּ֣י", " טַבְּעֹ֣ת", " זָהָב֒"],
-            "en": [["And they made", [0]], ["two", [1]], ["rings of", [2]], ["gold,", [3]]],
+            "en": [["And", [[0, 0]]], ["they made", [[0, 1]]], ["two", [1]], ["rings of", [2]], ["gold,", [3]]],
             "verseIndex": 1
           }
         ]
@@ -526,7 +543,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 2, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "18": {
     "text": [
@@ -534,7 +552,7 @@
         [
           {
             "he": ["וַֽיִּתְּנֻ֡ם", " עַל־", "שְׁתֵּי֩", " כִתְפֹ֨ת", " הָאֵפֹ֤ד", " מִלְּמַ֙טָּה֙", " מִמּ֣וּל", " פָּנָ֔יו"],
-            "en": [["and put them", [0]], ["on", [1]], ["the two", [2]], ["shoulder pieces of", [3]], ["the ephod", [4]], ["on the bottom of", [5]], ["the front of", [6]], ["its face,", [7]]],
+            "en": [["and", [[0, 0]]], ["put", [[0, 1]]], ["them", [[0, 2]]], ["on", [1]], ["the two", [2]], ["shoulder pieces of", [3]], ["the", [[4, 0]]], ["ephod", [[4, 1]]], ["on", [[5, 0]]], ["the bottom of", [[5, 1]]], ["the front of", [6]], ["its", [[7, 1]]], ["face,", [[7, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -548,7 +566,8 @@
         "indexOfFirstWord": 4
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1, 4]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [2]}, {"word": 7, "starts": [3]}]
   },
   "19": {
     "text": [
@@ -556,12 +575,12 @@
         [
           {
             "he": ["לְעֻמַּ֖ת", " מַחְבַּרְתּ֑וֹ", " מִמַּ֕עַל", " לְחֵ֖שֶׁב", " הָאֵפֹֽד׃"],
-            "en": [["close to", [0]], ["its joining", [1]], ["above the", [2]], ["skillfully crafted waistband of", [3]], ["the ephod.", [4]]],
+            "en": [["close to", [0]], ["its", [[1, 1]]], ["joining", [[1, 0]]], ["above the", [2]], ["skillfully crafted waistband of", [3]], ["the", [[4, 0]]], ["ephod.", [[4, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיִּרְכְּס֣וּ", " אֶת־"],
-            "en": [["And they tied", [0]], ["the", [1, []]]],
+            "en": [["And", [[0, 0]]], ["they tied", [[0, 1]]], ["the", [[109, 20, 0, 0, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -581,7 +600,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [5]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "20": {
     "text": [
@@ -589,7 +609,7 @@
         [
           {
             "he": ["הַחֹ֡שֶׁן", " מִטַּבְּעֹתָיו֩", " אֶל־", "טַבְּעֹ֨ת", " הָאֵפֹ֜ד", " בִּפְתִ֣יל", " תְּכֵ֗לֶת"],
-            "en": [["breastpiece", [[], 0]], ["by its rings", [1]], ["to", [2]], ["the rings", [3]], ["of the ephod", [4]], ["with a cord of", [5]], ["blue", [6]]],
+            "en": [["breastpiece", [[109, 19, 1, 1], [0, 1]]], ["by", [[1, 0]]], ["its", [[1, 2]]], ["rings", [[1, 1]]], ["to", [2]], ["the rings", [3]], ["of", [[4, 1]]], ["the", [[4, 0]]], ["ephod", [[4, 1]]], ["with", [[5, 0]]], ["a cord of", [[5, 1]]], ["blue", [6]]],
             "verseIndex": 0
           }
         ]
@@ -603,7 +623,8 @@
         "indexOfFirstWord": 2
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1, 6]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "21": {
     "text": [
@@ -611,7 +632,7 @@
         [
           {
             "he": ["לִֽהְיֹת֙", " עַל־", "חֵ֣שֶׁב", " הָאֵפֹ֔ד", " וְלֹֽא־", "יִזַּ֣ח", " הַחֹ֔שֶׁן", " מֵעַ֖ל", " הָאֵפֹ֑ד"],
-            "en": [["to be", [0]], ["on", [1]], ["the finely crafted waistband of", [2]], ["the ephod,", [3]], ["so", [4]], ["the breastpiece", [6]], ["could", [5]], ["not", [4]], ["become detached", [5]], ["from {being} with", [7]], ["the ephod", [8]]],
+            "en": [["to", [[0, 0]]], ["be", [[0, 1]]], ["on", [1]], ["the finely crafted waistband of", [2]], ["the", [[3, 0]]], ["ephod,", [[3, 1]]], ["so", [[4, 0]]], ["the", [[6, 0]]], ["breastpiece", [[6, 1]]], ["could", [5]], ["not", [[4, 1]]], ["become detached", [5]], ["from", [[7, 0]]], ["{being} with", [[7, 1]]], ["the", [[8, 0]]], ["ephod", [[8, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -625,7 +646,8 @@
         "indexOfFirstWord": 9
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 6, "starts": [1]}, {"word": 7, "starts": [1]}, {"word": 8, "starts": [1]}]
   },
   "22": {
     "text": [
@@ -655,7 +677,7 @@
         [
           {
             "he": ["וַיַּ֛עַשׂ", " אֶת־", "מְעִ֥יל", " הָאֵפֹ֖ד", " מַעֲשֵׂ֣ה", " אֹרֵ֑ג", " כְּלִ֖יל", " תְּכֵֽלֶת׃"],
-            "en": [["And he made", [0]], ["the robe", [1, 2]], ["of the ephod", [3]], ["entirely of", [6]], ["blue,", [7]], ["the work of", [4]], ["a weaver.", [5]]],
+            "en": [["And", [[0, 0]]], ["he made", [[0, 1]]], ["the robe", [1, 2]], ["of", [[3, 1]]], ["the", [[3, 0]]], ["ephod", [[3, 1]]], ["entirely of", [6]], ["blue,", [7]], ["the work of", [4]], ["a weaver.", [5]]],
             "verseIndex": 0
           }
         ]
@@ -669,7 +691,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 3, "starts": [1]}]
   },
   "24": {
     "text": [
@@ -677,7 +700,7 @@
         [
           {
             "he": ["וּפִֽי־", "הַמְּעִ֥יל", " בְּתוֹכ֖וֹ", " כְּפִ֣י", " תַחְרָ֑א", " שָׂפָ֥ה", " לְפִ֛יו", " סָבִ֖יב"],
-            "en": [["The opening of", [0]], ["the robe", [1]], ["{was} in the middle of it", [2]], ["like an opening of", [3]], ["a garment.", [4]], ["The edge", [5]], ["for its opening", [6]], ["was all around", [7]]],
+            "en": [["The opening of", [0]], ["the", [[1, 0]]], ["robe", [[1, 1]]], ["{was}", [[2, 1]]], ["in", [[2, 0]]], ["the middle of", [[2, 1]]], ["it", [[2, 2]]], ["like", [[3, 0]]], ["an opening of", [[3, 1]]], ["a garment.", [4]], ["The edge", [5]], ["for", [[6, 0]]], ["its", [[6, 2]]], ["opening", [[6, 1]]], ["was all around", [7]]],
             "verseIndex": 0
           }
         ]
@@ -691,7 +714,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 2, "starts": [1, 4]}, {"word": 3, "starts": [1]}, {"word": 6, "starts": [1, 3]}]
   },
   "25": {
     "text": [
@@ -704,7 +728,7 @@
           },
           {
             "he": [" וַֽיַּעֲשׂוּ֙", " עַל־", "שׁוּלֵ֣י", " הַמְּעִ֔יל", " רִמּוֹנֵ֕י", " תְּכֵ֥לֶת"],
-            "en": [["On the", [1]], ["bottom hem of", [2]], ["the robe", [3]], ["they made", [0]], ["pomegranates", [4]], ["of", [5]], ["twisted", [[109, 26, 0, 3]]]],
+            "en": [["On the", [1]], ["bottom hem of", [2]], ["the", [[3, 0]]], ["robe", [[3, 1]]], ["they made", [0]], ["pomegranates", [4]], ["of", [5]], ["twisted", [[109, 26, 0, 3]]]],
             "verseIndex": 1
           }
         ]
@@ -724,7 +748,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 5, "starts": [1]}]
   },
   "26": {
     "text": [
@@ -732,12 +757,12 @@
         [
           {
             "he": ["וְאַרְגָּמָ֖ן", " וְתוֹלַ֣עַת", " שָׁנִ֑י", " מׇשְׁזָֽר׃"],
-            "en": [["blue,", [[109, 25, 1, 5]]], ["purple,", [0]], ["and scarlet yarn.", [1, 2]]],
+            "en": [["blue,", [[109, 25, 1, 5]]], ["purple,", [0]], ["and", [[1, 0]]], ["scarlet yarn.", [[1, 1], 2]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיַּעֲשׂ֥וּ", " פַעֲמֹנֵ֖י", " זָהָ֣ב"],
-            "en": [["And they made", [0]], ["bells", [1]], ["of pure", [[109, 27, 0, 0]]]],
+            "en": [["And", [[0, 0]]], ["they made", [[0, 1]]], ["bells", [1]], ["of pure", [[109, 27, 0, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -757,7 +782,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 4, "starts": [1]}]
   },
   "27": {
     "text": [
@@ -765,7 +791,7 @@
         [
           {
             "he": ["טָה֑וֹר", " וַיִּתְּנ֨וּ", " אֶת־", "הַפַּֽעֲמֹנִ֜ים", " בְּת֣וֹךְ", " הָרִמֹּנִ֗ים", " עַל־", "שׁוּלֵ֤י"],
-            "en": [["gold,", [[109, 26, 1, 2]]], ["and they put", [1]], ["the bells", [2, 3]], ["between", [4]], ["the pomegranates", [5]], ["all around", [[109, 28, 0, 1]]], ["on", [6]]],
+            "en": [["gold,", [[109, 26, 1, 2]]], ["and", [[1, 0]]], ["they put", [[1, 1]]], ["the", [[3, 0]]], ["bells", [2, [3, 1]]], ["between", [4]], ["the", [[5, 0]]], ["pomegranates", [[5, 1]]], ["all around", [[109, 28, 0, 1]]], ["on", [6]]],
             "verseIndex": 0
           }
         ]
@@ -779,7 +805,8 @@
         "indexOfFirstWord": 3
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "28": {
     "text": [
@@ -787,12 +814,12 @@
         [
           {
             "he": ["הַמְּעִיל֙", " סָבִ֔יב", " בְּת֖וֹךְ", " הָרִמֹּנִֽים׃"],
-            "en": [["the bottom edge of", [[109, 27, 0, 7]]], ["the robe,", [0]], ["between", [2]], ["the pomegranates—", [3]]],
+            "en": [["the bottom edge of", [[109, 27, 0, 7]]], ["the", [[0, 0]]], ["robe,", [[0, 1]]], ["between", [2]], ["the", [[3, 0]]], ["pomegranates—", [[3, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" פַּעֲמֹ֤ן", " וְרִמֹּן֙", " פַּעֲמֹ֣ן"],
-            "en": [["a bell", [0]], ["and a pomegranate,", [1]], ["a bell", [2]]],
+            "en": [["a bell", [0]], ["and", [[1, 0]]], ["a pomegranate,", [[1, 1]]], ["a bell", [2]]],
             "verseIndex": 1
           }
         ]
@@ -812,7 +839,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "29": {
     "text": [
@@ -820,7 +848,7 @@
         [
           {
             "he": ["וְרִמֹּ֔ן", " עַל־", "שׁוּלֵ֥י", " הַמְּעִ֖יל", " סָבִ֑יב", " לְשָׁרֵ֕ת", " כַּאֲשֶׁ֛ר", " צִוָּ֥ה"],
-            "en": [["and a pomegranate—", [0]], ["all around", [4]], ["on", [1]], ["the hem of", [2]], ["the robe", [3]], ["for serving,", [5]], ["just as", [6]], ["יהוה", [[109, 30, 0, 0]]]],
+            "en": [["and", [[0, 0]]], ["a pomegranate—", [[0, 1]]], ["all around", [4]], ["on", [1]], ["the hem of", [2]], ["the", [[3, 0]]], ["robe", [[3, 1]]], ["for", [[5, 0]]], ["serving,", [[5, 1]]], ["just as", [6]], ["יהוה", [[109, 30, 0, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -834,7 +862,8 @@
         "indexOfFirstWord": 3
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 3, "starts": [1]}, {"word": 5, "starts": [1]}]
   },
   "30": {
     "text": [
@@ -849,7 +878,7 @@
         [
           {
             "he": ["וַֽיַּעֲשׂ֛וּ"],
-            "en": [["And they made", [0]]],
+            "en": [["And", [[0, 0]]], ["they made", [[0, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -869,7 +898,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}]
   },
   "31": {
     "text": [
@@ -877,12 +907,12 @@
         [
           {
             "he": ["אֶת־", "הַכׇּתְנֹ֥ת", " שֵׁ֖שׁ", " מַעֲשֵׂ֣ה", " אֹרֵ֑ג", " לְאַהֲרֹ֖ן", " וּלְבָנָֽיו׃"],
-            "en": [["the tunics of", [0, 1]], ["fine linen", [2]], ["for Aaron", [5]], ["and for his sons,", [6]], ["the work of", [3]], ["a weaver,", [4]]],
+            "en": [["the", [[1, 0]]], ["tunics of", [0, [1, 1]]], ["fine linen", [2]], ["for", [[5, 0]]], ["Aaron", [[5, 1]]], ["and", [[6, 0]]], ["for", [[6, 1]]], ["his", [[6, 3]]], ["sons,", [[6, 2]]], ["the work of", [3]], ["a weaver,", [4]]],
             "verseIndex": 0
           },
           {
             "he": [" וְאֵת֙"],
-            "en": [["and", [0]]],
+            "en": [["and", [[0, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -902,7 +932,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}, {"word": 5, "starts": [1]}, {"word": 6, "starts": [1, 2, 5]}, {"word": 7, "starts": [1]}]
   },
   "32": {
     "text": [
@@ -910,7 +941,7 @@
         [
           {
             "he": ["הַמִּצְנֶ֣פֶת", " שֵׁ֔שׁ", " וְאֶת־", "פַּאֲרֵ֥י", " הַמִּגְבָּעֹ֖ת", " שֵׁ֑שׁ", " וְאֶת־", "מִכְנְסֵ֥י"],
-            "en": [["the", [0]], ["fine linen", [1]], ["turban", [0]], ["and", [2]], ["the", [3]], ["fine linen", [5]], ["ornate", [3]], ["headbands", [4]], ["and", [6]], ["the", [7]], ["linen", [[109, 33, 0, 0]]]],
+            "en": [["the", [[0, 0]]], ["fine linen", [1]], ["turban", [[0, 1]]], ["and", [[2, 0]]], ["the", [3]], ["fine linen", [5]], ["ornate", [3]], ["headbands", [4]], ["and", [[6, 0]]], ["the", [7]], ["linen", [[109, 33, 0, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -924,7 +955,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "33": {
     "text": [
@@ -937,7 +969,7 @@
           },
           {
             "he": [" וְֽאֶת־", "הָאַבְנֵ֞ט", " שֵׁ֣שׁ", " מׇשְׁזָ֗ר", " וּתְכֵ֧לֶת"],
-            "en": [["and", [0]], ["the sash of", [1]], ["fine", [3]], ["linen", [2]], ["and of blue,", [4]]],
+            "en": [["and", [[0, 0]]], ["the", [[1, 0]]], ["sash of", [[1, 1]]], ["fine", [3]], ["linen", [2]], ["and", [[4, 0]]], ["of blue,", [[4, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -957,7 +989,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 7, "starts": [1]}]
   },
   "34": {
     "text": [
@@ -965,7 +998,7 @@
         [
           {
             "he": ["וְאַרְגָּמָ֛ן", " וְתוֹלַ֥עַת", " שָׁנִ֖י", " מַעֲשֵׂ֣ה", " רֹקֵ֑ם", " כַּאֲשֶׁ֛ר", " צִוָּ֥ה"],
-            "en": [["purple,", [0]], ["and scarlet yarn,", [1, 2]], ["the work of", [3]], ["an embroiderer,", [4]], ["just as", [5]], ["יהוה", [[109, 35, 0, 0]]]],
+            "en": [["purple,", [0]], ["and", [[1, 0]]], ["scarlet yarn,", [[1, 1], 2]], ["the work of", [3]], ["an embroiderer,", [4]], ["just as", [5]], ["יהוה", [[109, 35, 0, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -979,7 +1012,8 @@
         "indexOfFirstWord": 5
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}]
   },
   "35": {
     "text": [
@@ -994,7 +1028,7 @@
         [
           {
             "he": ["וַֽיַּעֲשׂ֛וּ"],
-            "en": [["And they made", [0]]],
+            "en": [["And", [[0, 0]]], ["they made", [[0, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -1014,7 +1048,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}]
   },
   "36": {
     "text": [
@@ -1022,7 +1057,7 @@
         [
           {
             "he": ["אֶת־", "צִ֥יץ", " נֵֽזֶר־", "הַקֹּ֖דֶשׁ", " זָהָ֣ב", " טָה֑וֹר", " וַיִּכְתְּב֣וּ", " עָלָ֗יו", " מִכְתַּב֙"],
-            "en": [["the rosette of", [0, 1]], ["the crown of", [2]], ["holiness of", [3]], ["pure", [5]], ["gold", [4]], ["and inscribed", [6]], ["an inscription", [8]], ["on it,", [7]]],
+            "en": [["the rosette of", [0, 1]], ["the crown of", [2]], ["holiness of", [3]], ["pure", [5]], ["gold", [4]], ["and", [[6, 0]]], ["inscribed", [[6, 1]]], ["an inscription", [8]], ["on", [[7, 0]]], ["it,", [[7, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -1036,7 +1071,8 @@
         "indexOfFirstWord": 1
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 6, "starts": [1]}, {"word": 7, "starts": [3]}]
   },
   "37": {
     "text": [
@@ -1044,12 +1080,12 @@
         [
           {
             "he": ["פִּתּוּחֵ֣י", " חוֹתָ֔ם", " קֹ֖דֶשׁ", " לַיהֹוָֽה׃"],
-            "en": [["like the engraving on", [0]], ["a signet,", [1]], ["“Holy", [2]], ["to יהוה.”", [3]]],
+            "en": [["like the engraving on", [0]], ["a signet,", [1]], ["“Holy", [2]], ["to", [[3, 0]]], ["יהוה.”", [[3, 1]]]],
             "verseIndex": 0
           },
           {
             "he": [" וַיִּתְּנ֤וּ", " עָלָיו֙", " פְּתִ֣יל", " תְּכֵ֔לֶת"],
-            "en": [["And they put", [0]], ["a cord of", [2]], ["blue", [3]], ["on it", [1]]],
+            "en": [["And", [[0, 0]]], ["they put", [[0, 1]]], ["a cord of", [2]], ["blue", [3]], ["on", [[1, 0]]], ["it", [[1, 1]]]],
             "verseIndex": 1
           }
         ]
@@ -1069,7 +1105,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [3]}]
   },
   "38": {
     "text": [
@@ -1077,7 +1114,7 @@
         [
           {
             "he": ["לָתֵ֥ת", " עַל־", "הַמִּצְנֶ֖פֶת", " מִלְמָ֑עְלָה", " כַּאֲשֶׁ֛ר", " צִוָּ֥ה", " יְהֹוָ֖ה", " אֶת־"],
-            "en": [["to attach it", [0]], ["on", [1]], ["the top of", [3]], ["the turban,", [2]], ["just as", [4]], ["יהוה", [6]], ["had commanded", [5]]],
+            "en": [["to", [[0, 0]]], ["attach it", [[0, 1]]], ["on", [1]], ["the top of", [3]], ["the", [[2, 0]]], ["turban,", [[2, 1]]], ["just as", [4]], ["יהוה", [6]], ["had commanded", [5]]],
             "verseIndex": 0
           }
         ]
@@ -1091,7 +1128,8 @@
         "indexOfFirstWord": 4
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 2, "starts": [1]}]
   },
   "39": {
     "text": [
@@ -1106,7 +1144,7 @@
         [
           {
             "he": ["וַתֵּ֕כֶל", " כׇּל־", "עֲבֹדַ֕ת"],
-            "en": [["And", [0]], ["all", [1]], ["the service of", [2]], ["the Dwelling,", [[109, 40, 0, 0]]]],
+            "en": [["And", [[0, 0]]], ["all", [1]], ["the service of", [2]], ["the Dwelling,", [[109, 40, 0, 0]]]],
             "verseIndex": 1
           }
         ]
@@ -1126,7 +1164,8 @@
         "indexOfFirstWord": 0
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 1, "starts": [1]}]
   },
   "40": {
     "text": [
@@ -1134,7 +1173,7 @@
         [
           {
             "he": ["מִשְׁכַּ֖ן", " אֹ֣הֶל", " מוֹעֵ֑ד", " וַֽיַּעֲשׂוּ֙", " בְּנֵ֣י", " יִשְׂרָאֵ֔ל", " כְּ֠כֹ֠ל", " אֲשֶׁ֨ר"],
-            "en": [["the tent of", [1]], ["meeting,", [2]], ["was finished.", [[109, 39, 1, 0]]], ["And", [3]], ["the sons of", [4]], ["Israel", [5]], ["did", [3]], ["according to all", [6]], ["that", [7]]],
+            "en": [["the tent of", [1]], ["meeting,", [2]], ["was finished.", [[109, 39, 1, 0, 1]]], ["And", [[3, 0]]], ["the sons of", [4]], ["Israel", [5]], ["did", [[3, 1]]], ["according to", [[6, 0]]], ["all", [[6, 1]]], ["that", [7]]],
             "verseIndex": 0
           }
         ]
@@ -1148,7 +1187,8 @@
         "indexOfFirstWord": 3
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 3, "starts": [1]}, {"word": 6, "starts": [1]}]
   },
   "41": {
     "text": [

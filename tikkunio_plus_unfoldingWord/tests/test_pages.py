@@ -67,11 +67,13 @@ def fragments(scroll):
 @pytest.mark.parametrize('scroll', scrolls)
 def test_english_reads_in_ult_order_and_nothing_is_lost(built, scroll):
     """The whole point of the breaks. Reading the scroll fragment by fragment
-    has to give back the ULT exactly: every word once, in its own order."""
+    has to give back the ULT exactly: every word once, in its own order. The only
+    exception is any braces added where a run of implied words is divided."""
     want = [ word for verse in english(scroll) for entry in verse
-             for word in entry["en"].split() ]
+             for word in re.sub('[{}]', '', entry["en"]).split() ]
     got = [ word for _, _, sub in fragments(scroll)
-            for text, _, *_rest in sub["en"] for word in text.split() ]
+            for text, _, *_rest in sub["en"]
+            for word in re.sub('[{}]', '', text).split() ]
     assert got == want
 
 
@@ -103,13 +105,27 @@ def test_every_fragment_has_hebrew(built, scroll):
 @pytest.mark.parametrize('scroll', scrolls)
 def test_refs_point_at_hebrew_that_exists(built, scroll):
     """A bare number is a word of the fragment it sits in; a four-part ref is a
-    word somewhere else on the scroll."""
+    word somewhere else on the scroll. Either can have the index of one of the
+    segments of that word after it."""
     everything = { tuple(ref): sub for ref, _, sub in fragments(scroll) }
+    num_segments = {}
+    for page, lines in enumerate(pages(scroll), 1):
+        for line_num, line in enumerate(lines):
+            refs = [ (page, line_num, frag_num, word)
+                     for frag_num, sub in enumerate(parts(line))
+                     for word in range(len(sub["he"])) ]
+            for entry in line.get("segments", []):
+                num_segments[refs[entry["word"]]] = len(entry["starts"]) + 1
     for ref, _, sub in fragments(scroll):
         for text, he, *_ in sub["en"]:
             for word in he:
                 if word == []:
                     continue
+                if isinstance(word, list) and len(word) in [2, 5]:
+                    *word, segment = word
+                    full = tuple(word) if len(word) == 4 else (*ref, *word)
+                    assert 0 <= segment < num_segments[full], (ref, text, word)
+                    word = word if len(word) == 4 else word[0]
                 if isinstance(word, int):
                     assert 0 <= word < len(sub["he"]), (ref, text, word)
                 else:
@@ -118,6 +134,44 @@ def test_refs_point_at_hebrew_that_exists(built, scroll):
                     assert tuple(word[:3]) != tuple(ref), (ref, text, word)
                     other = everything[tuple(word[:3])]
                     assert 0 <= word[3] < len(other["he"]), (ref, text, word)
+
+
+# Every way a suffix with some English is written
+SUFFIXES = ['י', 'ני', 'נני', 'נו', 'נא', 'ך', 'כה', 'כי', 'נך', 'וך', 'יך', 'כם', 'כון', 'כן',
+            'כנה', 'ו', 'הו', 'הי', 'והי', 'נהו', 'ה', 'נה', 'הא', 'יה', 'ם', 'הם', 'מו', 'הון',
+            'המה', 'הום', 'ן', 'הן', 'הנה', 'ינה', 'א', 'די']
+
+
+@pytest.mark.parametrize('scroll', scrolls)
+def test_words_are_only_divided_at_affixes_with_english(built, scroll):
+    """Each segment but the last two ends in a prefix, and the last either comes after
+    one or is a suffix. Each has some English, except maybe the last after a prefix."""
+    divided, translated, suffixed = {}, set(), set()
+    for page, lines in enumerate(pages(scroll), 1):
+        for line_num, line in enumerate(lines):
+            refs = [ ((page, line_num, frag_num, word), he)
+                     for frag_num, sub in enumerate(parts(line))
+                     for word, he in enumerate(sub["he"]) ]
+            for entry in line.get("segments", []):
+                ref, he = refs[entry["word"]]
+                divided[ref] = entry["starts"]
+                written = ktiv(he).strip().removeprefix('׆').strip()
+                assert 0 < entry["starts"][-1] < len(written)
+                assert entry["starts"] == sorted(set(entry["starts"]))
+                *before, last = entry["starts"]
+                if set(written[:last]) <= set('ובכלמהש'):
+                    continue
+                assert set(written[:max(before, default=0)]) <= set('ובכלמהש')
+                assert written[last:] in SUFFIXES
+                suffixed.add((ref, len(before) + 1))
+    for ref, _, sub in fragments(scroll):
+        for _, he, *_ in sub["en"]:
+            translated |= { (*ref, *word) if len(word) == 2 else tuple(word)
+                            for word in he if isinstance(word, list)
+                            and len(word) in [2, 5] }
+    assert { (*ref, segment) for ref, starts in divided.items()
+             for segment in range(len(starts)) } <= translated
+    assert { (*ref, segment) for ref, segment in suffixed } <= translated
 
 
 @pytest.mark.parametrize('scroll', scrolls)
@@ -389,10 +443,16 @@ def test_the_decalogue_reads_its_four_commandments_as_one_verse(built):
 
 
 @cache
+def book_words(title, number=1):
+    """Every word of a book as MAM has it, given its number within its scroll"""
+    return read_book(number, title)[0]
+
+
+@cache
 def mam_words(scroll):
     """Every word of the scroll as MAM has it"""
     return [ word for number, (_, title) in enumerate(all_books[scroll], 1)
-             for word in read_book(number, title)[0] ]
+             for word in book_words(title, number) ]
 
 
 @pytest.mark.parametrize('scroll', scrolls)
@@ -497,14 +557,14 @@ def test_decTropes_differ_only_in_their_marks(built):
 def test_remote_legarmehs_are_those_wickes_lists():
     """On p. 34, besides Proverbs 1:10, which has a pazer in MAM"""
     found = { (title, word.verse[1:]) for title in mam_files
-              for word in read_book(1, title)[0] if word.remote_legarmeh }
+              for word in book_words(title) if word.remote_legarmeh }
     assert found == { ('Psalms', (45, 13)) } | { ('Psalms', (psalm, 1)) for psalm in
         [26, 27, 35, 37, 72, 103, 106, 111, 112, 113, 135, 138, 144, 147, 148, 149, 150] }
 
 
 def test_early_silluqs():
     found = [ (title, word.verse[1:]) for title in mam_files
-              for word in read_book(1, title)[0] if word.early_silluq ]
+              for word in book_words(title) if word.early_silluq ]
     assert sorted(found) == [('I Kings', (7, 37)), ('Job', (4, 12))]
 
 
@@ -512,7 +572,7 @@ def test_some_well_known_special_letters():
     """That the templates for these are still what we think they are"""
     found = { (title, word.verse[1:], word.ktiv[consonant], how)
               for title in ['Genesis', 'Leviticus', 'Deuteronomy', 'Judges']
-              for word in read_book(1, title)[0]
+              for word in book_words(title)
               for consonant, how in word.letters }
     assert { ('Genesis', (1, 1), 'ב', 'big'), ('Leviticus', (1, 1), 'א', 'small'),
              ('Deuteronomy', (6, 4), 'ע', 'big'),
@@ -527,6 +587,6 @@ def test_some_well_known_special_letters():
     ('I Samuel', (24, 1), 'ויעל דוד'), ('I Samuel', (24, 2), 'ויהי כאשר'),
     ('Jeremiah', (31, 1), 'בעת ההיא'), ('Jeremiah', (31, 2), 'כה אמר') ])
 def test_verses_are_numbered_as_in_our_other_sources(title, verse, start):
-    words = [ word.ktiv for word in read_book(1, title)[0]
+    words = [ word.ktiv for word in book_words(title)
               if word.verse[1:] == verse ]
     assert ' '.join(words).startswith(start)

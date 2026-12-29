@@ -1,4 +1,6 @@
 import type { TaamimName } from 'havarotjs/utils/charMap';
+import type { Consonant } from 'havarotjs/syllablePart';
+import type { Syllable } from 'havarotjs/syllable';
 import type { Word } from 'havarotjs/word';
 import type { Transliteration } from './transliteration';
 
@@ -11,7 +13,14 @@ export interface WordParts {
   tlSyls: string[];
   tlSeps: string[];
   tlStressed: boolean[];
+  // [GENERATED ENTIRELY BY AI] Each of `tlSyls`, divided up by which consonant
+  // of the word each part of it comes from
+  tlParts: TlPart[][];
 }
+
+// Part of a transliterated syllable, and the index of the consonant it is from,
+// where a vowel or mark is from the consonant it's written on
+export interface TlPart { text: string; consonant: number }
 
 export function syllabifyAndTransliterate(
   word: Word, src: string, translit: Transliteration,
@@ -31,7 +40,8 @@ export function syllabifyAndTransliterate(
     // final syllable, since it's so common
     const tlStressed = heSyls.map((_, i) => i === heStress &&
                                             i < heSyls.length - 1);
-    return { heSyls: matchSyls(src, heSyls), tlSyls, tlSeps, tlStressed };
+    return { heSyls: matchSyls(src, heSyls), tlSyls, tlSeps, tlStressed,
+             tlParts: transliteratedParts(word, tlSyls, translit) };
   } catch (e) {
     console.error(
       `Failed to transliterate by syllable: ${word.text}`)
@@ -40,8 +50,9 @@ export function syllabifyAndTransliterate(
 
   // If that failed, try to transliterate the entire word as one unit
   try {
-    return { heSyls: [src], tlSyls: [word.apply(translit)],
-             tlSeps: [], tlStressed: [false] };
+    const tl = word.apply(translit);
+    return { heSyls: [src], tlSyls: [tl], tlSeps: [], tlStressed: [false],
+             tlParts: [[{ text: tl, consonant: 0 }]] };
   } catch (e) {
     console.error(
       `Failed to transliterate: ${word.text}`)
@@ -50,7 +61,69 @@ export function syllabifyAndTransliterate(
 
   // If that still failed, just pass along the word without transliterating
   return { heSyls: [src], tlSyls: [word.text],
-           tlSeps: [], tlStressed: [false] };
+           tlSeps: [], tlStressed: [false],
+           tlParts: [[{ text: word.text, consonant: 0 }]] };
+}
+
+// [THIS FUNCTION GENERATED ENTIRELY BY AI]
+// Divide up the transliteration of each syllable by consonant. Any which isn't
+// just the transliteration of each of its parts in order is left whole, as if
+// it was all from its first consonant.
+function transliteratedParts(word: Word, tlSyls: readonly string[],
+                             translit: Transliteration): TlPart[][] {
+  const count = (text: string) => text.match(/[א-ת]/g)?.length ?? 0;
+  let before = 0;
+  return word.syllables.map((syl, i) => {
+    const first = before;
+    before += count(syl.text);
+    if (syl.hasDivineName) {
+      return divineNameParts(syl, tlSyls[i], first, translit);
+    }
+    let seen = first;
+    const parts = syl.parts.map((part): TlPart => {
+      // A doubled consonant is also a part of the syllable before it, but isn't
+      // written there
+      if (part.kind !== 'consonant' || !(part as Consonant).fromGemination) {
+        seen += count(part.text);
+      }
+      return { text: part.apply(translit), consonant: Math.max(first, seen - 1) };
+    });
+    const isWhole = seen !== before ||
+                    parts.map(({ text }) => text).join('') !== tlSyls[i];
+    return isWhole ? [{ text: tlSyls[i], consonant: first }] : parts;
+  });
+}
+
+// [THIS FUNCTION GENERATED ENTIRELY BY AI]
+// As `transliteratedParts`, but for a syllable read as the divine name, where
+// `first` consonants of the word come before it. What is transliterated is how
+// the name is read, whose consonants aren't those which are written, so all of
+// it is from the first consonant of the name. Any prefix is still kept apart.
+function divineNameParts(syl: Syllable, tlSyl: string, first: number,
+                         translit: Transliteration): TlPart[] {
+  const count = (text: string) => text.match(/[א-ת]/g)?.length ?? 0;
+  // The name itself is always written with four consonants
+  const name = first + count(syl.text) - 4;
+  let [seen, tl] = [first, ''];
+  const parts: TlPart[] = [];
+  for (const read of syl.replaceDivineName(translit.divineName)) {
+    const next = translit.onSyllable(tl, read);
+    const separator = next.slice(tl.length, next.length -
+                                            read.apply(translit).length);
+    if (separator !== '') {
+      parts.push({ text: separator, consonant: Math.min(name, seen) });
+    }
+    for (const part of read.parts) {
+      if (part.kind !== 'consonant' || !(part as Consonant).fromGemination) {
+        seen += count(part.text);
+      }
+      parts.push({ text: part.apply(translit),
+                   consonant: Math.min(name, Math.max(first, seen - 1)) });
+    }
+    tl = next;
+  }
+  return parts.map(({ text }) => text).join('') === tlSyl
+    ? parts : [{ text: tlSyl, consonant: first }];
 }
 
 // Divide up a source string into syllables to match the way the given

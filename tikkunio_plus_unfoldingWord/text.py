@@ -2,13 +2,12 @@
 
 from fontTools.ttLib import TTFont
 from num2words import num2words
-from pathlib import Path
 import re
 
-top_level = Path(__file__).parent.parent
+from .constants import en_font_p, he_font_p
 
-heFont = TTFont(top_level / 'src' / 'fonts' / 'ShlomoStam' / 'ShlomoStam.ttf')
-enFont = TTFont(top_level / 'src' / 'fonts' / 'amstelvar-v1' / 'Amstelvar-Roman[GRAD,XOPQ,XTRA,YOPQ,YTAS,YTDE,YTFI,YTLC,YTUC,wdth,wght,opsz].ttf')
+heFont = TTFont(he_font_p)
+enFont = TTFont(en_font_p)
 
 char_widths = {}
 def text_width(font, s, fallback=None):

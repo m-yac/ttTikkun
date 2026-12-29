@@ -6,7 +6,7 @@
         [
           {
             "he": ["חֵילִ֔י", " וַיָּ֤שֶׂם", " רַגְלַי֙", " כָּאַיָּל֔וֹת", " וְעַ֥ל", " בָּמוֹתַ֖י", " יַדְרִכֵ֑נִי"],
-            "en": [["{is} my strength,", [0]], ["and he made", [1]], ["my feet", [2]], ["like deer,", [3]], ["and on", [4]], ["my high places", [5]], ["he makes me tread.", [6]]],
+            "en": [["{is}", [[0, 0]]], ["my", [[0, 1]]], ["strength,", [[0, 0]]], ["and", [[1, 0]]], ["he made", [[1, 1]]], ["my", [[2, 1]]], ["feet", [[2, 0]]], ["like", [[3, 0]]], ["deer,", [[3, 1]]], ["and", [[4, 0]]], ["on", [[4, 1]]], ["my", [[5, 1]]], ["high places", [[5, 0]]], ["he makes", [[6, 0]]], ["me", [[6, 1]]], ["tread.", [[6, 0]]]],
             "verseIndex": 0
           }
         ]
@@ -20,7 +20,8 @@
         "indexOfFirstWord": 2
       }
     ],
-    "isPetucha": false
+    "isPetucha": false,
+    "segments": [{"word": 0, "starts": [3]}, {"word": 1, "starts": [1]}, {"word": 2, "starts": [3]}, {"word": 3, "starts": [1]}, {"word": 4, "starts": [1]}, {"word": 5, "starts": [4]}, {"word": 6, "starts": [4]}]
   },
   "1": {
     "text": [
@@ -28,7 +29,7 @@
         [
           {
             "he": ["לַמְנַצֵּ֖חַ", " בִּנְגִינוֹתָֽי׃"],
-            "en": [["To the chief musician,", [0]], ["on my stringed instruments.", [1]]],
+            "en": [["To the", [[0, 0]]], ["chief musician,", [[0, 1]]], ["on", [[1, 0]]], ["my stringed instruments.", [[1, 1]]]],
             "verseIndex": 0
           }
         ]
@@ -42,6 +43,7 @@
         "indexOfFirstWord": 9
       }
     ],
-    "isPetucha": true
+    "isPetucha": true,
+    "segments": [{"word": 0, "starts": [1]}, {"word": 1, "starts": [1]}]
   }
 }

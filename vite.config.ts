@@ -11,6 +11,7 @@ export default defineConfig({
       },
     },
   },
+  json: { namedExports: false },
   resolve: {
     alias: {
       // hack until I actually export transliteration.js

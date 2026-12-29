@@ -15,27 +15,15 @@ from functools import cache
 from itertools import groupby
 from statistics import median
 
+from .constants import (GAP_LETTERS, GAP_STRETCH, LINES_BETWEEN_BOOKS, LINES_PER_PAGE,
+                        NO_PETUCHA)
 from .miqra import DEC_TROPES, PETUCHA, SETUMA, Word
 from .NoIndentEncoder import NoIndent
 from .text import heFont, ktiv, text_width
 from .tikkun_io import raw_pages
 
-# These books are shown without any page divisions, so their pages are only for
-# loading a part of a book at a time - this is the same as most of the Torah's
-LINES_PER_PAGE = 42
-
-# How many lines are left empty between two books, as in the Torah
-LINES_BETWEEN_BOOKS = 5
-
-# The least space which marks a setuma or petucha, traditionally nine letters.
-# The narrowest setuma in the Torah pages is just wider than this.
-GAP = text_width(heFont, 'אשר' * 3)
+GAP = text_width(heFont, GAP_LETTERS)
 SPACE = text_width(heFont, ' ')
-
-# How bad it is for a line to have extra space next to a setuma compared to
-# between its words, and for a petucha to not have enough space after it
-GAP_STRETCH = 0.25
-NO_PETUCHA = 100
 
 
 @dataclass
@@ -259,7 +247,10 @@ def special_marks(words):
                                  ("remote-legarmeh", word.remote_legarmeh),
                                  ("early-silluq", word.early_silluq),
                                  ("implied-maqaf", word.implied_maqaf)] if is_so ]
-    return { **({ "specialLetters": NoIndent(letters) } if letters else {}),
+    segments = [ { "word": i, "starts": word.segments }
+                 for i, word in enumerate(words) if word.segments ]
+    return { **({ "segments": NoIndent(segments) } if segments else {}),
+             **({ "specialLetters": NoIndent(letters) } if letters else {}),
              **({ "specialMarks": NoIndent(marks) } if marks else {}) }
 
 
