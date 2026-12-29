@@ -3,9 +3,9 @@
 // ==========================================================
 
 import type { HDate } from '@hebcal/core';
-import { divisionYear, divisionPatternName, FULL_KRIYAH, MAFTIR,
+import { divisionYear, divisionPatternName, FULL_KRIYAH,
          TriennialDivision, type Division } from '../data';
-import { NONE, type Holidays } from './holidays';
+import { NONE, type Holidays, type Readings } from './holidays';
 
 /**
  * Whether to use Israel's calendar - whose readings are left out of our data
@@ -27,6 +27,16 @@ const CYCLES = 263;
  * years for the rarest (about every twenty years)
  */
 const YEARS = 25;
+
+/**
+ * How many days ahead to look for the next parashah and the next holiday -
+ * which is enough for the longest gap between holidays (from Chanukah to Purim
+ * in a leap year, about 100 days)
+ */
+const UPCOMING_DAYS = 120;
+
+/** How many days ahead a minor day or special shabbat is still upcoming */
+const WEEK = 7;
 
 /** The key for a holiday and day, and possibly an occasion */
 function place(...parts: readonly string[]): string {
@@ -66,6 +76,8 @@ export function neverFalls(holiday: string, day: string, occasion: string):
 const SAME_DAY: Record<string, readonly string[]> = {
   [place('Yom Kippur', 'Afternoon')]: [place('Yom Kippur', 'Morning')],
   [place('Simchat Torah', 'Evening')]: [place('Simchat Torah', 'Morning')],
+  [place('Fast Day', 'Afternoon')]: [place('Fast Day', 'Morning'),
+                                     place("Tish'a B'Av", NONE)],
 };
 
 /** The hebcal modules, which are large so are only loaded by `loadCalendar` */
@@ -202,12 +214,22 @@ function found(holidays: Holidays, years: Map<string, number[]>, key: string,
 }
 
 /**
- * Find the next years for every holiday. Most are events in hebcal, but special
- * shabbatot can only be found by the reason hebcal gives for their maftir.
+ * The reasons hebcal gives for any changes to the parashah read on a date, each
+ * of which is the key of a special shabbat (or of something we ignore)
+ */
+function reasonsOn(date: HDate): string[] {
+  const reading = hebcal!.leyning.getLeyningOnDate(date, IL, false);
+  return reading !== undefined && 'reason' in reading
+    ? [...new Set(Object.values(reading.reason ?? {}))] : [];
+}
+
+/**
+ * Find the next years for every holiday. Most are events in hebcal, but some
+ * special shabbatot can only be found by the reason hebcal gives for them.
  */
 function scanHolidays(holidays: Holidays): Map<string, number[]> {
   const { HDate, HebrewCalendar } = hebcal!.core;
-  const { getLeyningKeyForEvent, getLeyningOnDate } = hebcal!.leyning;
+  const { getLeyningKeyForEvent } = hebcal!.leyning;
   const years = new Map<string, number[]>();
 
   for (let i = 0; i < YEARS; i++) {
@@ -222,11 +244,8 @@ function scanHolidays(holidays: Holidays): Map<string, number[]> {
     let date = new HDate(1, 7, year);
     while (date.getDay() !== 6) { date = date.next(); }
     for (; date.getFullYear() === year; date = new HDate(date.abs() + 7)) {
-      const reading = getLeyningOnDate(date, IL, false);
-      const maftir = reading !== undefined && 'reason' in reading
-        ? reading.reason?.[MAFTIR] : undefined;
-      if (maftir !== undefined) {
-        found(holidays, years, maftir, undefined, date);
+      for (const reason of reasonsOn(date)) {
+        found(holidays, years, reason, undefined, date);
       }
     }
   }
@@ -236,7 +255,7 @@ function scanHolidays(holidays: Holidays): Map<string, number[]> {
                    .sort((a, b) => a - b);
     const [holiday, day] = at.split('\n');
     years.set(at, read);
-    for (const occasion of Object.keys(holidays.holidays[holiday]?.[day] ?? {})) {
+    for (const occasion of Object.keys(holidays.daysOf(holiday)?.[day] ?? {})) {
       years.set(place(at, occasion), read);
     }
   }
@@ -252,4 +271,64 @@ function scanHolidays(holidays: Holidays): Map<string, number[]> {
 export function holidayYears(holidays: Holidays): Map<string, number[]> {
   if (hebcal === null) { return new Map(); }
   return scanned ??= scanHolidays(holidays);
+}
+
+
+// =======================
+//  The upcoming readings
+// =======================
+
+/** The hebcal keys of every holiday or special shabbat read on a date */
+function keysOn(date: HDate): { key: string, cholHaMoedDay?: number }[] {
+  const { HebrewCalendar } = hebcal!.core;
+  const { getLeyningKeyForEvent } = hebcal!.leyning;
+  const keys: { key: string, cholHaMoedDay?: number }[] = [];
+  for (const event of HebrewCalendar.getHolidaysOnDate(date, IL) ?? []) {
+    const key = getLeyningKeyForEvent(event, IL);
+    if (key !== undefined) {
+      keys.push({ key, cholHaMoedDay: event.cholHaMoedDay });
+    }
+  }
+  // As in `scanHolidays`, some special shabbatot are only found this way
+  return [...keys, ...reasonsOn(date).map((key) => ({ key }))];
+}
+
+/**
+ * The next parashah and the next holiday, along with the special shabbat that
+ * parashah is read on and the next minor day if within a `WEEK`, each with the
+ * date it's read (which could be today)
+ */
+export function upcomingReadings(holidays: Holidays): Map<string, Date> {
+  const upcoming = new Map<string, Date>();
+  if (hebcal === null) { return upcoming; }
+  const { HDate } = hebcal.core;
+  const { getLeyningOnDate } = hebcal.leyning;
+
+  /** Mark the first reading on `date` which is one of `readings`, if any */
+  const mark = (date: HDate, readings: Readings): boolean => {
+    const name = keysOn(date)
+      .map(({ key, cholHaMoedDay }) => holidays.place(key, cholHaMoedDay)?.[0])
+      .find((name) => name !== undefined && name in readings);
+    if (name !== undefined) { upcoming.set(name, date.greg()); }
+    return name !== undefined;
+  };
+
+  for (let i = 0; i <= UPCOMING_DAYS; i++) {
+    const date = new HDate(today.abs() + i);
+    if (date.getDay() !== 6) { continue; }
+    const reading = getLeyningOnDate(date, IL, false);
+    // There's no parashah if a holiday is read instead
+    if (reading?.type === 'shabbat' && reading.parsha !== undefined) {
+      upcoming.set(reading.parsha.join('-'), date.greg());
+      if (i <= WEEK) { mark(date, holidays.special); }
+      break;
+    }
+  }
+  for (let i = 0; i <= UPCOMING_DAYS; i++) {
+    if (mark(new HDate(today.abs() + i), holidays.holidays)) { break; }
+  }
+  for (let i = 0; i <= WEEK; i++) {
+    if (mark(new HDate(today.abs() + i), holidays.minor)) { break; }
+  }
+  return upcoming;
 }

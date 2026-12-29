@@ -98,8 +98,14 @@ export const HOLIDAYS: Record<string, RenamedHoliday> = {
   "Chanukah Day 7 (on Rosh Chodesh)":  ["Chanukah", "Seventh Day", "Rosh Chodesh"],
   "Chanukah Day 8":                    ["Chanukah", "Eighth Day", "Weekday"],
   "Purim":                             ["Purim", null, null],
-  "Rosh Chodesh":                      ["Rosh Chodesh", null, "Weekday"],
   "Yom HaAtzma'ut":                    ["Yom HaAtzma'ut", null, null],
+};
+
+// The same, but for the days which are listed separately from the holidays above
+export const MINOR_DAYS: Record<string, RenamedHoliday> = {
+  "Rosh Chodesh":         ["Rosh Chodesh", null, "Weekday"],
+  "Fast Day (Morning)":   ["Fast Day", "Morning", null],
+  "Fast Day (Afternoon)": ["Fast Day", "Afternoon", null],
 };
 
 // Holdays that are kept and renamed, but only add a maftir and/or haftarah
@@ -120,6 +126,10 @@ export const SPECIAL_SHABBATOT: Record<string, RenamedHoliday> = {
   "Shabbat Zachor":                      ["Shabbat Zachor", null, null],
   "Shabbat Rosh Chodesh":                ["Shabbat Rosh Chodesh", null, "–"],
   "Masei on Shabbat Rosh Chodesh":       ["Shabbat Rosh Chodesh", null, "Masei"],
+  "Shabbat Machar Chodesh":              ["Shabbat Machar Chodesh", null, null],
+  "Shabbat HaGadol":                     ["Shabbat HaGadol", null, null],
+  "Shabbat Shuva (with Vayeilech)":      ["Shabbat Shuva", null, "Vayeilech"],
+  "Shabbat Shuva (with Ha'azinu)":       ["Shabbat Shuva", null, "Ha'azinu"],
 };
 
 // Holidays that are ignored for now
@@ -127,19 +137,12 @@ export const IGNORED_HOLIDAYS = new Set([
   // Evenings that only add a megillah reading which is also read later
   "Erev Tish'a B'Av",
   "Erev Purim",
-  // Special shabbatot that only replace the haftarah
-  "Shabbat HaGadol",
-  "Shabbat Shuva (with Vayeilech)",
-  "Shabbat Shuva (with Ha'azinu)",
+  // Never read, since it's always with either Vayeilech or Ha'azinu
   "Shabbat Shuva",
-  "Shabbat Machar Chodesh",
   // Replacements for the haftarah of one particular parashah
   "Pinchas occurring after 17 Tammuz",
   "Kedoshim following Special Shabbat",
   "Ki Teitzei with 3rd Haftarah of Consolation",
-  // Holidays that don't have a particular date
-  "Fast Day (Morning)",
-  "Fast Day (Afternoon)",
 ]);
 
 
@@ -270,7 +273,9 @@ export function pageSource(type: PageType): string {
 export const HOLIDAY_PAGES: Record<string, string | null> = {
   'Shabbat Chanukah': 'chanukah',
   'Rosh Chodesh': null,
+  'Fast Day': null,
   'Shabbat Rosh Chodesh': null,
+  'Shabbat Machar Chodesh': null,
 };
 
 /**

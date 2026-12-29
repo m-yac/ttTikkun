@@ -7,7 +7,8 @@ import { ALIYAH_TITLES, CUSTOM_TITLES, haftarahPartTitle,
 import { aliyotOf, divisionName, divisionOrder,
          divisionPatternName, divisionYear, Aliyah, FULL_KRIYAH,
          HAFTARAH, type Division } from "../../data";
-import { holidayYears, loadCalendar, parashahYears } from "../calendar";
+import { holidayYears, loadCalendar, parashahYears,
+         upcomingReadings } from "../calendar";
 import { NONE } from "../holidays";
 import type { Position, TikkunBook } from "../book";
 import { aliyahIn, BookReadings, customsOf, ReadingTracker,
@@ -16,7 +17,8 @@ import { aliyahIn, BookReadings, customsOf, ReadingTracker,
 import { RefLine, setOptions, SourceLink } from "./refLine";
 import type { AliyahPart, RefHistory } from "./url";
 
-const HOLIDAYS = 'Holidays';
+const HOLIDAYS = 'Holiday Readings';
+const MINOR_DAYS = 'Other Special Readings';
 const SPECIAL_SHABBATOT = 'Additions for Special Shabbatot';
 
 const HEBCAL_PARASHIYOT = 'https://www.hebcal.com/sedrot/';
@@ -34,6 +36,21 @@ function sourceUrl(reading: string, kind: Kind): string {
 function yearsHeading(years: number[]): string {
   return years.length === 0 ? '...' : `${years.join(', ')}, …`;
 }
+
+/**
+ * 'NEXT' in Unicode's bold letters, since not every browser lets the options of
+ * a dropdown be styled
+ */
+const NEXT = '𝗡𝗘𝗫𝗧';
+
+/** What's added in the reading dropdown to one which is next read on `date` */
+function upcomingMark(date: Date): string {
+  const on = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return ` · ${NEXT} (${on})`;
+}
+
+/** How long to wait before loading the calendar in the background, in ms */
+const CALENDAR_DELAY = 2000;
 
 /** What the reading dropdown says where nothing is read */
 const NO_READING = '—';
@@ -66,6 +83,8 @@ export class AliyahChoice extends RefLine<AliyahPart> {
    */
   private jumpedTo: (Current & { settledAt: Position | null }) | null = null;
   private hasCalendar = false;
+  /** The readings to mark in the reading dropdown, once the calendar loads */
+  private upcoming: ReadonlyMap<string, Date> = new Map();
   /** The reading whose years are listed in the day and division dropdowns */
   private dated: string | null = null;
 
@@ -101,6 +120,15 @@ export class AliyahChoice extends RefLine<AliyahPart> {
         this.update(this.book.currentLine);
       }));
     }
+    // On a touchscreen there's no warning before the reading dropdown opens, so
+    // also load it in the background
+    const mark = () => loadCalendar(() => {
+      if (this.upcoming.size > 0) { return; }
+      this.upcoming = upcomingReadings(this.readings.holidays);
+      this.markUpcoming();
+    });
+    this.onReach('reading', mark);
+    window.setTimeout(mark, CALENDAR_DELAY);
   }
 
   /** Whether anything is read here */
@@ -131,6 +159,7 @@ export class AliyahChoice extends RefLine<AliyahPart> {
     const headings: Record<Kind, (reading: string) => string> = {
       parashah: (r) => this.readings.titleOf(r),
       holiday: () => HOLIDAYS,
+      minor: () => MINOR_DAYS,
       special: () => SPECIAL_SHABBATOT,
     };
     const { names } = this.readings;
@@ -138,6 +167,22 @@ export class AliyahChoice extends RefLine<AliyahPart> {
                this.hasReading ? names : [NONE, ...names],
                (r) => r === NONE ? NO_READING : r,
                (r) => r === NONE ? '' : headings[this.readings.kindOf(r)](r));
+    this.markUpcoming();
+  }
+
+  /**
+   * Mark the upcoming readings in the reading dropdown. This only sets each
+   * option's `label`, which is what's listed, and not its text, which is what's
+   * shown once it's selected (see `showSelected`).
+   */
+  private markUpcoming() {
+    if (this.upcoming.size === 0) { return; }
+    for (const option of this.selects.reading.options) {
+      const date = this.upcoming.get(option.value);
+      if (date === undefined) { continue; }
+      const label = `${option.text}${upcomingMark(date)}`;
+      if (option.label !== label) { option.label = label; }
+    }
   }
 
   private showNone() {
@@ -208,7 +253,9 @@ export class AliyahChoice extends RefLine<AliyahPart> {
   private setDivisions(parashah: string) {
     const divisions = this.readings.divisions(parashah);
     const patterns = this.readings.patterns(parashah);
-    const years = parashahYears(parashah, divisions);
+    // Finding these is slow, so wait until they're about to be needed
+    const years = this.hasCalendar ? parashahYears(parashah, divisions)
+                                   : new Map<string, number[]>();
     const soonest = (d: Division) =>
       d === FULL_KRIYAH ? -1 : years.get(d)?.[0] ?? Number.MAX_SAFE_INTEGER;
     const order = divisionOrder(patterns);
@@ -225,7 +272,8 @@ export class AliyahChoice extends RefLine<AliyahPart> {
   /** List the days of a holiday, and the occasions of one of them */
   private setOccasions(holiday: string, day: string) {
     const days = this.readings.daysOf(holiday) ?? {};
-    const years = holidayYears(this.readings.holidays);
+    const years = this.hasCalendar ? holidayYears(this.readings.holidays)
+                                   : new Map<string, number[]>();
     const heading = (...at: string[]) =>
       yearsHeading(years.get([holiday, ...at].join('\n')) ?? []);
 

@@ -4,8 +4,8 @@
 
 import { aliyotOf, combineHaftarot, inBook, MAFTIR, MEGILLAH, type Aliyah,
          type Book, type BookData, type HolidayAliases, type ReadingInBooks } from '../data';
-import { HOLIDAYS, IGNORED_HOLIDAYS, MAFTIR_CHOICES, SPECIAL_SHABBATOT,
-         type RenamedHoliday } from '../constants';
+import { HOLIDAYS, IGNORED_HOLIDAYS, MAFTIR_CHOICES, MINOR_DAYS,
+         SPECIAL_SHABBATOT, type RenamedHoliday } from '../constants';
 
 /** The name of a day or occasion when there's nothing to distinguish it from */
 export const NONE = '';
@@ -43,6 +43,8 @@ function checkAliyot(key: string, aliyot: ReadingInBooks, numbered: boolean) {
  */
 export class Holidays {
   readonly holidays: Readings = {};
+  /** Rosh Chodesh and the fast days */
+  readonly minor: Readings = {};
   /** The special shabbatot, which only add a maftir and/or haftarah */
   readonly special: Readings = {};
   private readonly aliases: HolidayAliases = {};
@@ -64,7 +66,7 @@ export class Holidays {
 
     for (const key of Object.keys(holidayLookup)) {
       if (!IGNORED_HOLIDAYS.has(key) && !(key in HOLIDAYS) &&
-          !(key in SPECIAL_SHABBATOT)) {
+          !(key in MINOR_DAYS) && !(key in SPECIAL_SHABBATOT)) {
         throw new Error(`hebcal reads ${key}, which constants.ts does not name`);
       }
     }
@@ -75,6 +77,7 @@ export class Holidays {
     }
 
     this.file(this.holidays, HOLIDAYS, holidayLookup, true);
+    this.file(this.minor, MINOR_DAYS, holidayLookup, true);
     this.file(this.special, SPECIAL_SHABBATOT, holidayLookup, false);
   }
 
@@ -92,6 +95,11 @@ export class Holidays {
     }
   }
 
+  /** Every way of reading a holiday, minor day, or special shabbat */
+  daysOf(name: string): Readings[string] {
+    return this.holidays[name] ?? this.minor[name] ?? this.special[name];
+  }
+
   /**
    * The holiday, day, and occasion of the reading hebcal calls `key`, or `null`
    * if it's ignored - given which day of chol hamoed it's on, if any
@@ -105,7 +113,8 @@ export class Holidays {
       if (split === undefined) { return null; }
       under = split;
     }
-    const naming = HOLIDAYS[under] ?? SPECIAL_SHABBATOT[under];
+    const naming = HOLIDAYS[under] ?? MINOR_DAYS[under] ??
+                   SPECIAL_SHABBATOT[under];
     if (naming === undefined) { return null; }
     const [holiday, day, occasion] = naming;
     return [holiday, day ?? NONE, occasion ?? NONE];

@@ -14,10 +14,11 @@ import type { Position } from "../book";
 import { readRef } from "./url";
 
 /**
- * The kinds of readings, where `'special'` is a special shabbat, which only
+ * The kinds of readings, where `'minor'` is Rosh Chodesh or a fast day, and
+ * `'special'` is a special shabbat, which only
  * adds a maftir and/or replaces the haftarah of that week's parashah
  */
-export type Kind = 'parashah' | 'holiday' | 'special';
+export type Kind = 'parashah' | 'holiday' | 'minor' | 'special';
 
 /**
  * One way of reading something: for a holiday, on which day and what occasion
@@ -114,6 +115,7 @@ export class BookReadings {
       }
     }
     this.names = [...parashiyot, ...Object.keys(this.holidays.holidays),
+                  ...Object.keys(this.holidays.minor),
                   ...Object.keys(this.holidays.special)];
     // A doubled parashah always comes just before the two it combines
     parashiyot.forEach((doubled, i) => {
@@ -130,7 +132,8 @@ export class BookReadings {
 
   kindOf(reading: string): Kind {
     if (reading in this.parashiyot) { return 'parashah'; }
-    return reading in this.holidays.holidays ? 'holiday' : 'special';
+    if (reading in this.holidays.holidays) { return 'holiday'; }
+    return reading in this.holidays.minor ? 'minor' : 'special';
   }
 
   pairOf(parashah: string): Pair | undefined {
@@ -181,8 +184,7 @@ export class BookReadings {
       days = { [NONE]: this.parashiyot[reading] };
     }
     else {
-      const all = this.holidays.holidays[reading] ??
-                  this.holidays.special[reading];
+      const all = this.holidays.daysOf(reading);
       if (all === undefined) { return undefined; }
       for (const [day, occasions] of Object.entries(all)) {
         const kept = Object.entries(occasions ?? {}).filter(([occasion]) =>
@@ -303,8 +305,10 @@ export class BookReadings {
   /** The title of the book a parashah is in */
   titleOf(parashah: string): string {
     const first = this.parashiyot[parashah]?.[FULL_KRIYAH]?.['1'];
-    return first === undefined
-      ? '' : BOOK_TITLES[first.book][first.begin.book] ?? '';
+    if (first === undefined) return '';
+    const title = BOOK_TITLES[first.book][first.begin.book];
+    if (title === undefined) return '';
+    return 'Weekly Readings - ' + title;
   }
 
   /**
@@ -578,8 +582,8 @@ export class ReadingTracker {
    * How good of a choice a haftarah or megillah is when none was asked for, where
    * lower is better: those of the triennial year being read (if any), then of
    * the full kriyah or a holiday, then of any other year - and among those, the
-   * custom last asked for, then parashiyot, then holidays, then special
-   * shabbatot, with any ties going to whichever is listed first
+   * custom last asked for, then parashiyot, then holidays, then minor
+   * days, then special shabbatot, with any ties going to whichever is listed first
    */
   private rankPassage({ reading, division, custom }: Portion): number[] {
     const kind = this.readings.kindOf(reading);
@@ -590,7 +594,7 @@ export class ReadingTracker {
         : year === 0 ? 1 : 2,
       custom === undefined || custom === this.custom ? 0
         : 1 + CUSTOMS.indexOf(custom),
-      ['parashah', 'holiday', 'special'].indexOf(kind),
+      ['parashah', 'holiday', 'minor', 'special'].indexOf(kind),
       kind !== 'parashah' || this.readings.isDefaultSide(reading) ? 0 : 1,
       divisionIsAlt(parsed) ? 1 : 0,
       kind !== 'parashah' || this.readings.isPreferredDivision(reading, parsed)
