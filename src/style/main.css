@@ -28,6 +28,7 @@ body {
   --verse-ref-gap: calc(24pt * var(--scale));
   --page-gap: calc(2 * var(--line-height));
   --page-divider-inset: 100px;
+  --column-gap: 5em;
   --chapter-number-opacity: 0.5;
   --verse-number-opacity: 0.4;
   font-size: 1.5em;
@@ -130,7 +131,7 @@ body {
   text-align-last: justify;
   display: flex;
   justify-content: space-between;
-  gap: 5em;
+  gap: var(--column-gap);
 }
 .line.is-petucha {
   text-align: start;
@@ -161,10 +162,17 @@ body {
   */
   width: 12em;
 }
+.is-continuous {
+  --column-gap: 2em; /* two columns can be closer together in Nach */
+}
 .is-continuous .column.is-two-column {
-  flex: 0 1 auto; /* don't align everything for two-column layouts in Nach */
   min-width: auto; /* undo the hack */
   width: auto;
+  flex: 0 1 auto; /* don't align everything for two-column layouts in Nach... */
+}
+.is-continuous .column.is-two-column.has-setuma {
+  flex: 1 1 0; /* ...except for the kings in Joshua 12, so each אחד lines up */
+  min-width: 14em; /* roughly wide enough to not have 12:9 be so squished */
 }
 
 .fragment {

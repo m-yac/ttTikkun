@@ -170,12 +170,13 @@ export function pageElement(
         columnDiv.classList.add('column');
         if (line.text.format === 'columns') {
           columnDiv.classList.add('is-two-column');
+          columnDiv.classList.toggle('has-setuma', column.length > 1);
         }
         // Add each fragment
         column.forEach((fragment) => {
           const fragmentSpan = document.createElement('span');
           fragmentSpan.classList.add('fragment');
-          if (line.text.format === 'setuma') {
+          if (column.length > 1) {
             fragmentSpan.classList.add('is-setuma');
           }
           // [LOGIC INVOLVING PARTS BELOW GENERATED ALMOST ENTIRELY BY AI]

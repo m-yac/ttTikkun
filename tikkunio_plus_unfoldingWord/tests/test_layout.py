@@ -11,8 +11,8 @@ from tikkunio_plus_unfoldingWord.match_words import match
 from tikkunio_plus_unfoldingWord.miqra import (PETUCHA, SETUMA, Word, notation,
                                                read_book, read_verse)
 from tikkunio_plus_unfoldingWord.special_layouts import (
-    MAX_COLUMN_WIDTH, column_width, divide_column, one_word_after_each_gap,
-    special_layouts, two_columns)
+    MAX_COLUMN_WIDTH, brick, column_width, divide_column, last_word_apart,
+    one_word_after_each_gap, special_layouts, two_columns)
 
 
 def t(name, *args, **kwargs):
@@ -234,6 +234,52 @@ def test_the_song_of_david():
     assert [ line.columns for line in page if line.words ] == rows
     assert [ i for i, line in enumerate(page) if not line.words ] == [0, 58]
     assert all(len(other) <= LINES_PER_PAGE for other in pages if other is not page)
+
+
+def test_the_last_word_of_each_column_is_apart():
+    a, b, c, d = words = words_like(*'אבגד')
+    b.gap = SETUMA
+    assert last_word_apart(words) == [[[[a], [b]], [[c], [d]]]]
+
+
+def test_the_kings_of_joshua():
+    words, _ = read_book(1, 'Joshua')
+    [kings] = special_layouts['joshua']
+    _, rows = kings.find(words)
+    written = [ [ [ ' '.join(word.ktiv for word in fragment) for fragment in column ]
+                  for column in row ] for row in rows ]
+    assert len(written) == 16
+    assert written[0] == [['מלך יריחו', 'אחד'], ['מלך העי אשר מצד בית אל', 'אחד']]
+    assert written[-1] == [['מלך תרצה', 'אחד'], ['כל מלכים שלשים', 'ואחד']]
+
+
+def test_brick():
+    a, b, c, d, e, f, *wide, z = words = words_like(
+        *'אבגדהו', *['אבגד'] * 4, 'אבגד\u0594', *['אבגד'] * 4, 'ת')
+    for word in [a, c, d, f, wide[-1]]:
+        word.gap = SETUMA
+    # The second to last segment is divided at its accent, not before its last word
+    assert brick(words) == [[[[a], [b]]], [[[c], [d], [e]]],
+                            [[[f], wide[:5]]], [[wide[5:], [z]]]]
+    f.gap = None
+    with pytest.raises(Exception, match='5 segments'):
+        brick(words)
+
+
+def test_the_song_of_deborah():
+    words, _ = read_book(1, 'Judges')
+    [song] = special_layouts['judges']
+    _, rows = song.find(words)
+    written = [ [ ' '.join(word.ktiv for word in fragment) for fragment in column ]
+                for [column] in rows ]
+    assert [ len(row) for row in written ] == [2, 3] * 28 + [2, 2]
+    assert written[:3] == [['ותשר דבורה וברק בן אבינעם', 'ביום ההוא'],
+                           ['לאמר', 'בפרע פרעות בישראל', 'בהתנדב'],
+                           ['עם ברכו יהוה', 'שמעו מלכים האזינו']]
+    # Where we follow MAM's tag and not its table
+    assert written[32] == ['עם חרף נפשו', 'למות ונפתלי על מרומי']
+    assert written[-2:] == [['רקמתים לצוארי שלל', 'כן יאבדו כל אויביך יהוה'],
+                            ['ואהביו כצאת השמש בגברתו', 'ותשקט הארץ ארבעים שנה']]
 
 
 def test_matching_sees_past_differences():

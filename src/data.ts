@@ -58,15 +58,16 @@ export type Fragment = z.infer<typeof Fragment>;
 const Fragment = z.array(Part);
 
 /**
- * Some number of `Fragment`s, formatted either as two columns, as a single
- * column with setuma break(s), or as a single unbroken line
+ * Some number of `Fragment`s, formatted either as two columns (each of which may
+ * itself have setuma breaks), as a single column with setuma break(s), or as a
+ * single unbroken line
  */
 export type Text
-  = { format: 'columns', columns: [ [Fragment], [Fragment] ] }
+  = { format: 'columns', columns: [ Fragment[], Fragment[] ] }
   | { format: 'setuma',  columns: [ [Fragment, Fragment, ...Fragment[]] ] }
   | { format: 'line',    columns: [ [Fragment] ] };
 const Text = z.union([
-  z.tuple([z.tuple([Fragment]), z.tuple([Fragment])]),
+  z.tuple([z.array(Fragment).nonempty(), z.array(Fragment).nonempty()]),
   z.tuple([z.array(Fragment).nonempty()])
 ]).transform((columns): Text => {
   if (columns.length === 2) {

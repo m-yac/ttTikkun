@@ -113,14 +113,18 @@ def mam_differences(passage, rows):
     elif has_row_ends:
         kind = 'segments'
         theirs = [ column for row in two_columns(words) for [column] in row ]
-        ours = [ column for row in rows for [column] in row.columns ]
+        # A column may also have a gap within it, which MAM has no tag for
+        ours = [ [ word for part in column for word in part ]
+                 for row in rows for column in row.columns ]
         differing = [ (a[0][0], map(written, a), map(written, b))
                       for a, b in differences(theirs, ours) ]
     else:
         differing = []
 
-    opening = f'There are {len(differing)} {kind} which are divided differently.' \
-              if differing else 'None.'
+    opening = 'None.' if not differing else \
+              f'There is 1 {kind[:-1]} which is divided differently.' \
+              if len(differing) == 1 else \
+              f'There are {len(differing)} {kind} which are divided differently.'
     tags = 'MAM has tags for both the gaps and the ends of rows in its main layout.' \
            if has_row_ends else \
            'MAM has tags for the gaps, which are the same as ours, but none for the ' \
@@ -144,7 +148,7 @@ def describe(scroll, pages):
         (book, chapter, first), (_, _, last) = passage.first, passage.last
         _, title = all_books[scroll][book-1]
         sections.append('\n'.join([
-            f'## {title} {chapter}:{first}–{last}, {passage.title}', '',
+            f'## {title} {chapter}:{first}–{last}{", " if passage.title else ""}{passage.title}', '',
             '- **Source:** ' + (
                 f'tikkun.io'
                 if from_tikkun_io else

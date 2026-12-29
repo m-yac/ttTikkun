@@ -264,13 +264,17 @@ class Page extends PageElement<HTMLDivElement> {
    * [THIS FUNCTION GENERATED ENTIRELY BY AI]
    * The elements whose text is squeezed all together. In a continuous book, the
    * width of one of two columns depends on the other's, so fitting them one at a
-   * time would only ever squeeze the first - instead we fit the whole line.
+   * time would only ever squeeze the first - instead we fit the whole line. The
+   * exception is if they have setuma breaks, since then they're equally wide
+   * (this is a special case for Joshua 12:9-24).
    */
   private get fittedElements(): HTMLElement[] {
     const isContinuous = this.element.closest('.is-continuous') !== null;
     return this.querySelectorAll('.line').flatMap((line) => {
       const columns = [...line.querySelectorAll<HTMLElement>('.column')];
-      return isContinuous && columns.length > 1 ? [line] : columns;
+      const isJagged = isContinuous && columns.length > 1 &&
+        !columns.some((column) => column.classList.contains('has-setuma'));
+      return isJagged ? [line] : columns;
     });
   }
 

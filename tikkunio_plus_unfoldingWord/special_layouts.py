@@ -153,6 +153,50 @@ def narrow_columns(words):
              for first, second in zip(columns[::2], columns[1::2]) ]
 
 
+def last_word_apart(words):
+    """The rows of `two_columns`, but with the last word of each column pushed to its
+    end. If the columns are equally wide, these words then line up from row to row."""
+    return [ [ [column[:-1], column[-1:]] for [column] in row ]
+             for row in two_columns(words) ]
+
+
+def brick(words):
+    """Rows which alternate between two fragments and three, starting with two, where
+    every row ends partway through a segment, i.e. what's between one gap and the next.
+
+    After the first segment, which is whole, these go in threes: one with its last word
+    starting the next row, then a whole one in the middle of that row, then one with only
+    its first word ending that row. If the second to last segment is one of the first
+    kind, it's instead divided by `divide_column`, as there's no row of three after it.
+    """
+    segments = [[]]
+    for i, word in enumerate(words):
+        segments[-1].append(word)
+        if word.gap is not None and i + 1 < len(words):
+            segments.append([])
+    if len(segments) % 3 != 0:
+        raise Exception(f'there are {len(segments)} segments, so the last row, ending '
+                        f'in {words[-1].verse}, would not have two fragments')
+
+    rows, row = [], []
+    for i, segment in enumerate(segments):
+        if i == 0 or i % 3 == 2:
+            row.append(segment)
+            continue
+        if i % 3 == 0:
+            parts = [segment[:1], segment[1:]]
+        elif i == len(segments) - 2:
+            parts = divide_column(segment)
+        else:
+            parts = [segment[:-1], segment[-1:]]
+        if len(parts) != 2 or [] in parts:
+            raise Exception(f'the segment ending in {segment[-1].verse} cannot be '
+                            f'divided')
+        rows.append([row + parts[:1]])
+        row = parts[1:]
+    return rows + [[row]]
+
+
 # ==========
 #  Passages
 # ==========
@@ -162,7 +206,7 @@ special_layouts = {
     'ecclesiastes': [
         # "A time to be born...", as in the Aleppo Codex, where the last row ends
         # with the first word of 3:9
-        SpecialLayout((1, 3, 2), (1, 3, 9), 'the times',
+        SpecialLayout((1, 3, 2), (1, 3, 9), '',
                       'One word at the left edge of the page, and the rest at the right',
                       one_word_after_each_gap,
                       differences='MAM\'s main layout has the 28 rows of the Aleppo Codex, as does ours.',
@@ -175,6 +219,24 @@ special_layouts = {
                       'Two columns (not justified), with an empty line after 16:22',
                       two_columns, own_page=True,
                       differences='MAM\'s main layout has the rows of the Aleppo Codex, as does ours.'),
+    ],
+    'joshua': [
+        # The kings Joshua defeated, two to a verse. From MAM's tags, where each verse
+        # is a row, but the space before each "one" is only in Wikisource's table.
+        SpecialLayout((1, 12, 9), (1, 12, 24), '',
+                      'Two equal columns, each with its last word (“one”) at its end',
+                      last_word_apart, own_page=True,
+                      differences='MAM\'s main layout is that of the Aleppo Codex, as is ours. It has no tag for the space before each “one”, which its table puts in a column of its own.'),
+    ],
+    'judges': [
+        # The song of Deborah. MAM's table and tags disagree in 5:18, where we follow
+        # the tags.
+        SpecialLayout((1, 5, 1), (1, 5, 31), "Deborah's song",
+                      'Brick ([half-brick over brick](https://judaism.stackexchange.com/questions/25841/layout-of-shiras-hayam-half-brick-over-brick))',
+                      brick, own_page=True,
+                      differences='MAM\'s main layout has the 58 rows of the Aleppo Codex, as does ours, but in 5:18 its table has the gap after למות, while its tag has it before. Ours follows the tag.',
+                      row_ends='The rows of the main layout alternate between two and three fragments, and always end one word before or after a gap, except for the second to last, which ends at an accent. Ours follow the same rule, which gives the same row ends.',
+                      mam_rows={ 32: ['עם חרף נפשו למות', 'ונפתלי על מרומי'] }),
     ],
     'samuel': [
         # The song of David, starting from the introduction in 22:1. This has the

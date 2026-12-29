@@ -17,6 +17,7 @@ from tikkunio_plus_unfoldingWord.miqra import read_book
 from tikkunio_plus_unfoldingWord.layout import page_width
 from tikkunio_plus_unfoldingWord.scrolls import (all_books, all_scrolls,
                                                  other_books)
+from tikkunio_plus_unfoldingWord.special_layouts import special_layouts
 from tikkunio_plus_unfoldingWord.text import heFont, ktiv, text_width
 
 import pytest
@@ -194,6 +195,14 @@ def test_lookup_points_at_the_verse_it_claims(built, scroll):
                            [int(book), int(chapter), int(verse)]
 
 
+def special_layout_of(scroll, line):
+    """The special layout of ours which every verse of a line is in, if there is one"""
+    verses = [ (v["book"], v["chapter"], v["verse"]) for v in line["verses"] ]
+    return next((special for special in special_layouts.get(scroll, [])
+                 if verses and all(special.first <= verse <= special.last
+                                   for verse in verses)), None)
+
+
 @pytest.mark.parametrize('scroll', scrolls)
 def test_books_are_separated_by_empty_lines(built, scroll):
     """Five lines are left empty before each book but the first, and in our own
@@ -207,7 +216,8 @@ def test_books_are_separated_by_empty_lines(built, scroll):
     between = [ i for start in starts[1:] for i in range(start-5, start) ]
     assert set(between) <= set(empty)
     if scroll in other_books:
-        assert all(len(lines[i-1]["text"]) == 2 or len(lines[i+1]["text"]) == 2
+        assert all(special_layout_of(scroll, lines[i-1]) or
+                   special_layout_of(scroll, lines[i+1])
                    for i in set(empty) - set(between))
 
 
@@ -401,8 +411,9 @@ def test_no_line_is_wider_than_the_page(built, scroll):
     assert book_data(scroll)["pageWidth"] == page_width()
     for page, lines in enumerate(pages(scroll), 1):
         for line_num, line in enumerate(lines):
-            if len(line["text"]) > 1:
-                # The site squeezes any column which is too wide
+            special = special_layout_of(scroll, line)
+            if special and special.own_page:
+                # The site sizes this page by itself
                 continue
             [column] = line["text"]
             text = ' '.join(''.join(word for part in fragment
